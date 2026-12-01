@@ -45,6 +45,8 @@ export function diaVacio(n) {
       enlaceTexto: '',
     },
     fisico: { tiene: tipo === 'Físico', pista: '' },
+    nota: '',
+    origen: { reto: '', regalo: '' },
   };
 }
 

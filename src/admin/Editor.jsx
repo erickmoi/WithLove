@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Eye, Save, Upload, Trash2, RotateCcw, Image as ImageIcon, Mic, Film, Plus, X, Gift } from 'lucide-react';
+import { Library, NotebookPen, ArrowLeft, ChevronLeft, ChevronRight, Eye, Save, Upload, Trash2, RotateCcw, Image as ImageIcon, Mic, Film, Plus, X, Gift } from 'lucide-react';
 import { api } from '../api.js';
 import { fechaCorta, fechaHora, useToast } from '../ui.jsx';
 import DiaVentana from '../sara/DiaVentana.jsx';
+import Banco, { aplicarReto, aplicarRegalo } from './Banco.jsx';
 
 const MAX = 5.8 * 1024 * 1024;
 
@@ -38,11 +39,19 @@ const TIPOS_RETO = [
 ];
 
 const clonar = (x) => JSON.parse(JSON.stringify(x));
+const normalizar = (d) => ({ nota: '', ...clonar(d), origen: { reto: '', regalo: '', ...(d.origen || {}) } });
 
-export default function Editor({ dia, config, urls: urlsIniciales, estado, onVolver, onIr }) {
+function conPlantilla(d, p) {
+  if (!p) return d;
+  return p.clase === 'retos' ? aplicarReto(d, p.idea) : aplicarRegalo(d, p.idea, p.banco?.retos);
+}
+
+export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIniciales, estado, onVolver, onIr }) {
   const toast = useToast();
-  const [d, setD] = useState(() => clonar(dia));
-  const [original, setOriginal] = useState(() => JSON.stringify(dia));
+  const [d, setD] = useState(() => conPlantilla(normalizar(dia), plantilla));
+  const [original, setOriginal] = useState(() => JSON.stringify(normalizar(dia)));
+  const [banco, setBanco] = useState(null); // 'retos' | 'regalos'
+  useEffect(() => { if (plantilla) toast(`“${plantilla.idea.titulo}” aplicado. Revisa y guarda.`); }, []);
   const [urls, setUrls] = useState(urlsIniciales);
   const [guardando, setGuardando] = useState(false);
   const [subiendo, setSubiendo] = useState('');
@@ -68,8 +77,8 @@ export default function Editor({ dia, config, urls: urlsIniciales, estado, onVol
     setGuardando(true);
     try {
       const r = await api('admin', `/admin/dia/${d.n}`, { method: 'PUT', body: d });
-      setD(r.dia);
-      setOriginal(JSON.stringify(r.dia));
+      setD(normalizar(r.dia));
+      setOriginal(JSON.stringify(normalizar(r.dia)));
       toast('Sobre guardado');
       return true;
     } catch (e) {
@@ -144,7 +153,7 @@ export default function Editor({ dia, config, urls: urlsIniciales, estado, onVol
         </section>
 
         <section className="tarjeta form-grid">
-          <h3>Reto para abrirlo</h3>
+          <div className="seccion-cabeza"><h3>Reto para abrirlo</h3><button className="btn btn-suave btn-chico" onClick={() => setBanco('retos')}><Library size={15} aria-hidden="true" /> Elegir del banco</button></div>
           <label className="campo">Tipo de reto
             <select className="input" value={r.tipo} onChange={(e) => set('reto.tipo', e.target.value)}>
               {TIPOS_RETO.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
@@ -180,7 +189,7 @@ export default function Editor({ dia, config, urls: urlsIniciales, estado, onVol
         </section>
 
         <section className="tarjeta form-grid">
-          <h3>El regalo</h3>
+          <div className="seccion-cabeza"><h3>El regalo</h3><button className="btn btn-suave btn-chico" onClick={() => setBanco('regalos')}><Library size={15} aria-hidden="true" /> Elegir del banco</button></div>
           <label className="campo">Mensaje o carta<textarea className="input" rows={6} value={g.mensaje} onChange={(e) => set('regalo.mensaje', e.target.value)} /></label>
 
           <div className="campo">Fotos
@@ -211,12 +220,31 @@ export default function Editor({ dia, config, urls: urlsIniciales, estado, onVol
           <label className="interruptor"><input type="checkbox" checked={d.fisico.tiene} onChange={(e) => set('fisico.tiene', e.target.checked)} /> Este día también hay algo físico</label>
           {d.fisico.tiene && <label className="campo">Dónde encontrarlo (lo ve después de abrir)<textarea className="input" rows={2} value={d.fisico.pista} onChange={(e) => set('fisico.pista', e.target.value)} placeholder="Busca debajo de tu almohada 💌" /></label>}
         </section>
+        <section className="tarjeta form-grid nota-privada">
+          <h3><NotebookPen size={18} aria-hidden="true" style={{ verticalAlign: '-3px' }} /> Qué preparar (solo tú lo ves)</h3>
+          <textarea className="input" rows={4} value={d.nota} onChange={(e) => set('nota', e.target.value)} placeholder="Comprar flores el 9, reservar la cena, imprimir fotos…" />
+        </section>
       </div>
 
       <footer className="editor-acciones">
         <button className="btn btn-borde" onClick={async () => { if (!sucio || (await guardar())) setPreview(true); }}><Eye size={17} aria-hidden="true" /> Vista previa</button>
         <button className="btn btn-primario" disabled={!sucio || guardando} onClick={guardar}><Save size={17} aria-hidden="true" /> {guardando ? 'Guardando…' : sucio ? 'Guardar' : 'Guardado'}</button>
       </footer>
+
+      {banco && (
+        <Banco
+          modo="elegir"
+          clase={banco}
+          dias={dias}
+          diaActual={d.n}
+          onCerrar={() => setBanco(null)}
+          onUsar={(idea, clase, datosBanco) => {
+            setD((p) => (clase === 'retos' ? aplicarReto(p, idea) : aplicarRegalo(p, idea, datosBanco.retos)));
+            setBanco(null);
+            toast(`“${idea.titulo}” aplicado. Revisa y guarda.`);
+          }}
+        />
+      )}
 
       {preview && (
         <DiaVentana

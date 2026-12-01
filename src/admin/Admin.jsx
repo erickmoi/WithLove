@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarHeart, Activity, Settings, KeyRound, LogOut, RotateCw, Check, CircleAlert, Gift, Eye, Lock, Music2, Trash2, Upload, HardDrive } from 'lucide-react';
+import { CalendarHeart, Activity, Settings, Lightbulb, KeyRound, LogOut, RotateCw, Check, CircleAlert, Gift, Eye, Lock, Music2, Trash2, Upload, HardDrive } from 'lucide-react';
 import { api, entrar, sesion } from '../api.js';
 import { BotonTema, fechaCorta, fechaHora, useTema, useToast } from '../ui.jsx';
 import Editor, { subirArchivo } from './Editor.jsx';
+import Banco from './Banco.jsx';
 import './admin.css';
 
 const VERSION = '1.0.0 · Fase 1';
@@ -44,6 +45,7 @@ function EntradaAdmin({ onListo }) {
 
 const PESTANAS = [
   { id: 'dias', texto: 'Sobres', Icono: CalendarHeart },
+  { id: 'ideas', texto: 'Ideas', Icono: Lightbulb },
   { id: 'actividad', texto: 'Actividad', Icono: Activity },
   { id: 'ajustes', texto: 'Ajustes', Icono: Settings },
 ];
@@ -54,6 +56,7 @@ function Panel({ tema, setTema, onSalir }) {
   const [error, setError] = useState('');
   const [pestana, setPestana] = useState('dias');
   const [editando, setEditando] = useState(null);
+  const [plantilla, setPlantilla] = useState(null);
 
   const cargar = useCallback(async () => {
     try { setDatos(await api('admin', '/admin/resumen')); setError(''); } catch (e) { setError(e.message); }
@@ -61,7 +64,7 @@ function Panel({ tema, setTema, onSalir }) {
   useEffect(() => { cargar(); }, [cargar]);
 
   if (editando) {
-    return <Editor dia={datos.dias[editando - 1]} config={datos.config} urls={datos.urls} estado={datos.estado[editando]} onVolver={() => { setEditando(null); cargar(); }} onIr={(n) => setEditando(n)} />;
+    return <Editor key={editando} dia={datos.dias[editando - 1]} dias={datos.dias} plantilla={plantilla} config={datos.config} urls={datos.urls} estado={datos.estado[editando]} onVolver={() => { setEditando(null); setPlantilla(null); cargar(); }} onIr={(n) => { setPlantilla(null); setEditando(n); }} />;
   }
 
   return (
@@ -80,6 +83,7 @@ function Panel({ tema, setTema, onSalir }) {
         {datos && (
           <div key={pestana} style={{ animation: 'aparecer .25s ease both' }}>
             {pestana === 'dias' && <ListaDias datos={datos} onEditar={setEditando} />}
+            {pestana === 'ideas' && <Banco dias={datos.dias} onUsar={(idea, clase, banco, n) => { setPlantilla({ idea, clase, banco }); setEditando(n); }} />}
             {pestana === 'actividad' && <ActividadVista datos={datos} onRecargar={cargar} />}
             {pestana === 'ajustes' && <Ajustes datos={datos} tema={tema} setTema={setTema} onSalir={onSalir} onGuardado={cargar} toast={toast} />}
           </div>

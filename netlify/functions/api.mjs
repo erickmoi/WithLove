@@ -6,6 +6,7 @@ import {
   TOTAL_DIAS, CONFIG_INICIAL, diasIniciales, fechaDia, momentoDesbloqueo, ahora, estadoDia,
   revisarRespuesta, retoPublico, tipoReto,
 } from '../lib/calendario.mjs';
+import { RETOS, REGALOS } from '../lib/banco.mjs';
 
 export const config = { path: '/api/*' };
 
@@ -181,7 +182,32 @@ function limpiarDia(n, d) {
       enlaceTexto: txt(g.enlaceTexto, 60),
     },
     fisico: { tiene: !!d.fisico?.tiene, pista: txt(d.fisico?.pista, 500) },
+    nota: txt(d.nota, 2000), // solo la ve Erick
+    origen: { reto: txt(d.origen?.reto, 60), regalo: txt(d.origen?.regalo, 60) },
   };
+}
+
+// ---------- Banco de ideas ----------
+const BANCO_VACIO = { retos: [], regalos: [], ocultos: [] };
+
+async function verBanco() {
+  const b = { ...BANCO_VACIO, ...(await leer('banco', {})) };
+  const ocultos = new Set(b.ocultos);
+  return {
+    retos: [...RETOS.filter((x) => !ocultos.has(x.id)), ...b.retos.map((x) => ({ ...x, propio: true }))],
+    regalos: [...REGALOS.filter((x) => !ocultos.has(x.id)), ...b.regalos.map((x) => ({ ...x, propio: true }))],
+    ocultos: b.ocultos.length,
+  };
+}
+
+function limpiarIdea(clase, i) {
+  const txt = (v, max = 500) => String(v ?? '').slice(0, max);
+  const id = `p-${crypto.randomUUID().slice(0, 8)}`;
+  if (clase === 'retos') {
+    const tipo = ['pregunta', 'opciones', 'codigo', 'escribeme', 'ninguno'].includes(i.tipo) ? i.tipo : 'pregunta';
+    return { id, tipo, titulo: txt(i.titulo, 80) || 'Mi reto', pregunta: txt(i.pregunta), opciones: (i.opciones || []).map((o) => txt(o, 160)).filter(Boolean).slice(0, 6), correcta: 0, ayuda: txt(i.ayuda, 200), pista: txt(i.pista, 300), dificultad: 1 };
+  }
+  return { id, categoria: txt(i.categoria, 30) || 'Mías', titulo: txt(i.titulo, 120) || 'Mi regalo', tipo: txt(i.tipo, 40), costo: txt(i.costo, 10), fisico: !!i.fisico, preparar: txt(i.preparar, 1000), pistaFisica: txt(i.pistaFisica, 300), reto: '' };
 }
 
 function conUrls(dias, cfg) {
@@ -266,6 +292,33 @@ async function admin(req, url, partes) {
       total += m?.metadata?.peso || 0;
     }
     return json({ archivos: blobs.length, bytes: total });
+  }
+
+  if (recurso === 'banco') {
+    if (metodo === 'GET' && !a) return json(await verBanco());
+    const b = { ...BANCO_VACIO, ...(await leer('banco', {})) };
+    if (metodo === 'POST' && !a) {
+      const { clase, item } = await req.json().catch(() => ({}));
+      if (!['retos', 'regalos'].includes(clase)) return error('Tipo de idea inválido');
+      const nueva = limpiarIdea(clase, item || {});
+      b[clase].push(nueva);
+      await guardar('banco', b);
+      return json({ ok: true, item: { ...nueva, propio: true } });
+    }
+    if (metodo === 'DELETE' && a) {
+      const propio = a.startsWith('p-');
+      if (propio) { b.retos = b.retos.filter((x) => x.id !== a); b.regalos = b.regalos.filter((x) => x.id !== a); }
+      else if (!b.ocultos.includes(a)) b.ocultos.push(a);
+      await guardar('banco', b);
+      return json({ ok: true });
+    }
+    if (metodo === 'POST' && a === 'restaurar') {
+      const { id, clase, item } = await req.json().catch(() => ({}));
+      if (id?.startsWith('p-') && item && ['retos', 'regalos'].includes(clase)) b[clase].push({ ...item, propio: undefined });
+      else b.ocultos = id ? b.ocultos.filter((x) => x !== id) : [];
+      await guardar('banco', b);
+      return json({ ok: true });
+    }
   }
 
   if (recurso === 'config' && metodo === 'PUT') {
