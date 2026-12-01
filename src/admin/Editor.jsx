@@ -1,0 +1,250 @@
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Eye, Save, Upload, Trash2, RotateCcw, Image as ImageIcon, Mic, Film, Plus, X, Gift } from 'lucide-react';
+import { api } from '../api.js';
+import { fechaCorta, fechaHora, useToast } from '../ui.jsx';
+import DiaVentana from '../sara/DiaVentana.jsx';
+
+const MAX = 5.8 * 1024 * 1024;
+
+// Reduce fotos a 1600 px en JPEG antes de subir (las del iPhone pesan mucho).
+async function comprimirImagen(file) {
+  if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const escala = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * escala);
+    c.height = Math.round(bmp.height * escala);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.82));
+    return blob ? new File([blob], file.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' }) : file;
+  } catch {
+    return file;
+  }
+}
+
+export async function subirArchivo(file) {
+  const listo = await comprimirImagen(file);
+  if (listo.size > MAX) throw new Error(`"${file.name}" pesa ${(listo.size / 1048576).toFixed(1)} MB. El máximo es 5.8 MB; para videos largos usa un enlace (YouTube oculto o Drive).`);
+  return api('admin', '/admin/archivo', { method: 'POST', archivo: listo });
+}
+
+const TIPOS_RETO = [
+  ['ninguno', 'Sin reto (solo romper el sello)'],
+  ['pregunta', 'Pregunta de recuerdo'],
+  ['opciones', 'Opción múltiple'],
+  ['codigo', 'Código escondido en el regalo físico'],
+  ['escribeme', 'Escríbeme (ella escribe algo y tú lo lees)'],
+];
+
+const clonar = (x) => JSON.parse(JSON.stringify(x));
+
+export default function Editor({ dia, config, urls: urlsIniciales, estado, onVolver, onIr }) {
+  const toast = useToast();
+  const [d, setD] = useState(() => clonar(dia));
+  const [original, setOriginal] = useState(() => JSON.stringify(dia));
+  const [urls, setUrls] = useState(urlsIniciales);
+  const [guardando, setGuardando] = useState(false);
+  const [subiendo, setSubiendo] = useState('');
+  const [preview, setPreview] = useState(false);
+  const sucio = JSON.stringify(d) !== original;
+
+  useEffect(() => {
+    const avisar = (e) => { if (sucio) { e.preventDefault(); e.returnValue = ''; } };
+    addEventListener('beforeunload', avisar);
+    return () => removeEventListener('beforeunload', avisar);
+  }, [sucio]);
+
+  const set = (ruta, valor) => setD((prev) => {
+    const n = clonar(prev);
+    const p = ruta.split('.');
+    let o = n;
+    p.slice(0, -1).forEach((k) => (o = o[k]));
+    o[p.at(-1)] = valor;
+    return n;
+  });
+
+  async function guardar() {
+    setGuardando(true);
+    try {
+      const r = await api('admin', `/admin/dia/${d.n}`, { method: 'PUT', body: d });
+      setD(r.dia);
+      setOriginal(JSON.stringify(r.dia));
+      toast('Sobre guardado');
+      return true;
+    } catch (e) {
+      toast(e.message);
+      return false;
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  async function salirA(fn) {
+    if (sucio && !(await guardar())) return;
+    fn();
+  }
+
+  async function subir(files, destino) {
+    for (const f of files) {
+      setSubiendo(destino);
+      try {
+        const r = await subirArchivo(f);
+        setUrls((u) => ({ ...u, [r.clave]: r.url }));
+        if (destino === 'imagenes') setD((p) => ({ ...p, regalo: { ...p.regalo, imagenes: [...p.regalo.imagenes, r.clave] } }));
+        else set(`regalo.${destino}`, r.clave);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+    setSubiendo('');
+  }
+
+  function quitar(destino, clave) {
+    const antes = clonar(d);
+    if (destino === 'imagenes') set('regalo.imagenes', d.regalo.imagenes.filter((k) => k !== clave));
+    else set(`regalo.${destino}`, null);
+    toast('Archivo quitado', { texto: 'Deshacer', fn: () => setD(antes) });
+  }
+
+  async function reiniciar() {
+    try { await api('admin', `/admin/dia/${d.n}/reiniciar`, { method: 'POST' }); toast('Sobre sellado de nuevo'); } catch (e) { toast(e.message); }
+  }
+
+  const r = d.reto;
+  const g = d.regalo;
+  const especial = config.especiales?.[d.n];
+  const fecha = dia.fecha;
+
+  return (
+    <div className="editor">
+      <header className="editor-barra">
+        <button className="btn-icono" onClick={() => salirA(onVolver)} aria-label="Volver a la lista"><ArrowLeft size={20} aria-hidden="true" /></button>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <p className="eyebrow">Sobre {d.n} · {fechaCorta(fecha)}{especial ? ` · ${especial}` : ''}</p>
+          <strong className="editor-titulo">{d.titulo || 'Sin título'}</strong>
+        </div>
+        <button className="btn-icono" disabled={d.n === 1} onClick={() => salirA(() => onIr(d.n - 1))} aria-label="Sobre anterior"><ChevronLeft size={20} aria-hidden="true" /></button>
+        <button className="btn-icono" disabled={d.n === 31} onClick={() => salirA(() => onIr(d.n + 1))} aria-label="Sobre siguiente"><ChevronRight size={20} aria-hidden="true" /></button>
+      </header>
+
+      <div className="editor-cuerpo">
+        {estado?.abiertoAt && (
+          <p className="aviso" style={{ display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+            Sara lo abrió {fechaHora(estado.abiertoAt)}.
+            <button className="btn btn-suave" onClick={reiniciar}><RotateCcw size={15} aria-hidden="true" /> Volver a sellar</button>
+          </p>
+        )}
+
+        <section className="tarjeta form-grid">
+          <h3>Portada del regalo</h3>
+          <label className="campo">Título<input className="input" value={d.titulo} onChange={(e) => set('titulo', e.target.value)} /></label>
+          <label className="campo">Etiqueta<input className="input" value={d.tipo} onChange={(e) => set('tipo', e.target.value)} placeholder="Carta, Canción, Experiencia…" list="etiquetas" /></label>
+          <datalist id="etiquetas">{['Carta', 'Canción', 'Fotografía', 'Experiencia', 'Mensaje', 'Físico', 'Digital', 'Video', 'Vale'].map((x) => <option key={x} value={x} />)}</datalist>
+        </section>
+
+        <section className="tarjeta form-grid">
+          <h3>Reto para abrirlo</h3>
+          <label className="campo">Tipo de reto
+            <select className="input" value={r.tipo} onChange={(e) => set('reto.tipo', e.target.value)}>
+              {TIPOS_RETO.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+            </select>
+          </label>
+          {r.tipo !== 'ninguno' && (
+            <label className="campo">{r.tipo === 'escribeme' ? 'Qué le pides que escriba' : r.tipo === 'codigo' ? 'Instrucción (dónde buscar el código)' : 'Pregunta'}
+              <textarea className="input" rows={2} value={r.pregunta} onChange={(e) => set('reto.pregunta', e.target.value)}
+                placeholder={r.tipo === 'escribeme' ? 'Cuéntame tu recuerdo favorito de este año' : r.tipo === 'codigo' ? 'El código está escrito dentro de la caja roja' : '¿Dónde fue nuestra primera cita?'} />
+            </label>
+          )}
+          {(r.tipo === 'pregunta' || r.tipo === 'codigo') && (
+            <label className="campo">Respuestas válidas (una por línea; no importan tildes ni mayúsculas)
+              <textarea className="input" rows={3} value={r.respuestas.join('\n')} onChange={(e) => set('reto.respuestas', e.target.value.split('\n'))} placeholder={'la pupusería\npupuseria'} />
+            </label>
+          )}
+          {r.tipo === 'opciones' && (
+            <fieldset className="opciones-editor">
+              <legend className="campo">Opciones (marca la correcta)</legend>
+              {Array.from({ length: Math.max(2, r.opciones.length) }, (_, i) => (
+                <div key={i} className="opcion-fila">
+                  <input type="radio" name="correcta" checked={Number(r.correcta) === i} onChange={() => set('reto.correcta', i)} aria-label={`Opción ${i + 1} es la correcta`} />
+                  <input className="input" value={r.opciones[i] || ''} onChange={(e) => { const o = [...r.opciones]; o[i] = e.target.value; set('reto.opciones', o); }} placeholder={`Opción ${i + 1}`} />
+                  {r.opciones.length > 2 && <button className="btn-icono" onClick={() => { set('reto.opciones', r.opciones.filter((_, j) => j !== i)); if (r.correcta >= i && r.correcta > 0) set('reto.correcta', r.correcta - 1); }} aria-label={`Quitar opción ${i + 1}`}><X size={16} aria-hidden="true" /></button>}
+                </div>
+              ))}
+              {r.opciones.length < 6 && <button className="btn btn-suave" onClick={() => set('reto.opciones', [...(r.opciones.length < 2 ? ['', ''] : r.opciones), ''])}><Plus size={16} aria-hidden="true" /> Agregar opción</button>}
+            </fieldset>
+          )}
+          {['pregunta', 'opciones', 'codigo'].includes(r.tipo) && (
+            <label className="campo">Pista (aparece después de 3 intentos fallidos)<input className="input" value={r.pista} onChange={(e) => set('reto.pista', e.target.value)} /></label>
+          )}
+        </section>
+
+        <section className="tarjeta form-grid">
+          <h3>El regalo</h3>
+          <label className="campo">Mensaje o carta<textarea className="input" rows={6} value={g.mensaje} onChange={(e) => set('regalo.mensaje', e.target.value)} /></label>
+
+          <div className="campo">Fotos
+            <div className="miniaturas">
+              {g.imagenes.map((k) => (
+                <div key={k} className="miniatura">
+                  <img src={urls[k]} alt="" />
+                  <button onClick={() => quitar('imagenes', k)} aria-label="Quitar foto"><X size={14} aria-hidden="true" /></button>
+                </div>
+              ))}
+              <label className="miniatura agregar">
+                {subiendo === 'imagenes' ? '…' : <><ImageIcon size={20} aria-hidden="true" /><span>Agregar</span></>}
+                <input type="file" accept="image/*" multiple hidden onChange={(e) => subir([...e.target.files], 'imagenes')} />
+              </label>
+            </div>
+          </div>
+
+          <Archivo etiqueta="Audio (nota de voz, canción)" Icono={Mic} accept="audio/*" clave={g.audio} url={urls[g.audio]} subiendo={subiendo === 'audio'} onSubir={(f) => subir([f], 'audio')} onQuitar={() => quitar('audio', g.audio)} tipo="audio" />
+          <Archivo etiqueta="Video corto (máx. 5.8 MB)" Icono={Film} accept="video/*" clave={g.video} url={urls[g.video]} subiendo={subiendo === 'video'} onSubir={(f) => subir([f], 'video')} onQuitar={() => quitar('video', g.video)} tipo="video" />
+
+          <label className="campo">Enlace (Spotify, YouTube, Drive…)<input className="input" type="url" inputMode="url" value={g.enlace} onChange={(e) => set('regalo.enlace', e.target.value)} placeholder="https://" /></label>
+          {g.enlace && <label className="campo">Texto del botón<input className="input" value={g.enlaceTexto} onChange={(e) => set('regalo.enlaceTexto', e.target.value)} placeholder="Escuchar nuestra canción" /></label>}
+          <label className="campo">Frase final (revelación)<textarea className="input" rows={2} value={g.revelacion} onChange={(e) => set('regalo.revelacion', e.target.value)} /></label>
+        </section>
+
+        <section className="tarjeta form-grid">
+          <h3><Gift size={18} aria-hidden="true" style={{ verticalAlign: '-3px' }} /> Regalo físico</h3>
+          <label className="interruptor"><input type="checkbox" checked={d.fisico.tiene} onChange={(e) => set('fisico.tiene', e.target.checked)} /> Este día también hay algo físico</label>
+          {d.fisico.tiene && <label className="campo">Dónde encontrarlo (lo ve después de abrir)<textarea className="input" rows={2} value={d.fisico.pista} onChange={(e) => set('fisico.pista', e.target.value)} placeholder="Busca debajo de tu almohada 💌" /></label>}
+        </section>
+      </div>
+
+      <footer className="editor-acciones">
+        <button className="btn btn-borde" onClick={async () => { if (!sucio || (await guardar())) setPreview(true); }}><Eye size={17} aria-hidden="true" /> Vista previa</button>
+        <button className="btn btn-primario" disabled={!sucio || guardando} onClick={guardar}><Save size={17} aria-hidden="true" /> {guardando ? 'Guardando…' : sucio ? 'Guardar' : 'Guardado'}</button>
+      </footer>
+
+      {preview && (
+        <DiaVentana
+          n={d.n}
+          vistaPrevia
+          cargar={() => api('admin', `/admin/preview/${d.n}`).then((x) => ({ ...x }))}
+          enviar={(respuesta) => api('admin', `/admin/preview/${d.n}`, { method: 'POST', body: { respuesta } })}
+          onCerrar={() => setPreview(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function Archivo({ etiqueta, Icono, accept, clave, url, subiendo, onSubir, onQuitar, tipo }) {
+  return (
+    <div className="campo">{etiqueta}
+      {clave ? (
+        <div className="archivo-fila">
+          {tipo === 'audio' ? <audio controls src={url} className="media" /> : <video controls playsInline src={url} className="media" />}
+          <button className="btn btn-borde" onClick={onQuitar}><Trash2 size={15} aria-hidden="true" /> Quitar</button>
+        </div>
+      ) : (
+        <label className="btn btn-suave" style={{ justifySelf: 'start' }}>
+          {subiendo ? 'Subiendo…' : <><Upload size={16} aria-hidden="true" /><Icono size={16} aria-hidden="true" /> Subir</>}
+          <input type="file" accept={accept} hidden onChange={(e) => e.target.files[0] && onSubir(e.target.files[0])} />
+        </label>
+      )}
+    </div>
+  );
+}

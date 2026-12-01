@@ -1,0 +1,65 @@
+// Sesiones firmadas, PINs con hash y enlaces temporales para archivos.
+import crypto from 'node:crypto';
+
+const local = () => !!process.env.LOCAL_BLOBS_URL;
+
+function secreto() {
+  const s = process.env.SESSION_SECRET;
+  if (s && s.length >= 24) return s;
+  if (local()) return 'secreto-solo-para-pruebas-locales-1234';
+  throw new Error('Falta SESSION_SECRET (mínimo 24 caracteres) en las variables de Netlify');
+}
+
+const b64 = (buf) => Buffer.from(buf).toString('base64url');
+const firmar = (texto) => crypto.createHmac('sha256', secreto()).update(texto).digest('base64url');
+
+function igual(a, b) {
+  const x = Buffer.from(String(a));
+  const y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
+// Token de sesión: rol + vencimiento, firmado con HMAC.
+export function crearToken(rol, dias = 45) {
+  const cuerpo = b64(JSON.stringify({ rol, exp: Date.now() + dias * 864e5 }));
+  return `${cuerpo}.${firmar(cuerpo)}`;
+}
+
+export function leerToken(req) {
+  const h = req.headers.get('authorization') || '';
+  const t = h.startsWith('Bearer ') ? h.slice(7) : '';
+  const [cuerpo, firma] = t.split('.');
+  if (!cuerpo || !firma || !igual(firma, firmar(cuerpo))) return null;
+  try {
+    const datos = JSON.parse(Buffer.from(cuerpo, 'base64url').toString());
+    return datos.exp > Date.now() ? datos : null;
+  } catch {
+    return null;
+  }
+}
+
+// PIN guardado con scrypt (cuando se cambia desde el panel).
+export function hashPin(pin) {
+  const sal = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(String(pin), sal, 32).toString('hex');
+  return { sal, hash };
+}
+
+export function pinCorrecto(pin, guardado, deEntorno) {
+  if (guardado?.sal) {
+    const hash = crypto.scryptSync(String(pin), guardado.sal, 32).toString('hex');
+    return igual(hash, guardado.hash);
+  }
+  return !!deEntorno && igual(String(pin), String(deEntorno));
+}
+
+// Enlace temporal para un archivo privado (fotos, audio, video).
+export function urlArchivo(clave, horas = 12) {
+  if (!clave) return null;
+  const exp = Date.now() + horas * 36e5;
+  return `/api/archivo/${clave}?exp=${exp}&sig=${firmar(`a:${clave}:${exp}`)}`;
+}
+
+export function archivoValido(clave, exp, sig) {
+  return Number(exp) > Date.now() && !!sig && igual(sig, firmar(`a:${clave}:${exp}`));
+}

@@ -1,0 +1,21 @@
+import { StrictMode, lazy, Suspense } from 'react';
+import { createRoot } from 'react-dom/client';
+import { ToastProvider } from './ui.jsx';
+import SaraApp from './sara/SaraApp.jsx';
+import './styles.css';
+
+// El panel se carga aparte: su código no llega al celular de Sara.
+const Admin = lazy(() => import('./admin/Admin.jsx'));
+const esAdmin = location.pathname.startsWith('/admin');
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <ToastProvider>
+      {esAdmin ? <Suspense fallback={null}><Admin /></Suspense> : <SaraApp />}
+    </ToastProvider>
+  </StrictMode>,
+);
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
+}

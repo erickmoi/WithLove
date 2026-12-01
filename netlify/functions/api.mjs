@@ -1,0 +1,331 @@
+// API única del calendario. Todas las reglas (fecha, retos, acceso) se validan aquí, nunca en el celular.
+import crypto from 'node:crypto';
+import { datos, archivos, leer, guardar } from '../lib/store.mjs';
+import { crearToken, leerToken, hashPin, pinCorrecto, urlArchivo, archivoValido } from '../lib/seguridad.mjs';
+import {
+  TOTAL_DIAS, CONFIG_INICIAL, diasIniciales, fechaDia, momentoDesbloqueo, ahora, estadoDia,
+  revisarRespuesta, retoPublico, tipoReto,
+} from '../lib/calendario.mjs';
+
+export const config = { path: '/api/*' };
+
+const MAX_ARCHIVO = 5.8 * 1024 * 1024; // límite de cuerpo de Netlify Functions (6 MB)
+const TIPOS_ARCHIVO = /^(image|audio|video)\//;
+
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const error = (msg, status = 400, extra = {}) => json({ error: msg, ...extra }, status);
+
+const cargarConfig = async () => ({ ...CONFIG_INICIAL, ...(await leer('config', {})) });
+const cargarDias = async () => leer('dias', null).then((d) => d || diasIniciales());
+const cargarEstado = async () => leer('estado', {});
+
+function regaloPublico(cfg, dia) {
+  const g = dia.regalo || {};
+  return {
+    n: dia.n,
+    titulo: dia.titulo,
+    tipo: dia.tipo,
+    fecha: fechaDia(cfg, dia.n),
+    especial: cfg.especiales?.[dia.n] || null,
+    mensaje: g.mensaje || '',
+    revelacion: g.revelacion || '',
+    imagenes: (g.imagenes || []).map((k) => urlArchivo(k)),
+    audio: urlArchivo(g.audio),
+    video: urlArchivo(g.video),
+    enlace: g.enlace || '',
+    enlaceTexto: g.enlaceTexto || '',
+    fisico: dia.fisico?.tiene ? { pista: dia.fisico.pista || '' } : null,
+  };
+}
+
+// ---------- Acceso ----------
+async function login(req) {
+  const { rol, pin } = await req.json().catch(() => ({}));
+  if (!['sara', 'admin'].includes(rol) || !pin) return error('Escribe el código');
+
+  const bloqueos = await leer('bloqueos', {});
+  const b = bloqueos[rol] || { fallos: 0, hasta: 0 };
+  if (b.hasta > Date.now()) return error('Demasiados intentos. Espera un momento.', 429, { bloqueadoSeg: Math.ceil((b.hasta - Date.now()) / 1000) });
+
+  const seg = await leer('seguridad', {});
+  const ok = pinCorrecto(pin, seg[rol], rol === 'sara' ? process.env.SARA_PIN : process.env.ADMIN_PIN);
+  if (!ok) {
+    b.fallos += 1;
+    if (b.fallos >= 5) b.hasta = Date.now() + Math.min(15 * 60, 60 * 2 ** (b.fallos - 5)) * 1000;
+    bloqueos[rol] = b;
+    await guardar('bloqueos', bloqueos);
+    return error(rol === 'sara' ? 'Ese código no es correcto. Inténtalo de nuevo, mi cielo.' : 'PIN incorrecto.', 401, {
+      intentosRestantes: Math.max(0, 5 - b.fallos),
+    });
+  }
+  if (b.fallos) {
+    bloqueos[rol] = { fallos: 0, hasta: 0 };
+    await guardar('bloqueos', bloqueos);
+  }
+  return json({ token: crearToken(rol), rol });
+}
+
+// ---------- Archivos privados (con soporte de rangos para audio/video en iPhone) ----------
+async function servirArchivo(req, clave, url) {
+  if (!archivoValido(clave, url.searchParams.get('exp'), url.searchParams.get('sig'))) return error('Enlace vencido', 403);
+  const r = await archivos().getWithMetadata(clave, { type: 'arrayBuffer' });
+  if (!r) return error('No existe', 404);
+  const buf = Buffer.from(r.data);
+  const base = {
+    'content-type': r.metadata?.tipo || 'application/octet-stream',
+    'accept-ranges': 'bytes',
+    'cache-control': 'private, max-age=3600',
+  };
+  const rango = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
+  if (rango) {
+    const inicio = rango[1] ? Number(rango[1]) : Math.max(0, buf.length - Number(rango[2]));
+    const fin = rango[1] && rango[2] ? Math.min(Number(rango[2]), buf.length - 1) : buf.length - 1;
+    if (inicio >= buf.length || inicio > fin) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${buf.length}` } });
+    return new Response(buf.subarray(inicio, fin + 1), {
+      status: 206,
+      headers: { ...base, 'content-range': `bytes ${inicio}-${fin}/${buf.length}`, 'content-length': String(fin - inicio + 1) },
+    });
+  }
+  return new Response(buf, { headers: { ...base, 'content-length': String(buf.length) } });
+}
+
+// ---------- Sara ----------
+async function calendario(sesion) {
+  const [cfg, dias, est] = await Promise.all([cargarConfig(), cargarDias(), cargarEstado()]);
+  const t = ahora();
+  const lista = dias.map((d) => {
+    const estado = estadoDia(cfg, d.n, est[d.n], t);
+    return {
+      n: d.n,
+      fecha: fechaDia(cfg, d.n),
+      desde: momentoDesbloqueo(cfg, d.n),
+      especial: cfg.especiales?.[d.n] || null,
+      estado,
+      titulo: estado === 'abierto' ? d.titulo : null,
+    };
+  });
+  const proximo = lista.find((d) => d.estado === 'bloqueado');
+  return json({
+    titulo: cfg.titulo,
+    subtitulo: cfg.subtitulo,
+    total: TOTAL_DIAS,
+    ahora: t,
+    proximo: proximo ? { n: proximo.n, en: momentoDesbloqueo(cfg, proximo.n) } : null,
+    musica: urlArchivo(cfg.musica, 24),
+    dias: lista,
+    rol: sesion.rol,
+  });
+}
+
+async function verDia(sesion, n) {
+  const [cfg, dias, est] = await Promise.all([cargarConfig(), cargarDias(), cargarEstado()]);
+  const dia = dias[n - 1];
+  const e = est[n] || {};
+  const estado = estadoDia(cfg, n, e);
+  if (estado === 'bloqueado') return error('Este sobre todavía está sellado', 403, { desbloqueo: momentoDesbloqueo(cfg, n) });
+  if (estado === 'abierto') return json({ estado, regalo: regaloPublico(cfg, dia) });
+  if (sesion.rol === 'sara' && !e.vistoAt) {
+    est[n] = { ...e, vistoAt: ahora() };
+    await guardar('estado', est);
+  }
+  return json({ estado, n, fecha: fechaDia(cfg, n), especial: cfg.especiales?.[n] || null, reto: retoPublico(dia, e) });
+}
+
+async function abrirDia(req, sesion, n) {
+  if (sesion.rol !== 'sara') return error('Usa la vista previa del panel', 403);
+  const { respuesta } = await req.json().catch(() => ({}));
+  const [cfg, dias, est] = await Promise.all([cargarConfig(), cargarDias(), cargarEstado()]);
+  const dia = dias[n - 1];
+  const e = est[n] || {};
+  const estado = estadoDia(cfg, n, e);
+  if (estado === 'bloqueado') return error('Este sobre todavía está sellado', 403);
+  if (estado === 'abierto') return json({ ok: true, regalo: regaloPublico(cfg, dia) });
+
+  const ok = revisarRespuesta(dia, respuesta);
+  const texto = typeof respuesta === 'string' ? respuesta.slice(0, 2000) : String(respuesta ?? '');
+  const registro = { texto: tipoReto(dia) === 'opciones' ? dia.reto.opciones[Number(respuesta)] || texto : texto, correcta: ok, at: ahora() };
+  const nuevo = { ...e, intentos: (e.intentos || 0) + (ok ? 0 : 1), respuestas: [...(e.respuestas || []), registro].slice(-30) };
+  if (ok) nuevo.abiertoAt = ahora();
+  est[n] = nuevo;
+  await guardar('estado', est);
+
+  if (!ok) return json({ ok: false, reto: retoPublico(dia, nuevo) });
+  return json({ ok: true, regalo: regaloPublico(cfg, dia) });
+}
+
+// ---------- Panel de Erick ----------
+function limpiarDia(n, d) {
+  const txt = (v, max = 4000) => String(v ?? '').slice(0, max);
+  const r = d.reto || {};
+  const g = d.regalo || {};
+  return {
+    n,
+    titulo: txt(d.titulo, 120) || `Día ${n}`,
+    tipo: txt(d.tipo, 40),
+    reto: {
+      tipo: ['ninguno', 'pregunta', 'opciones', 'codigo', 'escribeme'].includes(r.tipo) ? r.tipo : 'ninguno',
+      pregunta: txt(r.pregunta, 500),
+      respuestas: (r.respuestas || []).map((x) => txt(x, 120)).filter((x) => x.trim()).slice(0, 20),
+      opciones: (r.opciones || []).map((x) => txt(x, 160)).slice(0, 6),
+      correcta: Number(r.correcta) || 0,
+      pista: txt(r.pista, 300),
+    },
+    regalo: {
+      mensaje: txt(g.mensaje),
+      revelacion: txt(g.revelacion, 1000),
+      imagenes: (g.imagenes || []).filter((k) => typeof k === 'string').slice(0, 12),
+      audio: g.audio || null,
+      video: g.video || null,
+      enlace: /^https?:\/\//.test(g.enlace || '') ? txt(g.enlace, 500) : '',
+      enlaceTexto: txt(g.enlaceTexto, 60),
+    },
+    fisico: { tiene: !!d.fisico?.tiene, pista: txt(d.fisico?.pista, 500) },
+  };
+}
+
+function conUrls(dias, cfg) {
+  const urls = {};
+  const agregar = (k) => k && (urls[k] = urlArchivo(k));
+  dias.forEach((d) => {
+    d.regalo.imagenes.forEach(agregar);
+    agregar(d.regalo.audio);
+    agregar(d.regalo.video);
+  });
+  agregar(cfg.musica);
+  return urls;
+}
+
+async function admin(req, url, partes) {
+  const [, recurso, a, b] = partes; // /admin/<recurso>/<a>/<b>
+  const metodo = req.method;
+
+  if (recurso === 'resumen' && metodo === 'GET') {
+    const [cfg, dias, est] = await Promise.all([cargarConfig(), cargarDias(), cargarEstado()]);
+    const t = ahora();
+    return json({
+      config: cfg,
+      ahora: t,
+      dias: dias.map((d) => ({ ...d, fecha: fechaDia(cfg, d.n), estado: estadoDia(cfg, d.n, est[d.n], t), retoListo: tipoReto(d) !== 'ninguno' })),
+      estado: est,
+      urls: conUrls(dias, cfg),
+    });
+  }
+
+  if (recurso === 'dia' && a && metodo === 'PUT') {
+    const n = Number(a);
+    if (!(n >= 1 && n <= TOTAL_DIAS)) return error('Día inválido');
+    const dias = await cargarDias();
+    dias[n - 1] = limpiarDia(n, await req.json());
+    await guardar('dias', dias);
+    return json({ ok: true, dia: dias[n - 1] });
+  }
+
+  if (recurso === 'dia' && a && b === 'reiniciar' && metodo === 'POST') {
+    const est = await cargarEstado();
+    delete est[Number(a)];
+    await guardar('estado', est);
+    return json({ ok: true });
+  }
+
+  if (recurso === 'preview' && a) {
+    const n = Number(a);
+    const [cfg, dias] = await Promise.all([cargarConfig(), cargarDias()]);
+    const dia = dias[n - 1];
+    if (!dia) return error('Día inválido');
+    if (metodo === 'GET') return json({ n, fecha: fechaDia(cfg, n), especial: cfg.especiales?.[n] || null, reto: retoPublico(dia, {}) });
+    if (metodo === 'POST') {
+      const { respuesta } = await req.json().catch(() => ({}));
+      const ok = revisarRespuesta(dia, respuesta);
+      return json(ok ? { ok, regalo: regaloPublico(cfg, dia) } : { ok, reto: retoPublico(dia, {}) });
+    }
+  }
+
+  if (recurso === 'archivo' && metodo === 'POST') {
+    const tipo = (req.headers.get('content-type') || '').split(';')[0];
+    if (!TIPOS_ARCHIVO.test(tipo)) return error('Solo fotos, audio o video');
+    const buf = Buffer.from(await req.arrayBuffer());
+    if (!buf.length) return error('Archivo vacío');
+    if (buf.length > MAX_ARCHIVO) return error('El archivo pesa más de 5.8 MB. Para videos largos usa un enlace.', 413);
+    const clave = crypto.randomUUID();
+    const nombre = decodeURIComponent(req.headers.get('x-nombre') || 'archivo').slice(0, 120);
+    await archivos().set(clave, buf, { metadata: { tipo, nombre, peso: buf.length, subido: Date.now() } });
+    return json({ clave, url: urlArchivo(clave), peso: buf.length });
+  }
+
+  if (recurso === 'archivo' && a && metodo === 'DELETE') {
+    await archivos().delete(a);
+    return json({ ok: true });
+  }
+
+  if (recurso === 'uso' && metodo === 'GET') {
+    const { blobs } = await archivos().list();
+    let total = 0;
+    for (const bl of blobs) {
+      const m = await archivos().getMetadata(bl.key);
+      total += m?.metadata?.peso || 0;
+    }
+    return json({ archivos: blobs.length, bytes: total });
+  }
+
+  if (recurso === 'config' && metodo === 'PUT') {
+    const actual = await cargarConfig();
+    const c = await req.json();
+    const nueva = {
+      ...actual,
+      titulo: String(c.titulo ?? actual.titulo).slice(0, 80),
+      subtitulo: String(c.subtitulo ?? actual.subtitulo).slice(0, 140),
+      hora: /^\d{2}:\d{2}$/.test(c.hora) ? c.hora : actual.hora,
+      musica: c.musica === undefined ? actual.musica : c.musica || null,
+    };
+    await guardar('config', nueva);
+    return json({ ok: true, config: nueva });
+  }
+
+  if (recurso === 'pin' && metodo === 'POST') {
+    const { rol, pin } = await req.json().catch(() => ({}));
+    if (!['sara', 'admin'].includes(rol)) return error('Rol inválido');
+    if (String(pin || '').length < 4) return error('Usa al menos 4 caracteres');
+    const seg = await leer('seguridad', {});
+    seg[rol] = hashPin(pin);
+    await guardar('seguridad', seg);
+    return json({ ok: true });
+  }
+
+  return error('Ruta no encontrada', 404);
+}
+
+// ---------- Router ----------
+async function rutear(req) {
+  const url = new URL(req.url);
+  const partes = url.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean);
+  const [r0, r1, r2] = partes;
+
+  if (r0 === 'login' && req.method === 'POST') return login(req);
+  if (r0 === 'archivo' && r1 && req.method === 'GET') return servirArchivo(req, r1, url);
+
+  const sesion = leerToken(req);
+  if (!sesion) return error('Sesión vencida', 401);
+
+  if (r0 === 'admin') {
+    if (sesion.rol !== 'admin') return error('Solo Erick puede entrar aquí', 403);
+    return admin(req, url, partes);
+  }
+  if (r0 === 'calendario' && req.method === 'GET') return calendario(sesion);
+  if (r0 === 'dia') {
+    const n = Number(r1);
+    if (!(n >= 1 && n <= TOTAL_DIAS)) return error('Día inválido');
+    if (!r2 && req.method === 'GET') return verDia(sesion, n);
+    if (r2 === 'abrir' && req.method === 'POST') return abrirDia(req, sesion, n);
+  }
+  return error('Ruta no encontrada', 404);
+}
+
+export default async (req) => {
+  try {
+    return await rutear(req);
+  } catch (e) {
+    console.error(e);
+    return error('Algo salió mal en el servidor. Intenta de nuevo.', 500);
+  }
+};
