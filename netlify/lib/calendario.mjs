@@ -21,8 +21,8 @@ const BORRADORES = [
   ['Feliz Navidad', 'Navidad'], ['Un mini álbum', 'Físico'], ['Nuestro cielo', 'Digital'],
   ['Una sorpresa para ti', 'Físico'], ['Unas palabras bonitas', 'Carta'], ['Un plan juntos', 'Experiencia'],
   ['Un detalle personalizado', 'Físico'], ['Feliz año nuevo', 'Año nuevo'], ['Nuestra película', 'Video'],
-  ['Una sorpresa misteriosa', 'Físico'], ['Sorpresa por definir', 'Sorpresa'], ['Sorpresa por definir', 'Sorpresa'],
-  ['Sorpresa por definir', 'Sorpresa'], ['Sorpresa por definir', 'Sorpresa'], ['Sorpresa por definir', 'Sorpresa'],
+  ['Una sorpresa misteriosa', 'Físico'], ['Una joyita', 'Físico'], ['Noche de películas', 'Experiencia'],
+  ['Un perfume', 'Físico'], ['Un poema', 'Carta'], ['Un picnic juntos', 'Experiencia'],
   ['La última sorpresa', 'Gran final'],
 ];
 
