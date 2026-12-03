@@ -1,16 +1,14 @@
 // API única del calendario. Todas las reglas (fecha, retos, acceso) se validan aquí, nunca en el celular.
 import crypto from 'node:crypto';
-import { datos, archivos, leer, guardar } from '../lib/store.mjs';
-import { crearToken, leerToken, hashPin, pinCorrecto, urlArchivo, archivoValido } from '../lib/seguridad.mjs';
+import { archivos, leer, guardar, usarEntorno, variable } from './lib/store.mjs';
+import { crearToken, leerToken, hashPin, pinCorrecto, urlArchivo, archivoValido } from './lib/seguridad.mjs';
 import {
   TOTAL_DIAS, CONFIG_INICIAL, diasIniciales, fechaDia, momentoDesbloqueo, ahora, estadoDia,
   revisarRespuesta, retoPublico, tipoReto,
-} from '../lib/calendario.mjs';
-import { RETOS, REGALOS } from '../lib/banco.mjs';
+} from './lib/calendario.mjs';
+import { RETOS, REGALOS } from './lib/banco.mjs';
 
-export const config = { path: '/api/*' };
-
-const MAX_ARCHIVO = 5.8 * 1024 * 1024; // límite de cuerpo de Netlify Functions (6 MB)
+const MAX_ARCHIVO = 24 * 1024 * 1024; // límite de un valor en Workers KV (25 MiB)
 const TIPOS_ARCHIVO = /^(image|audio|video)\//;
 
 const json = (data, status = 200) =>
@@ -50,7 +48,7 @@ async function login(req) {
   if (b.hasta > Date.now()) return error('Demasiados intentos. Espera un momento.', 429, { bloqueadoSeg: Math.ceil((b.hasta - Date.now()) / 1000) });
 
   const seg = await leer('seguridad', {});
-  const ok = pinCorrecto(pin, seg[rol], rol === 'sara' ? process.env.SARA_PIN : process.env.ADMIN_PIN);
+  const ok = pinCorrecto(pin, seg[rol], rol === 'sara' ? variable('SARA_PIN') : variable('ADMIN_PIN'));
   if (!ok) {
     b.fallos += 1;
     if (b.fallos >= 5) b.hasta = Date.now() + Math.min(15 * 60, 60 * 2 ** (b.fallos - 5)) * 1000;
@@ -70,13 +68,13 @@ async function login(req) {
 // ---------- Archivos privados (con soporte de rangos para audio/video en iPhone) ----------
 async function servirArchivo(req, clave, url) {
   if (!archivoValido(clave, url.searchParams.get('exp'), url.searchParams.get('sig'))) return error('Enlace vencido', 403);
-  const r = await archivos().getWithMetadata(clave, { type: 'arrayBuffer' });
+  const r = await archivos.leer(clave);
   if (!r) return error('No existe', 404);
-  const buf = Buffer.from(r.data);
+  const buf = new Uint8Array(r.data);
   const base = {
     'content-type': r.metadata?.tipo || 'application/octet-stream',
     'accept-ranges': 'bytes',
-    'cache-control': 'private, max-age=3600',
+    'cache-control': 'private, max-age=86400',
   };
   const rango = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
   if (rango) {
@@ -272,26 +270,21 @@ async function admin(req, url, partes) {
     if (!TIPOS_ARCHIVO.test(tipo)) return error('Solo fotos, audio o video');
     const buf = Buffer.from(await req.arrayBuffer());
     if (!buf.length) return error('Archivo vacío');
-    if (buf.length > MAX_ARCHIVO) return error('El archivo pesa más de 5.8 MB. Para videos largos usa un enlace.', 413);
+    if (buf.length > MAX_ARCHIVO) return error('El archivo pesa más de 24 MB. Para videos largos usa un enlace.', 413);
     const clave = crypto.randomUUID();
     const nombre = decodeURIComponent(req.headers.get('x-nombre') || 'archivo').slice(0, 120);
-    await archivos().set(clave, buf, { metadata: { tipo, nombre, peso: buf.length, subido: Date.now() } });
+    await archivos.guardar(clave, buf, { tipo, nombre, peso: buf.length, subido: Date.now() });
     return json({ clave, url: urlArchivo(clave), peso: buf.length });
   }
 
   if (recurso === 'archivo' && a && metodo === 'DELETE') {
-    await archivos().delete(a);
+    await archivos.borrar(a);
     return json({ ok: true });
   }
 
   if (recurso === 'uso' && metodo === 'GET') {
-    const { blobs } = await archivos().list();
-    let total = 0;
-    for (const bl of blobs) {
-      const m = await archivos().getMetadata(bl.key);
-      total += m?.metadata?.peso || 0;
-    }
-    return json({ archivos: blobs.length, bytes: total });
+    const lista = await archivos.listar();
+    return json({ archivos: lista.length, bytes: lista.reduce((t, x) => t + (x.metadata.peso || 0), 0) });
   }
 
   if (recurso === 'banco') {
@@ -374,11 +367,12 @@ async function rutear(req) {
   return error('Ruta no encontrada', 404);
 }
 
-export default async (req) => {
+export async function manejar(req, env) {
+  usarEntorno(env);
   try {
     return await rutear(req);
   } catch (e) {
     console.error(e);
     return error('Algo salió mal en el servidor. Intenta de nuevo.', 500);
   }
-};
+}

@@ -233,7 +233,7 @@ function Ajustes({ datos, tema, setTema, onSalir, onGuardado, toast }) {
 
       <section className="tarjeta form-grid">
         <h3><Music2 size={18} aria-hidden="true" style={{ verticalAlign: '-3px' }} /> Nuestra canción de fondo</h3>
-        <p className="muted" style={{ margin: 0, fontSize: 14 }}>Un audio que Sara puede poner con el botón de música. Máx. 5.8 MB.</p>
+        <p className="muted" style={{ margin: 0, fontSize: 14 }}>Un audio que Sara puede poner con el botón de música. Máx. 24 MB.</p>
         {datos.config.musica && <audio controls src={datos.urls[datos.config.musica]} className="media" />}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <label className="btn btn-suave"><Upload size={16} aria-hidden="true" /> {subiendo ? 'Subiendo…' : datos.config.musica ? 'Cambiar audio' : 'Subir audio'}<input type="file" accept="audio/*" hidden onChange={(e) => subirMusica(e.target.files[0])} /></label>

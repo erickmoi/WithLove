@@ -1,22 +1,23 @@
 {
-  "name": "un-diciembre-para-nosotros",
+  "name": "withlove",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:local": "node scripts/dev-local.mjs",
+    "dev:api": "wrangler dev --port 8787",
     "build": "vite build",
-    "preview:local": "node scripts/dev-local.mjs --preview"
+    "preview": "vite build && wrangler dev",
+    "deploy": "vite build && wrangler deploy"
   },
   "dependencies": {
-    "@netlify/blobs": "11.1.12",
     "lucide-react": "1.84.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "6.3.0",
-    "vite": "8.4.0"
+    "vite": "8.4.0",
+    "wrangler": "4.170.0"
   }
 }

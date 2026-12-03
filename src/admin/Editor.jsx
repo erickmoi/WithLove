@@ -5,7 +5,7 @@ import { fechaCorta, fechaHora, useToast } from '../ui.jsx';
 import DiaVentana from '../sara/DiaVentana.jsx';
 import Banco, { aplicarReto, aplicarRegalo } from './Banco.jsx';
 
-const MAX = 5.8 * 1024 * 1024;
+const MAX = 24 * 1024 * 1024;
 
 // Reduce fotos a 1600 px en JPEG antes de subir (las del iPhone pesan mucho).
 async function comprimirImagen(file) {
@@ -26,7 +26,7 @@ async function comprimirImagen(file) {
 
 export async function subirArchivo(file) {
   const listo = await comprimirImagen(file);
-  if (listo.size > MAX) throw new Error(`"${file.name}" pesa ${(listo.size / 1048576).toFixed(1)} MB. El máximo es 5.8 MB; para videos largos usa un enlace (YouTube oculto o Drive).`);
+  if (listo.size > MAX) throw new Error(`"${file.name}" pesa ${(listo.size / 1048576).toFixed(1)} MB. El máximo es 24 MB; para videos largos usa un enlace (YouTube oculto o Drive).`);
   return api('admin', '/admin/archivo', { method: 'POST', archivo: listo });
 }
 
@@ -208,7 +208,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
           </div>
 
           <Archivo etiqueta="Audio (nota de voz, canción)" Icono={Mic} accept="audio/*" clave={g.audio} url={urls[g.audio]} subiendo={subiendo === 'audio'} onSubir={(f) => subir([f], 'audio')} onQuitar={() => quitar('audio', g.audio)} tipo="audio" />
-          <Archivo etiqueta="Video corto (máx. 5.8 MB)" Icono={Film} accept="video/*" clave={g.video} url={urls[g.video]} subiendo={subiendo === 'video'} onSubir={(f) => subir([f], 'video')} onQuitar={() => quitar('video', g.video)} tipo="video" />
+          <Archivo etiqueta="Video (máx. 24 MB)" Icono={Film} accept="video/*" clave={g.video} url={urls[g.video]} subiendo={subiendo === 'video'} onSubir={(f) => subir([f], 'video')} onQuitar={() => quitar('video', g.video)} tipo="video" />
 
           <label className="campo">Enlace (Spotify, YouTube, Drive…)<input className="input" type="url" inputMode="url" value={g.enlace} onChange={(e) => set('regalo.enlace', e.target.value)} placeholder="https://" /></label>
           {g.enlace && <label className="campo">Texto del botón<input className="input" value={g.enlaceTexto} onChange={(e) => set('regalo.enlaceTexto', e.target.value)} placeholder="Escuchar nuestra canción" /></label>}

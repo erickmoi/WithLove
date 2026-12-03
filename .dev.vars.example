@@ -1,0 +1,6 @@
+# Copia este archivo como .dev.vars para probar en local (no se sube a GitHub).
+LOCAL=1
+SARA_PIN=123456
+ADMIN_PIN=admin-local
+SESSION_SECRET=cambia-esto-por-un-texto-largo-aleatorio
+# FECHA_SIMULADA=2026-12-14T21:00:00-06:00

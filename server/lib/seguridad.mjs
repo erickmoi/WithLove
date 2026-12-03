@@ -1,13 +1,14 @@
 // Sesiones firmadas, PINs con hash y enlaces temporales para archivos.
 import crypto from 'node:crypto';
+import { variable } from './store.mjs';
 
-const local = () => !!process.env.LOCAL_BLOBS_URL;
+const local = () => variable('LOCAL') === '1';
 
 function secreto() {
-  const s = process.env.SESSION_SECRET;
+  const s = variable('SESSION_SECRET');
   if (s && s.length >= 24) return s;
   if (local()) return 'secreto-solo-para-pruebas-locales-1234';
-  throw new Error('Falta SESSION_SECRET (mínimo 24 caracteres) en las variables de Netlify');
+  throw new Error('Falta SESSION_SECRET (mínimo 24 caracteres) en los secretos del Worker');
 }
 
 const b64 = (buf) => Buffer.from(buf).toString('base64url');
@@ -38,17 +39,16 @@ export function leerToken(req) {
   }
 }
 
-// PIN guardado con scrypt (cuando se cambia desde el panel).
+// PIN guardado con HMAC + sal (liviano para el límite de CPU de Workers; el login ya limita intentos).
+const hmacPin = (pin, sal) => crypto.createHmac('sha256', secreto()).update(`pin:${sal}:${pin}`).digest('hex');
 export function hashPin(pin) {
   const sal = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.scryptSync(String(pin), sal, 32).toString('hex');
-  return { sal, hash };
+  return { sal, hash: hmacPin(pin, sal) };
 }
 
 export function pinCorrecto(pin, guardado, deEntorno) {
   if (guardado?.sal) {
-    const hash = crypto.scryptSync(String(pin), guardado.sal, 32).toString('hex');
-    return igual(hash, guardado.hash);
+    return igual(hmacPin(pin, guardado.sal), guardado.hash);
   }
   return !!deEntorno && igual(String(pin), String(deEntorno));
 }

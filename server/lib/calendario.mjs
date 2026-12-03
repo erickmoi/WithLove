@@ -1,4 +1,5 @@
 // Reglas del calendario: fechas, desbloqueo, contenido inicial y validación de retos.
+import { variable } from './store.mjs';
 
 export const TOTAL_DIAS = 31;
 const DESFASE_EL_SALVADOR_H = 6; // UTC-6 todo el año, sin horario de verano
@@ -65,7 +66,7 @@ export function momentoDesbloqueo(cfg, n) {
 
 // Hora actual del servidor. En local se puede simular con FECHA_SIMULADA (ej. 2026-12-14T09:00:00-06:00).
 export function ahora() {
-  const sim = process.env.LOCAL_BLOBS_URL && process.env.FECHA_SIMULADA;
+  const sim = variable('LOCAL') === '1' && variable('FECHA_SIMULADA');
   return sim ? new Date(sim).getTime() : Date.now();
 }
 

@@ -5,7 +5,7 @@ export const RETOS = [
   // Preguntas de recuerdo
   { id: 'r-primera-cita', tipo: 'pregunta', titulo: 'Nuestra primera cita', pregunta: '¿Dónde fue nuestra primera cita?', ayuda: 'El nombre del lugar, con variantes (ej. "la pupusería", "pupuseria").', pista: 'Empieza con la letra [_]', dificultad: 1 },
   { id: 'r-primer-beso', tipo: 'pregunta', titulo: 'El primer beso', pregunta: '¿Dónde nos dimos nuestro primer beso?', ayuda: 'El lugar exacto, en pocas palabras.', pista: 'Fue cerca de [pista]', dificultad: 2 },
-  { id: 'r-fecha-novios', tipo: 'pregunta', titulo: 'Nuestra fecha', pregunta: '¿En qué fecha nos hicimos novios?', ayuda: '"10 de diciembre", "10/12/24", "10 de diciembre de 2024".', pista: 'Es la misma de tu código secreto 😉', dificultad: 1 },
+  { id: 'r-fecha-novios', tipo: 'pregunta', titulo: 'Nuestra fecha', pregunta: '¿En qué fecha nos hicimos novios?', ayuda: 'La fecha escrita de varias formas (ej. "10 de diciembre" y en números).', pista: 'Piensa en el día que empezó todo', dificultad: 1 },
   { id: 'r-primera-peli', tipo: 'pregunta', titulo: 'Primera película', pregunta: '¿Cuál fue la primera película que vimos juntos?', ayuda: 'El título y cómo lo diría ella (en español o inglés).', pista: 'Era de [género]', dificultad: 2 },
   { id: 'r-apodo', tipo: 'pregunta', titulo: 'Tu apodo', pregunta: '¿Cómo te digo cuando estoy de buen humor?', ayuda: 'El apodo y sus variantes.', pista: '', dificultad: 1 },
   { id: 'r-comida', tipo: 'pregunta', titulo: 'Nuestra comida', pregunta: '¿Qué pedimos siempre cuando no sabemos qué comer?', ayuda: 'La comida o el lugar.', pista: '', dificultad: 1 },
@@ -18,7 +18,7 @@ export const RETOS = [
   { id: 'r-adivinanza', tipo: 'pregunta', titulo: 'Adivinanza nuestra', pregunta: '[Escribe una adivinanza cuya respuesta sea algo de ustedes]', ayuda: 'La respuesta de la adivinanza.', pista: '', dificultad: 3 },
   // Opción múltiple
   { id: 'r-te-amo', tipo: 'opciones', titulo: '¿Quién lo dijo primero?', pregunta: '¿Quién dijo “te amo” primero?', opciones: ['Yo', 'Tú', 'Al mismo tiempo'], ayuda: 'Marca la correcta.', dificultad: 1 },
-  { id: 'r-dias-juntos', tipo: 'opciones', titulo: 'Días juntos', pregunta: '¿Cuántos días cumplimos juntos este 10 de diciembre?', opciones: ['365', '730', '1000'], correcta: 1, ayuda: 'Del 10/12/2024 al 10/12/2026 son 730 días.', dificultad: 2 },
+  { id: 'r-dias-juntos', tipo: 'opciones', titulo: 'Días juntos', pregunta: '¿Cuántos días cumplimos juntos este 10 de diciembre?', opciones: ['365', '730', '1000'], correcta: 1, ayuda: 'Calcula los días desde su fecha y pon la correcta.', dificultad: 2 },
   { id: 'r-verdad-mentira', tipo: 'opciones', titulo: 'Verdadero o falso', pregunta: 'Verdadero o falso: [un dato curioso de ustedes]', opciones: ['Verdadero', 'Falso'], ayuda: 'Marca la correcta.', dificultad: 2 },
   { id: 'r-que-llevaba', tipo: 'opciones', titulo: 'El día que nos conocimos', pregunta: '¿Qué color llevaba yo el día que nos conocimos?', opciones: ['[Color 1]', '[Color 2]', '[Color 3]'], ayuda: 'Cambia las opciones y marca la correcta.', dificultad: 3 },
   { id: 'r-emoji', tipo: 'opciones', titulo: 'Nuestro emoji', pregunta: '¿Cuál es el emoji que más te mando?', opciones: ['❤️', '🥺', '😂', '🙈'], ayuda: 'Ajusta los emojis y marca el correcto.', dificultad: 1 },
@@ -85,7 +85,7 @@ export const REGALOS = [
   // Digitales
   { id: 'g-cielo', categoria: 'Digitales', titulo: 'Nuestro cielo', tipo: 'Digital', costo: 'Gratis', preparar: 'Imagen del cielo estrellado de su fecha especial (o enlace a Our Sky) con un mensaje.', reto: 'r-fecha-novios' },
   { id: 'g-ilustracion', categoria: 'Digitales', titulo: 'Nuestra ilustración', tipo: 'Digital', costo: '$', preparar: 'Un retrato ilustrado de ustedes dos (encárgalo con una semana de anticipación).', reto: 'r-sin-reto' },
-  { id: 'g-pelicula', categoria: 'Digitales', titulo: 'Nuestra película', tipo: 'Video', costo: 'Gratis', preparar: 'Un video con fotos y clips de ustedes. Si pesa más de 5.8 MB, súbelo a YouTube oculto y pon el enlace.', reto: 'r-primera-peli' },
+  { id: 'g-pelicula', categoria: 'Digitales', titulo: 'Nuestra película', tipo: 'Video', costo: 'Gratis', preparar: 'Un video con fotos y clips de ustedes. Si pesa más de 24 MB, súbelo a YouTube oculto y pon el enlace.', reto: 'r-primera-peli' },
   { id: 'g-video-amigos', categoria: 'Digitales', titulo: 'Mensajes de tus personas favoritas', tipo: 'Video', costo: 'Gratis', preparar: 'Pide a familia y amigos un video corto para ella y únelos.', reto: 'r-sin-reto' },
   { id: 'g-fondo', categoria: 'Digitales', titulo: 'Un fondo de pantalla nuestro', tipo: 'Digital', costo: 'Gratis', preparar: 'Diseña un fondo para su celular con una foto o frase de ustedes.', reto: 'r-emoji' },
   // Días especiales

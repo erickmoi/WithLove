@@ -1,40 +1,38 @@
-# Un diciembre para nosotros
+# WITHLOVE · Un diciembre para nosotros
 
 Calendario de Adviento para Sara: 31 sobres, del 10 de diciembre de 2026 al 9 de enero de 2027. Cada sobre se abre a las 12:00 a. m. (hora de El Salvador) y se desbloquea resolviendo un reto.
 
 ## Stack
 - React 19 + Vite 8 (PWA: manifest, service worker, íconos).
-- Netlify Functions (`netlify/functions/api.mjs`) + Netlify Blobs para datos y archivos. Sin Supabase.
+- Cloudflare Workers con archivos estáticos (`dist/`) + Workers KV para datos, fotos, audio y video.
 
 ## Estructura
-- `netlify/functions/api.mjs`: API (acceso, calendario, retos, panel, archivos).
-- `netlify/lib/`: reglas del calendario, seguridad (sesiones, PIN con hash, enlaces firmados) y Blobs.
-- `src/sara/`: pantallas de Sara (entrada, calendario, reto y regalo).
-- `src/admin/`: panel de Erick (sobres, editor, actividad, ajustes). Se carga aparte; su código no llega al celular de Sara.
+- `worker/index.js`: entrada del Worker (`/api/*` → servidor, el resto → app).
+- `server/api.mjs`: API (acceso, calendario, retos, panel, archivos, banco de ideas).
+- `server/lib/`: reglas del calendario, seguridad, banco de ideas y acceso a KV.
+- `src/sara/`: pantallas de Sara. `src/admin/`: panel de Erick (se carga aparte).
+- `wrangler.jsonc`: configuración de Cloudflare (el namespace KV se crea solo en el primer deploy).
 
-## Probar en local (sin Netlify)
+## Probar en local
 ```bash
 npm install
-npm run dev:local                       # http://localhost:5173  ·  panel en /admin
-FECHA_SIMULADA=2026-12-14T21:00:00-06:00 npm run dev:local   # simula una fecha
+cp .dev.vars.example .dev.vars   # pon tus PIN de prueba
+npm run preview                  # app + API en http://localhost:8787 (panel en /admin)
+# o, con recarga rápida: en una terminal `npm run dev:api` y en otra `npm run dev` (puerto 5173)
 ```
-PIN local de Sara: `101224` · PIN local del panel: `erick-local`. Los datos locales quedan en `.blobs/`.
+Para simular una fecha, agrega `FECHA_SIMULADA=2026-12-14T21:00:00-06:00` en `.dev.vars` (solo funciona con `LOCAL=1`).
 
-## Variables en Netlify (Site settings → Environment variables)
-| Variable | Valor |
-|---|---|
-| `SARA_PIN` | Código de Sara (ej. la fecha DDMMAA) |
-| `ADMIN_PIN` | PIN del panel (largo, solo tú lo sabes) |
-| `SESSION_SECRET` | Texto aleatorio de 32+ caracteres |
-
-Los PIN también se pueden cambiar desde Ajustes del panel (se guardan con hash y reemplazan a los de Netlify).
+## Cloudflare (Workers Builds conectado a GitHub)
+- Build command: `npm run build` · Deploy command: `npx wrangler deploy`
+- Secretos (Settings → Variables and Secrets, tipo *Secret*): `SARA_PIN`, `ADMIN_PIN`, `SESSION_SECRET` (32+ caracteres aleatorios).
+- Los PIN también se pueden cambiar desde Ajustes del panel (reemplazan a los secretos).
 
 ## Seguridad
 - La fecha se valida en el servidor; cambiar la hora del iPhone no abre sobres.
-- Las respuestas de los retos y el contenido de cada regalo nunca se envían antes de resolver el reto.
-- Fotos, audio y video son privados y se sirven con enlaces firmados que vencen.
-- Login con límite de 5 intentos y bloqueo temporal.
+- Respuestas y regalos nunca salen del servidor antes de resolver el reto.
+- Archivos privados con enlaces firmados que vencen. Login con 5 intentos y bloqueo temporal.
+- Ningún PIN ni secreto vive en el código.
 
-## Límites
-- Archivos de máximo 5.8 MB (límite de Netlify Functions). Las fotos se comprimen solas; para videos largos usa un enlace.
-- Plan gratis de Netlify: 300 créditos al mes. Publicar en paquetes.
+## Límites (plan gratis)
+- Archivos de hasta 24 MB (las fotos se comprimen solas).
+- KV: 1 GB, 100 000 lecturas y 1 000 escrituras al día. Worker: 100 000 peticiones al día. Archivos estáticos ilimitados.
