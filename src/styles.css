@@ -144,3 +144,4 @@ textarea.input { resize: vertical; line-height: 1.5; }
 @keyframes fundido { from { opacity: 0; } }
 @keyframes subir { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+.pie .salir { margin-top: 22px; min-height: 44px; font-size: 14px; color: var(--sub); }

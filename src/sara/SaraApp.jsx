@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Heart, Music2, Volume2, RotateCw } from 'lucide-react';
+import { Heart, Music2, Volume2, RotateCw, LogOut } from 'lucide-react';
 import { api, entrar, sesion } from '../api.js';
 import { BotonTema, Sobre, cuentaRegresiva, fechaHora, useTema, useToast } from '../ui.jsx';
 import DiaVentana from './DiaVentana.jsx';
@@ -14,7 +14,8 @@ export default function SaraApp() {
     return () => removeEventListener('sesion-vencida', salir);
   }, []);
 
-  return dentro ? <Calendario tema={tema} setTema={setTema} /> : <Entrada onListo={() => setDentro(true)} />;
+  const salir = () => { sesion.salir('sara'); localStorage.removeItem('adviento-cache'); setDentro(false); };
+  return dentro ? <Calendario tema={tema} setTema={setTema} onSalir={salir} /> : <Entrada onListo={() => setDentro(true)} />;
 }
 
 function Entrada({ onListo }) {
@@ -61,7 +62,7 @@ function Entrada({ onListo }) {
   );
 }
 
-function Calendario({ tema, setTema }) {
+function Calendario({ tema, setTema, onSalir }) {
   const toast = useToast();
   const [cal, setCal] = useState(null);
   const [error, setError] = useState('');
@@ -162,6 +163,7 @@ function Calendario({ tema, setTema }) {
         <Heart size={18} color="var(--rosa)" aria-hidden="true" />
         <p>Preparado con amor, para Sara.</p>
         <p style={{ fontSize: 12, letterSpacing: '.1em' }}>ERICK · 2026</p>
+        <button className="btn btn-borde salir" onClick={onSalir}><LogOut size={16} aria-hidden="true" /> Cerrar sesión</button>
       </footer>
 
       {abierto && (
