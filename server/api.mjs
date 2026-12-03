@@ -341,12 +341,22 @@ async function admin(req, url, partes) {
   return error('Ruta no encontrada', 404);
 }
 
+// ---------- Diagnóstico (sin revelar valores) ----------
+async function salud() {
+  const secreto = (n) => !!variable(n);
+  let kv = false;
+  try { await leer('config', {}); kv = true; } catch { kv = false; }
+  const largo = (variable('SESSION_SECRET') || '').length >= 24;
+  return json({ ok: kv && secreto('SARA_PIN') && secreto('ADMIN_PIN') && largo, kv, SARA_PIN: secreto('SARA_PIN'), ADMIN_PIN: secreto('ADMIN_PIN'), SESSION_SECRET: largo });
+}
+
 // ---------- Router ----------
 async function rutear(req) {
   const url = new URL(req.url);
   const partes = url.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean);
   const [r0, r1, r2] = partes;
 
+  if (r0 === 'salud') return salud();
   if (r0 === 'login' && req.method === 'POST') return login(req);
   if (r0 === 'archivo' && r1 && req.method === 'GET') return servirArchivo(req, r1, url);
 
@@ -373,6 +383,9 @@ export async function manejar(req, env) {
     return await rutear(req);
   } catch (e) {
     console.error(e);
-    return error('Algo salió mal en el servidor. Intenta de nuevo.', 500);
+    const m = String(e?.message || '');
+    if (m.includes('KV')) return error('Falta conectar la base de datos (KV) del Worker.', 500, { codigo: 'KV' });
+    if (m.includes('SESSION_SECRET')) return error('Falta el secreto SESSION_SECRET en Cloudflare.', 500, { codigo: 'SECRETO' });
+    return error('Algo salió mal en el servidor. Intenta de nuevo.', 500, { codigo: 'OTRO' });
   }
 }

@@ -4,6 +4,8 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-11-20",
   "compatibility_flags": ["nodejs_compat"],
+  // No borrar las variables creadas en el panel de Cloudflare al publicar desde GitHub.
+  "keep_vars": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
