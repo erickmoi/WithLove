@@ -28,7 +28,8 @@ function Entrada({ onListo }) {
     setCargando(true);
     setError('');
     try {
-      await entrar('sara', pin);
+      const r = await entrar('auto', pin);
+      if (r.rol === 'admin') return location.assign('/admin'); // código mágico de Erick
       onListo();
     } catch (err) {
       const d = err.data || {};
@@ -51,7 +52,7 @@ function Entrada({ onListo }) {
         <form onSubmit={enviar}>
           <label className="campo" style={{ textAlign: 'center' }}>
             Nuestro código secreto
-            <input className="input pin num" inputMode="numeric" autoComplete="off" maxLength={12} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} placeholder="••••••" autoFocus />
+            <input className="input pin num" inputMode="numeric" autoComplete="off" maxLength={20} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} placeholder="••••••" autoFocus />
           </label>
           <button className="btn btn-primario" disabled={!pin || cargando}>{cargando ? 'Abriendo…' : 'Abrir mi regalo'} <Heart size={16} aria-hidden="true" /></button>
         </form>

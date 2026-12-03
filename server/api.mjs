@@ -41,20 +41,23 @@ function regaloPublico(cfg, dia) {
 // ---------- Acceso ----------
 async function login(req) {
   const { rol, pin } = await req.json().catch(() => ({}));
-  if (!['sara', 'admin'].includes(rol) || !pin) return error('Escribe el código');
+  if (!['sara', 'admin', 'auto'].includes(rol) || !pin) return error('Escribe el código');
 
   const bloqueos = await leer('bloqueos', {});
   const b = bloqueos[rol] || { fallos: 0, hasta: 0 };
   if (b.hasta > Date.now()) return error('Demasiados intentos. Espera un momento.', 429, { bloqueadoSeg: Math.ceil((b.hasta - Date.now()) / 1000) });
 
   const seg = await leer('seguridad', {});
-  const ok = pinCorrecto(pin, seg[rol], rol === 'sara' ? variable('SARA_PIN') : variable('ADMIN_PIN'));
+  const pinDe = (r) => pinCorrecto(pin, seg[r], r === 'sara' ? variable('SARA_PIN') : variable('ADMIN_PIN'));
+  // "auto": la pantalla de entrada única acepta el código de Sara o el PIN de Erick (código mágico).
+  const rolFinal = rol === 'auto' ? (pinDe('sara') ? 'sara' : pinDe('admin') ? 'admin' : null) : pinDe(rol) ? rol : null;
+  const ok = !!rolFinal;
   if (!ok) {
     b.fallos += 1;
     if (b.fallos >= 5) b.hasta = Date.now() + Math.min(15 * 60, 60 * 2 ** (b.fallos - 5)) * 1000;
     bloqueos[rol] = b;
     await guardar('bloqueos', bloqueos);
-    return error(rol === 'sara' ? 'Ese código no es correcto. Inténtalo de nuevo, mi cielo.' : 'PIN incorrecto.', 401, {
+    return error(rol === 'admin' ? 'PIN incorrecto.' : 'Ese código no es correcto. Inténtalo de nuevo, mi cielo.', 401, {
       intentosRestantes: Math.max(0, 5 - b.fallos),
     });
   }
@@ -62,7 +65,7 @@ async function login(req) {
     bloqueos[rol] = { fallos: 0, hasta: 0 };
     await guardar('bloqueos', bloqueos);
   }
-  return json({ token: crearToken(rol), rol });
+  return json({ token: crearToken(rolFinal), rol: rolFinal });
 }
 
 // ---------- Archivos privados (con soporte de rangos para audio/video en iPhone) ----------
