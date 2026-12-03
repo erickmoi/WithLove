@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X, Sparkles, Gift, ExternalLink, Lightbulb, Heart } from 'lucide-react';
 import { SelloRompiendose, fechaCorta, dos, useToast } from '../ui.jsx';
+import { Particulas, Guirnalda, ambienteDe } from './Ambiente.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
@@ -37,10 +38,13 @@ export default function DiaVentana({ n, cargar, enviar, onCerrar, onAbierto, vis
 
   const especial = datos?.regalo?.especial || datos?.especial;
   const fecha = datos?.regalo?.fecha || datos?.fecha;
+  const amb = fase === 'regalo' ? ambienteDe(n, datos?.regalo?.ambiente) : null;
+  const ambClase = amb && amb !== 'clasico' ? `amb amb-${amb}` : '';
 
   return (
     <div className={`fondo ${saliendo ? 'saliendo' : ''}`} onClick={cerrar}>
-      <section className="hoja" role="dialog" aria-modal="true" aria-label={`Día ${n}`} onClick={(e) => e.stopPropagation()}>
+      <section className={`hoja ${ambClase}`} role="dialog" aria-modal="true" aria-label={`Día ${n}`} onClick={(e) => e.stopPropagation()}>
+        {ambClase && <><Particulas tipo={amb} /><Guirnalda tipo={amb} /></>}
         <div className="hoja-cabeza">
           <p className="eyebrow num">Día {dos(n)}{fecha ? ` · ${fechaCorta(fecha)}` : ''}{vistaPrevia ? ' · vista previa' : ''}</p>
           <button className="btn-icono" onClick={cerrar} aria-label="Cerrar"><X size={20} aria-hidden="true" /></button>
@@ -50,7 +54,7 @@ export default function DiaVentana({ n, cargar, enviar, onCerrar, onAbierto, vis
         {fase === 'cargando' && <div style={{ padding: '30px 0' }}><div className="esqueleto" style={{ height: 28, width: '60%', borderRadius: 8 }} /><div className="esqueleto" style={{ height: 90, marginTop: 14, borderRadius: 12 }} /></div>}
         {fase === 'error' && <p className="aviso aviso-mal">{error}</p>}
         {fase === 'reto' && <Reto reto={datos.reto} enviar={enviar} onAbierto={abierto} />}
-        {fase === 'abriendo' && <SelloRompiendose />}
+        {fase === 'abriendo' && <SelloRompiendose ambiente={ambienteDe(n, datos?.ambiente)} />}
         {fase === 'regalo' && <Regalo r={datos.regalo} />}
       </section>
     </div>

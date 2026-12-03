@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { fechaCorta, fechaHora, useToast } from '../ui.jsx';
 import DiaVentana from '../sara/DiaVentana.jsx';
 import Banco, { aplicarReto, aplicarRegalo } from './Banco.jsx';
+import { AMBIENTES, ambienteDe } from '../sara/Ambiente.jsx';
 
 const MAX = 24 * 1024 * 1024;
 
@@ -51,6 +52,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
   const [d, setD] = useState(() => conPlantilla(normalizar(dia), plantilla));
   const [original, setOriginal] = useState(() => JSON.stringify(normalizar(dia)));
   const [banco, setBanco] = useState(null); // 'retos' | 'regalos'
+  useEffect(() => { window.scrollTo(0, 0); }, []);
   useEffect(() => { if (plantilla) toast(`“${plantilla.idea.titulo}” aplicado. Revisa y guarda.`); }, []);
   const [urls, setUrls] = useState(urlsIniciales);
   const [guardando, setGuardando] = useState(false);
@@ -150,6 +152,18 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
           <label className="campo">Título<input className="input" value={d.titulo} onChange={(e) => set('titulo', e.target.value)} /></label>
           <label className="campo">Etiqueta<input className="input" value={d.tipo} onChange={(e) => set('tipo', e.target.value)} placeholder="Carta, Canción, Experiencia…" list="etiquetas" /></label>
           <datalist id="etiquetas">{['Carta', 'Canción', 'Fotografía', 'Experiencia', 'Mensaje', 'Físico', 'Digital', 'Video', 'Vale'].map((x) => <option key={x} value={x} />)}</datalist>
+        </section>
+
+        <section className="tarjeta form-grid">
+          <h3>Ambientación del regalo</h3>
+          <div className="ambientes" role="radiogroup" aria-label="Ambientación">
+            {AMBIENTES.map((a) => (
+              <button key={a.id} role="radio" aria-checked={ambienteDe(d.n, d.ambiente) === a.id} className={`ambiente-op ${ambienteDe(d.n, d.ambiente) === a.id ? 'activo' : ''}`} onClick={() => set('ambiente', a.id)}>
+                <strong>{a.nombre}</strong><small>{a.desc}</small>
+              </button>
+            ))}
+          </div>
+          <p className="muted" style={{ margin: 0, fontSize: 13 }}>Se ve al abrir el sobre. Pruébalo en Vista previa.</p>
         </section>
 
         <section className="tarjeta form-grid">

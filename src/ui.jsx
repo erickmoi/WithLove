@@ -91,12 +91,14 @@ export function Sobre({ dia, onClick }) {
 }
 
 // Animación de sello que se rompe
-export function SelloRompiendose() {
+export function SelloRompiendose({ ambiente = 'clasico' }) {
+  const rafaga = ambiente === 'flores' || ambiente === 'corazones';
   return (
-    <div className="abriendo" aria-hidden="true">
+    <div className={`abriendo amb-${ambiente}`} aria-hidden="true">
       <div className="sobre-grande">
         <div className="solapa-grande" />
         <div className="sello-grande"><span /><span /></div>
+        {rafaga && <div className="rafaga">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ '--a': `${i * 30}deg`, background: i % 2 ? '#f3c6c9' : '#e8a3ad' }} />)}</div>}
       </div>
     </div>
   );

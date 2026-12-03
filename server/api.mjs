@@ -35,6 +35,7 @@ function regaloPublico(cfg, dia) {
     enlace: g.enlace || '',
     enlaceTexto: g.enlaceTexto || '',
     fisico: dia.fisico?.tiene ? { pista: dia.fisico.pista || '' } : null,
+    ambiente: dia.ambiente || '',
   };
 }
 
@@ -131,7 +132,7 @@ async function verDia(sesion, n) {
     est[n] = { ...e, vistoAt: ahora() };
     await guardar('estado', est);
   }
-  return json({ estado, n, fecha: fechaDia(cfg, n), especial: cfg.especiales?.[n] || null, reto: retoPublico(dia, e) });
+  return json({ estado, n, fecha: fechaDia(cfg, n), especial: cfg.especiales?.[n] || null, ambiente: dia.ambiente || '', reto: retoPublico(dia, e) });
 }
 
 async function abrirDia(req, sesion, n) {
@@ -184,6 +185,7 @@ function limpiarDia(n, d) {
     },
     fisico: { tiene: !!d.fisico?.tiene, pista: txt(d.fisico?.pista, 500) },
     nota: txt(d.nota, 2000), // solo la ve Erick
+    ambiente: ['clasico', 'flores', 'corazones', 'estrellas', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
     origen: { reto: txt(d.origen?.reto, 60), regalo: txt(d.origen?.regalo, 60) },
   };
 }
@@ -260,7 +262,7 @@ async function admin(req, url, partes) {
     const [cfg, dias] = await Promise.all([cargarConfig(), cargarDias()]);
     const dia = dias[n - 1];
     if (!dia) return error('Día inválido');
-    if (metodo === 'GET') return json({ n, fecha: fechaDia(cfg, n), especial: cfg.especiales?.[n] || null, reto: retoPublico(dia, {}) });
+    if (metodo === 'GET') return json({ n, fecha: fechaDia(cfg, n), especial: cfg.especiales?.[n] || null, ambiente: dia.ambiente || '', reto: retoPublico(dia, {}) });
     if (metodo === 'POST') {
       const { respuesta } = await req.json().catch(() => ({}));
       const ok = revisarRespuesta(dia, respuesta);

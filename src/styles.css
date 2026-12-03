@@ -145,3 +145,42 @@ textarea.input { resize: vertical; line-height: 1.5; }
 @keyframes subir { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 .pie .salir { margin-top: 22px; min-height: 44px; font-size: 14px; color: var(--sub); }
+
+/* ===== Ambientaciones del regalo ===== */
+.hoja.amb { --amb-petalo: #e8a3ad; --amb-petalo2: #f3c6c9; --amb-hoja: #8fae8b; --amb-acento: var(--rosa); overflow-x: hidden; }
+:root[data-theme='oscuro'] .hoja.amb { --amb-petalo: #d88a96; --amb-petalo2: #b86a78; --amb-hoja: #6f8f6c; }
+.hoja.amb-flores { background: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--amb-petalo2) 38%, var(--card)) 0%, var(--card) 62%); }
+.hoja.amb-corazones { background: radial-gradient(120% 60% at 50% 0%, var(--rosa-suave) 0%, var(--card) 60%); }
+.hoja.amb-estrellas { background: linear-gradient(180deg, #1b2140 0%, #2a2246 45%, var(--card) 100%); }
+.hoja.amb-estrellas .hoja-cabeza, .hoja.amb-estrellas .hoja-cabeza + .chip { position: relative; }
+.hoja.amb-estrellas .eyebrow, .hoja.amb-estrellas h2 { color: #f3e7dc; }
+.hoja.amb-navidad { background: radial-gradient(120% 55% at 50% 0%, color-mix(in srgb, #2f5a3b 16%, var(--card)) 0%, var(--card) 60%); }
+.hoja.amb-anonuevo { background: radial-gradient(120% 55% at 50% 0%, var(--oro-suave) 0%, var(--card) 60%); }
+.guirnalda { position: absolute; top: 0; left: 0; width: 100%; height: 70px; pointer-events: none; animation: guirnalda .9s cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes guirnalda { from { opacity: 0; transform: translateY(-16px) scale(.96); } }
+.hoja.amb .hoja-cabeza { padding-top: 34px; }
+.particulas { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; border-radius: inherit; }
+.hoja.amb > *:not(.particulas):not(.guirnalda) { position: relative; z-index: 1; }
+.particula { position: absolute; top: -24px; width: var(--tam); height: var(--tam); animation: caer linear infinite; }
+.petalo { animation-name: caer-petalo; filter: drop-shadow(0 1px 1px #0000001a); }
+.nieve { border-radius: 50%; background: #fff; box-shadow: 0 0 4px #ffffffaa; opacity: .9; }
+:root[data-theme='claro'] .amb-navidad .nieve { background: #dfe8ef; box-shadow: none; }
+.confeti { width: calc(var(--tam) * .55); height: var(--tam); background: var(--color); border-radius: 2px; }
+.flotar { top: auto; bottom: -24px; animation-name: subir-flotar; }
+.brillo { border-radius: 50%; background: #fff7e6; box-shadow: 0 0 6px #fff7e6; animation-name: titilar; animation-timing-function: ease-in-out; }
+@keyframes caer { to { transform: translate(var(--vaiven), 110vh) rotate(var(--giro)); } }
+@keyframes caer-petalo { 0% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(var(--vaiven), 50vh) rotate(calc(var(--giro) / 2)) rotateX(60deg); } 100% { transform: translate(calc(var(--vaiven) * -1), 110vh) rotate(var(--giro)) rotateX(0); } }
+@keyframes subir-flotar { to { transform: translate(var(--vaiven), -110vh) rotate(calc(var(--giro) / 6)); opacity: 0; } }
+@keyframes titilar { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.2); } }
+/* Ráfaga al romper el sello en días ambientados */
+.abriendo.amb-flores .sello-grande span, .abriendo.amb-corazones .sello-grande span { background: #b7505f; }
+.abriendo .rafaga { position: absolute; inset: -60px; pointer-events: none; }
+.abriendo .rafaga i { position: absolute; left: 50%; top: 50%; width: 12px; height: 16px; border-radius: 0 100% 0 100%; background: var(--rosa); opacity: 0; animation: rafaga .9s .45s ease-out forwards; }
+@keyframes rafaga { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--a)) translateY(0) scale(.4); } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-110px) scale(1); } }
+/* Selector de ambiente en el editor */
+.ambientes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ambiente-op { min-height: 64px; padding: 10px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); text-align: center; display: grid; gap: 2px; transition: transform .15s, border-color .2s, background .2s; }
+.ambiente-op small { font-size: 11px; color: var(--sub); }
+.ambiente-op.activo { border: 2px solid var(--rosa); background: var(--rosa-suave); }
+.ambiente-op:active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) { .particulas { display: none; } }
