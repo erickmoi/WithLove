@@ -6,7 +6,7 @@ import Editor, { subirArchivo } from './Editor.jsx';
 import Banco from './Banco.jsx';
 import './admin.css';
 
-const VERSION = '1.0.0 · Fase 1';
+const VERSION = `publicada el ${__VERSION__}`; // se genera sola en cada publicación
 
 export default function Admin() {
   const [tema, setTema] = useTema();

@@ -175,6 +175,7 @@ function Calendario({ tema, setTema, onSalir }) {
         <Separador />
         <p>Preparado con amor, para Sara.</p>
         <p style={{ fontSize: 12, letterSpacing: '.1em' }}>ERICK · 2026</p>
+        <p className="version-pie num">v · {__VERSION__}</p>
         <button className="btn btn-borde salir" onClick={onSalir}><LogOut size={16} aria-hidden="true" /> Cerrar sesión</button>
       </footer>
 
