@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 // Adornos románticos dibujados a mano en SVG (sin imágenes externas).
 // Las líneas en color de fondo "tallan" los pétalos para que la silueta se lea como una rosa real.
 
@@ -73,5 +75,45 @@ export function Separador() {
       <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 21.6C6.6 17.5 2 13.6 2 8.6 2 5.4 4.5 3 7.4 3c1.9 0 3.6 1 4.6 2.6C13 4 14.7 3 16.6 3 19.5 3 22 5.4 22 8.6c0 5-4.6 8.9-10 13z" fill="currentColor" /></svg>
       <span />
     </div>
+  );
+}
+
+// Sobre con carta asomándose (regalo físico de días de carta sin foto)
+export function CartaIlustrada({ className = '' }) {
+  return (
+    <svg className={className} viewBox="0 0 240 190" role="img" aria-label="Ilustración de una carta en su sobre">
+      <rect x="30" y="70" width="180" height="110" rx="6" fill="#e9d9c2" />
+      <g className="carta-asoma">
+        <rect x="46" y="18" width="148" height="120" rx="3" fill="#fffaf2" stroke="#e3d2b8" />
+        {[40, 56, 72, 88, 104].map((y, i) => <path key={y} d={`M60 ${y} C90 ${y - 4} 120 ${y + 4} ${i === 4 ? 140 : 180} ${y}`} fill="none" stroke="#3a4f86" strokeOpacity=".55" strokeWidth="1.6" strokeLinecap="round" />)}
+        <path d="M150 120c-3-2.3-5.6-4.4-5.6-7 0-1.7 1.3-3 3-3 1.1 0 2.1.6 2.6 1.5.5-.9 1.5-1.5 2.6-1.5 1.7 0 3 1.3 3 3 0 2.6-2.6 4.7-5.6 7z" fill="#b7505f" />
+      </g>
+      <path d="M30 76 L120 136 L210 76 L210 174 Q210 180 204 180 L36 180 Q30 180 30 174Z" fill="#f2e6d3" />
+      <path d="M30 180 L104 124 M210 180 L136 124" stroke="#e0ccae" strokeWidth="1.5" />
+      <path d="M120 152c-7-5.3-13-10-13-16 0-3.9 3.1-7 7-7 2.6 0 4.8 1.4 6 3.4 1.2-2 3.4-3.4 6-3.4 3.9 0 7 3.1 7 7 0 6-6 10.7-13 16z" fill="#7a1f2b" />
+      <path d="M120 147c-4-3-7.4-5.8-7.4-9.2" fill="none" stroke="#ffffff55" strokeWidth="1.2" strokeDasharray="1.6 1.4" />
+    </svg>
+  );
+}
+
+// Texto que se escribe solo, como tinta sobre papel. Tocar lo muestra completo.
+export function TextoEscrito({ texto, className = '', firma }) {
+  const reducido = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [n, setN] = useState(reducido ? texto.length : 0);
+  useEffect(() => {
+    if (n >= texto.length) return;
+    const paso = Math.max(1, Math.ceil(texto.length / 260)); // ~7 s como máximo
+    const id = setTimeout(() => setN((x) => Math.min(texto.length, x + paso)), 26);
+    return () => clearTimeout(id);
+  }, [n, texto]);
+  const completo = n >= texto.length;
+  return (
+    <>
+      <p className={className} onClick={() => setN(texto.length)} aria-label={texto} title={completo ? undefined : 'Toca para ver todo'}>
+        <span aria-hidden="true">{texto.slice(0, n)}</span>
+        {!completo && <span className="pluma-cursor" aria-hidden="true" />}
+      </p>
+      {completo && firma && <p className="firma-carta">{firma}</p>}
+    </>
   );
 }

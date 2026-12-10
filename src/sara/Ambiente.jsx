@@ -6,15 +6,17 @@ export const AMBIENTES = [
   { id: 'clasico', nombre: 'Clásico', desc: 'Papel y lacre' },
   { id: 'flores', nombre: 'Florido', desc: 'Pétalos que caen' },
   { id: 'corazones', nombre: 'Romántico', desc: 'Corazones flotando' },
+  { id: 'carta', nombre: 'Carta', desc: 'Papel, tinta y letra a mano' },
   { id: 'estrellas', nombre: 'Noche de estrellas', desc: 'Cielo que brilla' },
   { id: 'navidad', nombre: 'Navidad', desc: 'Nieve y acebo' },
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
+const CANTIDAD = { carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
+const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
 function Particula({ tipo, i }) {
@@ -39,6 +41,18 @@ function Particula({ tipo, i }) {
         <path d="M10 4 L10 15" stroke="#ffffff55" strokeWidth="0.8" />
       </svg>
     );
+  }
+  if (tipo === 'carta') {
+    if (i % 3 === 2) {
+      return (
+        <svg className="particula flotar sobrecito" style={s} viewBox="0 0 24 18" aria-hidden="true">
+          <rect x="1" y="1" width="22" height="16" rx="2" fill="var(--amb-papel)" stroke="var(--amb-tinta)" strokeWidth="1" />
+          <path d="M1.5 2 L12 10 L22.5 2" fill="none" stroke="var(--amb-tinta)" strokeWidth="1" />
+          <path d="M12 13.2c-1.6-1.2-3-2.3-3-3.7 0-.9.7-1.6 1.6-1.6.6 0 1.1.3 1.4.8.3-.5.8-.8 1.4-.8.9 0 1.6.7 1.6 1.6 0 1.4-1.4 2.5-3 3.7z" fill="#b7505f" />
+        </svg>
+      );
+    }
+    return <span className="particula flotar palabra" style={s} aria-hidden="true">{PALABRAS[i % PALABRAS.length]}</span>;
   }
   if (tipo === 'corazones') {
     return (
@@ -85,6 +99,30 @@ export function Guirnalda({ tipo }) {
         <Flor x={244} y={40} r={0.85} color="var(--amb-petalo2)" giro={-20} />
         <Flor x={312} y={22} color="var(--amb-petalo)" giro={45} />
         <circle cx="84" cy="34" r="2.6" fill="var(--amb-petalo2)" /><circle cx="272" cy="30" r="2.4" fill="var(--amb-petalo)" />
+      </svg>
+    );
+  }
+  if (tipo === 'carta') {
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 76" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        {/* pluma */}
+        <g transform="translate(250 6) rotate(28)">
+          <path d="M8 0 C26 10 30 36 14 62 C10 48 4 30 8 0Z" fill="var(--amb-pluma)" />
+          <path d="M8 2 C12 22 13 42 14 62" fill="none" stroke="var(--amb-tinta)" strokeWidth="1.2" />
+          {[14, 22, 30, 38, 46].map((y) => <path key={y} d={`M${10 + y / 10} ${y} l9 -5`} stroke="var(--amb-tinta)" strokeOpacity=".35" strokeWidth=".8" />)}
+          <path d="M14 62 L15.5 72 L12.5 72 Z" fill="var(--amb-tinta)" />
+        </g>
+        {/* trazo de tinta */}
+        <path d="M24 54 C60 40 84 62 118 48 C140 39 150 56 174 50 C196 44 210 58 232 52" fill="none" stroke="var(--amb-tinta)" strokeWidth="1.6" strokeLinecap="round" opacity=".55" className="trazo" />
+        <circle cx="238" cy="54" r="2.2" fill="var(--amb-tinta)" opacity=".6" />
+        {/* sobrecito con sello de corazón */}
+        <g transform="translate(40 8) rotate(-8)">
+          <rect x="0" y="0" width="52" height="36" rx="3" fill="var(--amb-papel)" stroke="var(--amb-tinta)" strokeOpacity=".5" />
+          <path d="M1 2 L26 20 L51 2" fill="none" stroke="var(--amb-tinta)" strokeOpacity=".5" />
+          <path d="M26 30c-3.4-2.6-6.4-5-6.4-8 0-1.9 1.5-3.4 3.4-3.4 1.3 0 2.4.7 3 1.7.6-1 1.7-1.7 3-1.7 1.9 0 3.4 1.5 3.4 3.4 0 3-3 5.4-6.4 8z" fill="#7a1f2b" />
+        </g>
+        <path d="M120 16c-1.6-1.2-3-2.3-3-3.7 0-.9.7-1.6 1.6-1.6.6 0 1.1.3 1.4.8.3-.5.8-.8 1.4-.8.9 0 1.6.7 1.6 1.6 0 1.4-1.4 2.5-3 3.7z" fill="#b7505f" opacity=".7" />
+        <path d="M330 30c-1.6-1.2-3-2.3-3-3.7 0-.9.7-1.6 1.6-1.6.6 0 1.1.3 1.4.8.3-.5.8-.8 1.4-.8.9 0 1.6.7 1.6 1.6 0 1.4-1.4 2.5-3 3.7z" fill="#b7505f" opacity=".5" />
       </svg>
     );
   }

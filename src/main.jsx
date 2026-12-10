@@ -2,6 +2,11 @@ import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ToastProvider } from './ui.jsx';
 import SaraApp from './sara/SaraApp.jsx';
+import '@fontsource/gloock/400.css';
+import '@fontsource/atkinson-hyperlegible/400.css';
+import '@fontsource/atkinson-hyperlegible/700.css';
+import '@fontsource/atkinson-hyperlegible/400-italic.css';
+import '@fontsource/nothing-you-could-do/400.css';
 import './styles.css';
 
 // El panel se carga aparte: su código no llega al celular de Sara.

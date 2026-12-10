@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X, Sparkles, Gift, ExternalLink, Lightbulb, Heart } from 'lucide-react';
 import { SelloRompiendose, fechaCorta, dos, useToast } from '../ui.jsx';
 import { Particulas, Guirnalda, ambienteDe } from './Ambiente.jsx';
-import { RamoIlustrado } from '../adornos.jsx';
+import { RamoIlustrado, CartaIlustrada, TextoEscrito } from '../adornos.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
@@ -160,7 +160,7 @@ function Regalo({ r, ambiente }) {
       {r.imagenes?.length > 0 && (
         <div className="galeria">{r.imagenes.map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>
       )}
-      {r.mensaje && <p className="mensaje">{r.mensaje}</p>}
+      {r.mensaje && (ambiente === 'carta' ? <TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /> : <p className="mensaje">{r.mensaje}</p>)}
       {r.audio && <audio className="media" src={r.audio} controls preload="metadata" />}
       {r.video && <video className="media" src={r.video} controls playsInline preload="metadata" />}
       {r.enlace && (
@@ -176,7 +176,8 @@ function Regalo({ r, ambiente }) {
             <div><strong>Hoy también hay algo que puedes tocar.</strong>{r.fisico.pista && <><br />{r.fisico.pista}</>}</div>
           </div>
           {r.fisico.imagen ? <img className="fisico-foto" src={r.fisico.imagen} alt="Tu regalo de hoy" loading="lazy" />
-            : ambiente === 'flores' && <RamoIlustrado className="ramo-ilustrado" />}
+            : ambiente === 'flores' ? <RamoIlustrado className="ramo-ilustrado" />
+            : ambiente === 'carta' && <CartaIlustrada className="ramo-ilustrado" />}
         </div>
       )}
       {!r.mensaje && !r.imagenes?.length && !r.audio && !r.video && !r.enlace && !r.revelacion && !r.fisico && (

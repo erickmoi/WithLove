@@ -96,6 +96,7 @@ export function SelloRompiendose({ ambiente = 'clasico' }) {
   return (
     <div className={`abriendo amb-${ambiente}`} aria-hidden="true">
       <div className="sobre-grande">
+        {ambiente === 'carta' && <div className="carta-sale" />}
         <div className="solapa-grande" />
         <div className="sello-grande"><span /><span /></div>
         {rafaga && <div className="rafaga">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ '--a': `${i * 30}deg`, background: i % 2 ? '#f3c6c9' : '#e8a3ad' }} />)}</div>}

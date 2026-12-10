@@ -218,3 +218,40 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .fisico-foto { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; }
 .ramo-ilustrado { width: 70%; max-width: 230px; margin: 0 auto; display: block; animation: aparecer .6s .2s ease both; }
 @media (prefers-reduced-motion: reduce) { .fondo-romantico { display: none; } }
+
+/* ===== Ambientación Carta: papel rayado, tinta y letra a mano ===== */
+.hoja.amb-carta { --amb-papel: #fffaf1; --amb-tinta: #33497f; --amb-pluma: #e9dcc7; --t-mano: 'Nothing You Could Do', 'Segoe Script', cursive;
+  background-color: #fbf4e6;
+  background-image: radial-gradient(130% 80% at 50% 0%, #fffdf7 0%, transparent 60%),
+    linear-gradient(90deg, transparent 30px, #e8a3ad80 30px, #e8a3ad80 31.5px, transparent 31.5px),
+    repeating-linear-gradient(180deg, transparent 0 31px, #9fb2d455 31px 32px);
+  background-position: 0 0, 0 0, 0 150px; }
+:root[data-theme='oscuro'] .hoja.amb-carta { --amb-papel: #2f2723; --amb-tinta: #b9c8ef; --amb-pluma: #5a4a3f;
+  background-color: #29211e;
+  background-image: radial-gradient(130% 80% at 50% 0%, #3a2f2a 0%, transparent 60%),
+    linear-gradient(90deg, transparent 30px, #d6a0a255 30px, #d6a0a255 31.5px, transparent 31.5px),
+    repeating-linear-gradient(180deg, transparent 0 31px, #b9c8ef22 31px 32px); }
+.amb-carta h2 { font-family: var(--t-mano); font-size: 32px; color: var(--amb-tinta); line-height: 1.15; }
+.amb-carta .mensaje { font-family: var(--t-mano); font-size: 21px; line-height: 32px; color: var(--amb-tinta); margin: 18px 0 6px; cursor: pointer; }
+.firma-carta { font-family: var(--t-mano); font-size: 24px; color: var(--amb-tinta); text-align: right; margin: 4px 8px 16px 0; animation: aparecer .6s ease both; }
+.pluma-cursor { display: inline-block; width: 2px; height: 1em; margin-left: 2px; background: var(--amb-tinta); vertical-align: -2px; animation: parpadeo .8s steps(1) infinite; }
+@keyframes parpadeo { 50% { opacity: 0; } }
+.amb-carta .chip { background: color-mix(in srgb, var(--amb-tinta) 12%, transparent); color: var(--amb-tinta); }
+.amb-carta .revelacion { background: color-mix(in srgb, var(--amb-papel) 70%, #e8a3ad 30%); }
+.amb-carta .revelacion span { font-family: var(--t-mano); font-size: 19px; color: var(--amb-tinta); }
+.amb-carta .fisico { border-color: var(--amb-tinta); background: color-mix(in srgb, var(--amb-papel) 85%, transparent); }
+.amb-carta .fisico svg:first-child { color: var(--amb-tinta); }
+.palabra { top: auto; bottom: -30px; width: auto; height: auto; font-family: var(--t-mano); font-size: calc(var(--tam) + 4px); color: var(--amb-tinta); opacity: .28; white-space: nowrap; animation-name: subir-flotar; }
+.sobrecito { top: auto; bottom: -24px; width: calc(var(--tam) + 8px); height: auto; opacity: .5; }
+.guirnalda .trazo { stroke-dasharray: 260; stroke-dashoffset: 260; animation: dibujar 2.2s .3s ease forwards; }
+@keyframes dibujar { to { stroke-dashoffset: 0; } }
+/* Apertura: la carta sale del sobre */
+.abriendo.amb-carta .sello-grande span { background: #7a1f2b; }
+.carta-sale { position: absolute; left: 14px; right: 14px; top: 10px; height: 120px; border-radius: 4px; background: repeating-linear-gradient(180deg, #fffaf1 0 15px, #c9d3e6 15px 16px); border: 1px solid #e3d2b8; animation: carta-sale .7s .75s cubic-bezier(.2, .9, .3, 1.1) both; z-index: 0; }
+@keyframes carta-sale { from { transform: translateY(0); } to { transform: translateY(-64px); } }
+.abriendo.amb-carta .sobre-grande { overflow: visible; }
+.abriendo.amb-carta .solapa-grande { z-index: 1; }
+.abriendo.amb-carta { padding-top: 96px; }
+.abriendo.amb-carta .sobre-grande::after { content: ''; position: absolute; inset: auto 0 0 0; height: 64%; background: var(--bg2); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; clip-path: polygon(0 0, 50% 46%, 100% 0, 100% 100%, 0 100%); z-index: 2; }
+.abriendo.amb-carta .sello-grande { z-index: 3; }
+.abriendo.amb-carta .carta-sale { z-index: 1; }
