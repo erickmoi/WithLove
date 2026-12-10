@@ -94,12 +94,14 @@ export function Sobre({ dia, onClick }) {
 export function SelloRompiendose({ ambiente = 'clasico' }) {
   const rafaga = ambiente === 'flores' || ambiente === 'corazones';
   const notas = ambiente === 'musica';
+  const pastillas = ambiente === 'tratamiento';
   return (
     <div className={`abriendo amb-${ambiente}`} aria-hidden="true">
       <div className="sobre-grande">
         {ambiente === 'carta' && <div className="carta-sale" />}
         <div className="solapa-grande" />
         <div className="sello-grande"><span /><span /></div>
+        {pastillas && <div className="rafaga pastillas">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--a': `${i * 36}deg`, background: ['#8fbfb0', '#e8a3ad', '#f2d17a', '#ffffff'][i % 4] }} />)}</div>}
         {notas && <div className="rafaga notas">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--a': `${i * 36}deg` }}>{i % 3 ? '♪' : '♫'}</i>)}</div>}
         {rafaga && <div className="rafaga">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ '--a': `${i * 30}deg`, background: i % 2 ? '#f3c6c9' : '#e8a3ad' }} />)}</div>}
       </div>

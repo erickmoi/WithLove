@@ -117,3 +117,32 @@ export function TextoEscrito({ texto, className = '', firma }) {
     </>
   );
 }
+
+// Cajita de tratamiento animada: la tapa se abre, sale el blíster y suben corazones.
+export function CajitaTratamiento({ className = '' }) {
+  return (
+    <svg className={`cajita ${className}`} viewBox="0 0 240 220" role="img" aria-label="Ilustración de la cajita de tu tratamiento, con corazones">
+      <g className="cajita-corazones">
+        {[[96, 70, 0], [124, 56, 0.25], [150, 72, 0.5], [110, 46, 0.75]].map(([x, y, d], i) => (
+          <path key={i} style={{ animationDelay: `${1.4 + d}s` }} transform={`translate(${x} ${y})`} d="M0 10c-4-3-7.5-5.8-7.5-9.2 0-2.3 1.8-4.1 4.1-4.1 1.4 0 2.6.7 3.4 1.8.8-1.1 2-1.8 3.4-1.8 2.3 0 4.1 1.8 4.1 4.1C7.5 4.2 4 7 0 10z" fill={i % 2 ? '#e8a3ad' : '#b7505f'} />
+        ))}
+      </g>
+      <g className="cajita-blister">
+        <rect x="78" y="74" width="84" height="64" rx="6" fill="#eef1f4" stroke="#c9d1da" />
+        {[0, 1, 2].map((c) => [0, 1].map((f) => <ellipse key={`${c}${f}`} cx={96 + c * 24} cy={92 + f * 26} rx="9" ry="6" fill="#fff" stroke="#c9d1da" />))}
+      </g>
+      {/* caja */}
+      <path d="M58 112 L182 112 L182 196 Q182 204 174 204 L66 204 Q58 204 58 196Z" fill="#fffaf5" stroke="#e3d6c6" strokeWidth="1.5" />
+      <rect x="58" y="112" width="124" height="22" fill="#8fbfb0" />
+      <rect x="58" y="134" width="124" height="4" fill="#e8a3ad" />
+      <text x="120" y="164" textAnchor="middle" fontSize="13" fill="#5a463a" fontFamily="Gloock, serif">Tu tratamiento</text>
+      <text x="120" y="182" textAnchor="middle" fontSize="9.5" fill="#7d6655" fontFamily="Atkinson Hyperlegible, sans-serif" letterSpacing="1.5">30 DÍAS · CON AMOR</text>
+      <path d="M120 196c-3-2.3-5.6-4.4-5.6-7 0-1.7 1.3-3 3-3 1.1 0 2.1.6 2.6 1.5.5-.9 1.5-1.5 2.6-1.5 1.7 0 3 1.3 3 3 0 2.6-2.6 4.7-5.6 7z" fill="#b7505f" />
+      {/* tapa */}
+      <g className="cajita-tapa">
+        <path d="M54 100 L186 100 L186 114 L54 114Z" fill="#7aa999" />
+        <path d="M54 100 L186 100 L176 90 L64 90Z" fill="#a8cfc2" />
+      </g>
+    </svg>
+  );
+}

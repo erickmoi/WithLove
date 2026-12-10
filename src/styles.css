@@ -295,3 +295,35 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .rafaga.notas i { width: auto; height: auto; background: none !important; border-radius: 0; font-size: 22px; color: #b7505f; font-style: normal; }
 @media (prefers-reduced-motion: reduce) { .vinilo { animation: none; } }
 .version-pie { font-size: 11px; opacity: .45; margin-top: 14px; }
+
+/* ===== Ambientación Tratamiento: pastillitas, receta de amor y cajita ===== */
+.hoja.amb-tratamiento { --amb-capsula1: #8fbfb0; --amb-capsula2: #f2d17a; --amb-capsula3: #e8a3ad; --amb-linea: #c9d1da; --amb-blister: #eef1f4; --amb-tinta: #3f6b62;
+  background: radial-gradient(120% 55% at 50% 0%, color-mix(in srgb, #8fbfb0 26%, var(--card)) 0%, var(--card) 62%); }
+:root[data-theme='oscuro'] .hoja.amb-tratamiento { --amb-blister: #3a3f45; --amb-linea: #5d6873; --amb-tinta: #a9d6c9; }
+.amb-tratamiento h2 { font-family: var(--t-caligrafia); font-size: 42px; color: var(--amb-tinta); line-height: 1.1; }
+.amb-tratamiento .chip { background: color-mix(in srgb, #8fbfb0 22%, transparent); color: var(--amb-tinta); }
+.pastilla { top: auto; bottom: -30px; width: calc(var(--tam) + 10px); height: auto; opacity: .6; }
+.receta { margin: 14px 0; padding: 16px 18px 8px; border-radius: 16px; background: #fffdf9; border: 1px solid #dfe7e4; box-shadow: 0 6px 16px #3f6b6214;
+  background-image: repeating-linear-gradient(180deg, transparent 0 33px, #8fbfb033 33px 34px); background-position: 0 70px; }
+:root[data-theme='oscuro'] .receta { background-color: #262c2b; border-color: #3a4644; }
+.receta-cabeza { display: flex; gap: 12px; align-items: center; border-bottom: 1.5px dashed #8fbfb0; padding-bottom: 10px; }
+.receta-cabeza .rx { font-family: var(--t-titulo); font-size: 34px; color: var(--amb-tinta); line-height: 1; }
+.receta-cabeza small { color: var(--sub); font-size: 13px; }
+.receta .mensaje { font-family: var(--t-mano); font-size: 24px; line-height: 34px; color: var(--amb-tinta); margin: 10px 0 6px; cursor: pointer; }
+.receta .firma-carta { color: var(--amb-tinta); }
+.amb-tratamiento .revelacion { background: color-mix(in srgb, #8fbfb0 20%, var(--card)); }
+.amb-tratamiento .revelacion svg { color: var(--amb-tinta); }
+.amb-tratamiento .fisico { border-color: #8fbfb0; }
+.amb-tratamiento .fisico svg:first-child { color: var(--amb-tinta); }
+.rafaga.pastillas i { width: 18px; height: 8px; border-radius: 4px; }
+/* cajita animada */
+.cajita .cajita-tapa { transform-box: fill-box; transform-origin: 0% 100%; animation: tapa 1s .4s cubic-bezier(.3, 1.4, .5, 1) forwards; }
+@keyframes tapa { to { transform: translate(-6px, -18px) rotate(-24deg); } }
+.cajita .cajita-blister { transform: translateY(46px); animation: blister .9s 1s cubic-bezier(.2, 1.1, .3, 1) forwards; }
+@keyframes blister { to { transform: translateY(0); } }
+.cajita .cajita-corazones path { opacity: 0; transform-box: fill-box; animation: corazon-sube 2.6s ease-out infinite; }
+@keyframes corazon-sube { 0% { opacity: 0; transform: translateY(10px) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px) scale(1.1); } }
+.foto-animada { position: relative; border-radius: 12px; overflow: hidden; animation: flotar-foto 4s ease-in-out infinite; }
+.foto-animada::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, #ffffff66 45%, transparent 60%); transform: translateX(-120%); animation: brillo-foto 3.2s 1s ease-in-out infinite; }
+@keyframes flotar-foto { 50% { transform: translateY(-6px) rotate(-.6deg); } }
+@keyframes brillo-foto { 60%, 100% { transform: translateX(120%); } }

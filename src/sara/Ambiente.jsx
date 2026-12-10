@@ -8,15 +8,16 @@ export const AMBIENTES = [
   { id: 'corazones', nombre: 'Romántico', desc: 'Corazones flotando' },
   { id: 'carta', nombre: 'Carta', desc: 'Papel, tinta y letra a mano' },
   { id: 'musica', nombre: 'Canción', desc: 'Vinilo y notas musicales' },
+  { id: 'tratamiento', nombre: 'Tratamiento', desc: 'Pastillitas y cuidado' },
   { id: 'estrellas', nombre: 'Noche de estrellas', desc: 'Cielo que brilla' },
   { id: 'navidad', nombre: 'Navidad', desc: 'Nieve y acebo' },
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
+const CANTIDAD = { tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
 const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
@@ -40,6 +41,17 @@ function Particula({ tipo, i }) {
       <svg className="particula petalo" style={s} viewBox="0 0 20 20" aria-hidden="true">
         <path d="M10 1 C15 5 17 11 10 19 C3 11 5 5 10 1Z" fill={i % 3 ? 'var(--amb-petalo)' : 'var(--amb-petalo2)'} />
         <path d="M10 4 L10 15" stroke="#ffffff55" strokeWidth="0.8" />
+      </svg>
+    );
+  }
+  if (tipo === 'tratamiento') {
+    const k = i % 4;
+    return (
+      <svg className="particula flotar pastilla" style={s} viewBox="0 0 32 32" aria-hidden="true">
+        {k === 0 && <g transform="rotate(-35 16 16)"><rect x="4" y="11" width="24" height="10" rx="5" fill="var(--amb-capsula1)" /><path d="M16 11 h7 a5 5 0 0 1 0 10 h-7z" fill="var(--amb-capsula2)" /><rect x="7" y="13" width="6" height="2" rx="1" fill="#ffffff88" /></g>}
+        {k === 1 && <g><circle cx="16" cy="16" r="9" fill="#fffaf5" stroke="var(--amb-linea)" strokeWidth="1.2" /><path d="M9 16 h14" stroke="var(--amb-linea)" strokeWidth="1.2" /></g>}
+        {k === 2 && <path d="M16 27c-6-4.5-11-8.8-11-13.8 0-3.5 2.7-6.2 6.2-6.2 2.1 0 3.9 1.1 4.8 2.7.9-1.6 2.7-2.7 4.8-2.7 3.5 0 6.2 2.7 6.2 6.2 0 5-5 9.3-11 13.8z" fill="#e8a3ad" />}
+        {k === 3 && <g transform="rotate(25 16 16)"><rect x="5" y="12" width="22" height="8" rx="4" fill="var(--amb-capsula3)" /><path d="M16 12 h7 a4 4 0 0 1 0 8 h-7z" fill="#fffaf5" /></g>}
       </svg>
     );
   }
@@ -113,6 +125,32 @@ export function Guirnalda({ tipo }) {
         <Flor x={244} y={40} r={0.85} color="var(--amb-petalo2)" giro={-20} />
         <Flor x={312} y={22} color="var(--amb-petalo)" giro={45} />
         <circle cx="84" cy="34" r="2.6" fill="var(--amb-petalo2)" /><circle cx="272" cy="30" r="2.4" fill="var(--amb-petalo)" />
+      </svg>
+    );
+  }
+  if (tipo === 'tratamiento') {
+    const capsula = (x, y, g, c1, c2, k) => (
+      <g key={k} className="nota-pentagrama" style={{ animationDelay: `${k * 0.1}s` }} transform={`translate(${x} ${y}) rotate(${g})`}>
+        <rect x="-12" y="-5" width="24" height="10" rx="5" fill={c1} /><path d="M0 -5 h7 a5 5 0 0 1 0 10 h-7z" fill={c2} /><rect x="-9" y="-3" width="6" height="2" rx="1" fill="#ffffff88" />
+      </g>
+    );
+    const tableta = (x, y, k) => (
+      <g key={k} className="nota-pentagrama" style={{ animationDelay: `${k * 0.1}s` }} transform={`translate(${x} ${y})`}>
+        <circle r="8" fill="#fffaf5" stroke="var(--amb-linea)" strokeWidth="1.1" /><path d="M-6 0 h12" stroke="var(--amb-linea)" strokeWidth="1.1" />
+      </g>
+    );
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 70" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        {/* blíster */}
+        <rect className="nota-pentagrama" x="120" y="12" width="120" height="40" rx="8" fill="var(--amb-blister)" stroke="var(--amb-linea)" strokeWidth="1" style={{ animationDelay: '.2s' }} />
+        {[0, 1, 2, 3].map((c) => [0, 1].map((f) => <ellipse key={`${c}-${f}`} className="nota-pentagrama" style={{ animationDelay: `${0.3 + (c + f) * 0.08}s` }} cx={138 + c * 28} cy={24 + f * 16} rx="10" ry="6" fill={c === 3 && f === 1 ? '#e8a3ad' : '#ffffffcc'} stroke="var(--amb-linea)" strokeWidth=".8" />))}
+        <path className="nota-pentagrama" style={{ animationDelay: '.9s' }} d="M222 44c-2.6-2-4.8-3.8-4.8-6 0-1.5 1.2-2.7 2.7-2.7.9 0 1.7.5 2.1 1.2.4-.7 1.2-1.2 2.1-1.2 1.5 0 2.7 1.2 2.7 2.7 0 2.2-2.2 4-4.8 6z" fill="#b7505f" />
+        {capsula(40, 30, -25, 'var(--amb-capsula1)', 'var(--amb-capsula2)', 1)}
+        {tableta(80, 44, 2)}
+        {capsula(290, 26, 30, 'var(--amb-capsula3)', '#fffaf5', 3)}
+        {tableta(330, 46, 4)}
+        <path className="nota-pentagrama" style={{ animationDelay: '.6s' }} d="M98 18c-2.2-1.7-4-3.2-4-5 0-1.3 1-2.3 2.3-2.3.8 0 1.4.4 1.7 1 .3-.6 1-1 1.7-1 1.3 0 2.3 1 2.3 2.3 0 1.8-1.8 3.3-4 5z" fill="#e8a3ad" />
+        <path className="nota-pentagrama" style={{ animationDelay: '.7s' }} d="M262 56l2-6 2 6 6 2-6 2-2 6-2-6-6-2z" fill="var(--amb-capsula1)" opacity=".7" />
       </svg>
     );
   }
