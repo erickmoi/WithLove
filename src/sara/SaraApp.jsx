@@ -95,6 +95,12 @@ function Calendario({ tema, setTema, onSalir }) {
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', vuelve); };
   }, [cargar]);
 
+  useEffect(() => {
+    const pausar = () => { audio.current?.pause(); setSonando(false); };
+    addEventListener('musica-regalo', pausar);
+    return () => removeEventListener('musica-regalo', pausar);
+  }, []);
+
   const ahora = reloj + desfase.current;
   const faltan = cal?.proximo ? cal.proximo.en - ahora : null;
   useEffect(() => { if (faltan !== null && faltan <= 0) cargar(); }, [faltan !== null && faltan <= 0]);

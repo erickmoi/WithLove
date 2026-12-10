@@ -3,6 +3,7 @@ import { X, Sparkles, Gift, ExternalLink, Lightbulb, Heart } from 'lucide-react'
 import { SelloRompiendose, fechaCorta, dos, useToast } from '../ui.jsx';
 import { Particulas, Guirnalda, ambienteDe } from './Ambiente.jsx';
 import { RamoIlustrado, CartaIlustrada, TextoEscrito } from '../adornos.jsx';
+import { Tocadiscos, Incrustado, embedDe } from './Musica.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
@@ -160,10 +161,18 @@ function Regalo({ r, ambiente }) {
       {r.imagenes?.length > 0 && (
         <div className="galeria">{r.imagenes.map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>
       )}
-      {r.mensaje && (ambiente === 'carta' ? <TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /> : <p className="mensaje">{r.mensaje}</p>)}
-      {r.audio && <audio className="media" src={r.audio} controls preload="metadata" />}
+      {ambiente === 'musica' && r.audio && <Tocadiscos src={r.audio} etiqueta="Para Sara" />}
+      {ambiente === 'musica' && r.enlace && <Incrustado url={r.enlace} />}
+      {r.mensaje && (ambiente === 'carta' ? <TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" />
+        : ambiente === 'musica' ? (
+          <div className="dedicatoria">
+            <p className="eyebrow">Dedicatoria</p>
+            <TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" />
+          </div>
+        ) : <p className="mensaje">{r.mensaje}</p>)}
+      {r.audio && ambiente !== 'musica' && <audio className="media" src={r.audio} controls preload="metadata" />}
       {r.video && <video className="media" src={r.video} controls playsInline preload="metadata" />}
-      {r.enlace && (
+      {r.enlace && !(ambiente === 'musica' && embedDe(r.enlace)) && (
         <a className="btn btn-primario ancho" href={r.enlace} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', margin: '6px 0' }}>
           {r.enlaceTexto || 'Abrir tu sorpresa'} <ExternalLink size={16} aria-hidden="true" />
         </a>

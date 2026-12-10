@@ -4,7 +4,7 @@
   --rosa: #b7797c; --rosa-suave: #f4e6e2; --oro: #8e6a45; --oro-suave: #efe2cf; --vino: #7a1f2b;
   --sello-txt: #fff; --ok: #4f7a55; --mal: #a64650; --sombra: 0 10px 30px #7a5a3a18;
   --abierto: #f5e8e2; --r: 16px;
-  --t-titulo: 'Gloock', Georgia, serif; --t-texto: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --t-titulo: 'Gloock', Georgia, serif; --t-texto: 'Atkinson Hyperlegible', system-ui, sans-serif; --t-mano: 'Parisienne', 'Segoe Script', cursive; --t-caligrafia: 'Pinyon Script', 'Parisienne', cursive;
   color-scheme: light;
 }
 :root[data-theme='oscuro'] {
@@ -220,28 +220,28 @@ textarea.input { resize: vertical; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) { .fondo-romantico { display: none; } }
 
 /* ===== Ambientación Carta: papel rayado, tinta y letra a mano ===== */
-.hoja.amb-carta { --amb-papel: #fffaf1; --amb-tinta: #33497f; --amb-pluma: #e9dcc7; --t-mano: 'Nothing You Could Do', 'Segoe Script', cursive;
+.hoja.amb-carta { --amb-papel: #fffaf1; --amb-tinta: #33497f; --amb-pluma: #e9dcc7;
   background-color: #fbf4e6;
   background-image: radial-gradient(130% 80% at 50% 0%, #fffdf7 0%, transparent 60%),
     linear-gradient(90deg, transparent 30px, #e8a3ad80 30px, #e8a3ad80 31.5px, transparent 31.5px),
-    repeating-linear-gradient(180deg, transparent 0 31px, #9fb2d455 31px 32px);
+    repeating-linear-gradient(180deg, transparent 0 35px, #9fb2d455 35px 36px);
   background-position: 0 0, 0 0, 0 150px; }
 :root[data-theme='oscuro'] .hoja.amb-carta { --amb-papel: #2f2723; --amb-tinta: #b9c8ef; --amb-pluma: #5a4a3f;
   background-color: #29211e;
   background-image: radial-gradient(130% 80% at 50% 0%, #3a2f2a 0%, transparent 60%),
     linear-gradient(90deg, transparent 30px, #d6a0a255 30px, #d6a0a255 31.5px, transparent 31.5px),
-    repeating-linear-gradient(180deg, transparent 0 31px, #b9c8ef22 31px 32px); }
-.amb-carta h2 { font-family: var(--t-mano); font-size: 32px; color: var(--amb-tinta); line-height: 1.15; }
-.amb-carta .mensaje { font-family: var(--t-mano); font-size: 21px; line-height: 32px; color: var(--amb-tinta); margin: 18px 0 6px; cursor: pointer; }
-.firma-carta { font-family: var(--t-mano); font-size: 24px; color: var(--amb-tinta); text-align: right; margin: 4px 8px 16px 0; animation: aparecer .6s ease both; }
+    repeating-linear-gradient(180deg, transparent 0 35px, #b9c8ef22 35px 36px); }
+.amb-carta h2 { font-family: var(--t-caligrafia); font-size: 42px; font-weight: 400; color: var(--amb-tinta); line-height: 1.1; letter-spacing: 0; }
+.amb-carta .mensaje { font-family: var(--t-mano); font-size: 25px; line-height: 36px; color: var(--amb-tinta); margin: 18px 0 6px; cursor: pointer; text-shadow: 0 0 .4px currentColor; }
+.firma-carta { font-family: var(--t-caligrafia); font-size: 34px; color: var(--amb-tinta); text-align: right; margin: 4px 8px 16px 0; animation: aparecer .6s ease both; }
 .pluma-cursor { display: inline-block; width: 2px; height: 1em; margin-left: 2px; background: var(--amb-tinta); vertical-align: -2px; animation: parpadeo .8s steps(1) infinite; }
 @keyframes parpadeo { 50% { opacity: 0; } }
 .amb-carta .chip { background: color-mix(in srgb, var(--amb-tinta) 12%, transparent); color: var(--amb-tinta); }
 .amb-carta .revelacion { background: color-mix(in srgb, var(--amb-papel) 70%, #e8a3ad 30%); }
-.amb-carta .revelacion span { font-family: var(--t-mano); font-size: 19px; color: var(--amb-tinta); }
+.amb-carta .revelacion span { font-family: var(--t-mano); font-size: 23px; color: var(--amb-tinta); }
 .amb-carta .fisico { border-color: var(--amb-tinta); background: color-mix(in srgb, var(--amb-papel) 85%, transparent); }
 .amb-carta .fisico svg:first-child { color: var(--amb-tinta); }
-.palabra { top: auto; bottom: -30px; width: auto; height: auto; font-family: var(--t-mano); font-size: calc(var(--tam) + 4px); color: var(--amb-tinta); opacity: .28; white-space: nowrap; animation-name: subir-flotar; }
+.palabra { top: auto; bottom: -30px; width: auto; height: auto; font-family: var(--t-mano); font-size: calc(var(--tam) + 8px); color: var(--amb-tinta); opacity: .28; white-space: nowrap; animation-name: subir-flotar; }
 .sobrecito { top: auto; bottom: -24px; width: calc(var(--tam) + 8px); height: auto; opacity: .5; }
 .guirnalda .trazo { stroke-dasharray: 260; stroke-dashoffset: 260; animation: dibujar 2.2s .3s ease forwards; }
 @keyframes dibujar { to { stroke-dashoffset: 0; } }
@@ -255,3 +255,42 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .abriendo.amb-carta .sobre-grande::after { content: ''; position: absolute; inset: auto 0 0 0; height: 64%; background: var(--bg2); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; clip-path: polygon(0 0, 50% 46%, 100% 0, 100% 100%, 0 100%); z-index: 2; }
 .abriendo.amb-carta .sello-grande { z-index: 3; }
 .abriendo.amb-carta .carta-sale { z-index: 1; }
+
+/* ===== Ambientación Canción: vinilo, pentagrama y notas ===== */
+.hoja.amb-musica { --amb-tinta: #6b3a4a; --amb-etiqueta: #b7505f;
+  background: radial-gradient(120% 55% at 50% 0%, color-mix(in srgb, #e8a3ad 28%, var(--card)) 0%, var(--card) 62%); }
+:root[data-theme='oscuro'] .hoja.amb-musica { --amb-tinta: #e7b9c3; --amb-etiqueta: #a8404f; }
+.amb-musica h2 { font-family: var(--t-caligrafia); font-size: 42px; color: var(--amb-tinta); line-height: 1.1; }
+.nota { top: auto; bottom: -26px; opacity: .45; }
+.linea-pentagrama { stroke-dasharray: 420; stroke-dashoffset: 420; animation: dibujar 1.6s ease forwards; }
+.nota-pentagrama { opacity: 0; animation: nota-entra .5s ease forwards; animation-delay: inherit; }
+.guirnalda .nota-pentagrama:nth-of-type(n) { animation-delay: calc(.8s + var(--d, 0s)); }
+@keyframes nota-entra { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; } }
+.tocadiscos { margin: 14px 0 6px; padding: 18px 16px 14px; border-radius: 22px; background: linear-gradient(160deg, #e9d6bd, #d6bc98); box-shadow: inset 0 1px 0 #fff8, 0 10px 24px #6b3a4a22; }
+:root[data-theme='oscuro'] .tocadiscos { background: linear-gradient(160deg, #4a3b31, #362b24); box-shadow: inset 0 1px 0 #ffffff14, 0 10px 24px #0006; }
+.plato { position: relative; width: min(240px, 72vw); aspect-ratio: 1; margin: 0 auto; }
+.vinilo { width: 100%; height: 100%; filter: drop-shadow(0 6px 10px #0004); animation: girar 3.2s linear infinite; animation-play-state: paused; }
+.sonando .vinilo { animation-play-state: running; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.brazo { position: absolute; top: -10px; right: -26px; width: 70px; transform-origin: 75% 9%; transform: rotate(-28deg); transition: transform .8s cubic-bezier(.3, 1.3, .5, 1); }
+.sonando .brazo { transform: rotate(-4deg); }
+.boton-play { position: absolute; left: 50%; top: 50%; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%; border: 0; background: #fffaf5e6; color: #7a1f2b; display: grid; place-items: center; box-shadow: 0 4px 14px #0004; transition: transform .15s, opacity .3s; }
+.boton-play:active { transform: scale(.92); }
+.sonando .boton-play { opacity: .8; transform: scale(.78); }
+.ecualizador { display: flex; gap: 4px; justify-content: center; align-items: flex-end; height: 22px; margin: 12px 0 4px; }
+.ecualizador span { width: 4px; height: 4px; border-radius: 2px; background: #7a1f2b; opacity: .7; }
+:root[data-theme='oscuro'] .ecualizador span { background: #e7b9c3; }
+.sonando .ecualizador span { animation: barra .6s ease-in-out infinite alternate; }
+@keyframes barra { from { height: 4px; } to { height: 22px; } }
+.progreso-audio { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #5a3f32; }
+:root[data-theme='oscuro'] .progreso-audio { color: #e8d6c4; }
+.progreso-audio input { flex: 1; accent-color: #7a1f2b; height: 28px; }
+.incrustado { display: block; width: 100%; border: 0; border-radius: 14px; margin: 12px 0; background: #00000010; }
+.dedicatoria { margin: 14px 0; padding: 16px 18px 6px; border-radius: 16px; background: color-mix(in srgb, #fffaf1 80%, transparent); border: 1px solid color-mix(in srgb, var(--amb-tinta) 20%, transparent); box-shadow: 0 6px 16px #6b3a4a14; }
+:root[data-theme='oscuro'] .dedicatoria { background: #2f2723; }
+.dedicatoria .mensaje { font-family: var(--t-mano); font-size: 24px; line-height: 34px; color: var(--amb-tinta); margin: 6px 0; cursor: pointer; }
+.dedicatoria .firma-carta { color: var(--amb-tinta); }
+.amb-musica .revelacion { background: color-mix(in srgb, #e8a3ad 22%, var(--card)); }
+.amb-musica .revelacion span { font-family: var(--t-mano); font-size: 22px; color: var(--amb-tinta); }
+.rafaga.notas i { width: auto; height: auto; background: none !important; border-radius: 0; font-size: 22px; color: #b7505f; font-style: normal; }
+@media (prefers-reduced-motion: reduce) { .vinilo { animation: none; } }
