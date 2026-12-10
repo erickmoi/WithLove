@@ -34,7 +34,7 @@ function regaloPublico(cfg, dia) {
     video: urlArchivo(g.video),
     enlace: g.enlace || '',
     enlaceTexto: g.enlaceTexto || '',
-    fisico: dia.fisico?.tiene ? { pista: dia.fisico.pista || '' } : null,
+    fisico: dia.fisico?.tiene ? { pista: dia.fisico.pista || '', imagen: urlArchivo(dia.fisico.imagen) } : null,
     ambiente: dia.ambiente || '',
   };
 }
@@ -183,7 +183,7 @@ function limpiarDia(n, d) {
       enlace: /^https?:\/\//.test(g.enlace || '') ? txt(g.enlace, 500) : '',
       enlaceTexto: txt(g.enlaceTexto, 60),
     },
-    fisico: { tiene: !!d.fisico?.tiene, pista: txt(d.fisico?.pista, 500) },
+    fisico: { tiene: !!d.fisico?.tiene, pista: txt(d.fisico?.pista, 500), imagen: typeof d.fisico?.imagen === 'string' ? d.fisico.imagen : null },
     nota: txt(d.nota, 2000), // solo la ve Erick
     ambiente: ['clasico', 'flores', 'corazones', 'estrellas', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
     origen: { reto: txt(d.origen?.reto, 60), regalo: txt(d.origen?.regalo, 60) },
@@ -220,6 +220,7 @@ function conUrls(dias, cfg) {
     d.regalo.imagenes.forEach(agregar);
     agregar(d.regalo.audio);
     agregar(d.regalo.video);
+    agregar(d.fisico?.imagen);
   });
   agregar(cfg.musica);
   return urls;

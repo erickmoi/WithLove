@@ -103,6 +103,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
         const r = await subirArchivo(f);
         setUrls((u) => ({ ...u, [r.clave]: r.url }));
         if (destino === 'imagenes') setD((p) => ({ ...p, regalo: { ...p.regalo, imagenes: [...p.regalo.imagenes, r.clave] } }));
+        else if (destino === 'fisico') set('fisico.imagen', r.clave);
         else set(`regalo.${destino}`, r.clave);
       } catch (e) {
         toast(e.message);
@@ -114,6 +115,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
   function quitar(destino, clave) {
     const antes = clonar(d);
     if (destino === 'imagenes') set('regalo.imagenes', d.regalo.imagenes.filter((k) => k !== clave));
+    else if (destino === 'fisico') set('fisico.imagen', null);
     else set(`regalo.${destino}`, null);
     toast('Archivo quitado', { texto: 'Deshacer', fn: () => setD(antes) });
   }
@@ -232,6 +234,9 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
         <section className="tarjeta form-grid">
           <h3><Gift size={18} aria-hidden="true" style={{ verticalAlign: '-3px' }} /> Regalo físico</h3>
           <label className="interruptor"><input type="checkbox" checked={d.fisico.tiene} onChange={(e) => set('fisico.tiene', e.target.checked)} /> Este día también hay algo físico</label>
+          {d.fisico.tiene && (
+            <Archivo etiqueta="Foto del regalo físico (opcional; en días floridos, sin foto se muestra un ramo ilustrado)" Icono={ImageIcon} accept="image/*" clave={d.fisico.imagen} url={urls[d.fisico.imagen]} subiendo={subiendo === 'fisico'} onSubir={(f) => subir([f], 'fisico')} onQuitar={() => quitar('fisico', d.fisico.imagen)} tipo="imagen" />
+          )}
           {d.fisico.tiene && <label className="campo">Dónde encontrarlo (lo ve después de abrir)<textarea className="input" rows={2} value={d.fisico.pista} onChange={(e) => set('fisico.pista', e.target.value)} placeholder="Busca debajo de tu almohada 💌" /></label>}
         </section>
         <section className="tarjeta form-grid nota-privada">
@@ -278,7 +283,7 @@ function Archivo({ etiqueta, Icono, accept, clave, url, subiendo, onSubir, onQui
     <div className="campo">{etiqueta}
       {clave ? (
         <div className="archivo-fila">
-          {tipo === 'audio' ? <audio controls src={url} className="media" /> : <video controls playsInline src={url} className="media" />}
+          {tipo === 'audio' ? <audio controls src={url} className="media" /> : tipo === 'imagen' ? <img src={url} alt="" className="media" style={{ maxHeight: 220, objectFit: 'cover' }} /> : <video controls playsInline src={url} className="media" />}
           <button className="btn btn-borde" onClick={onQuitar}><Trash2 size={15} aria-hidden="true" /> Quitar</button>
         </div>
       ) : (

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X, Sparkles, Gift, ExternalLink, Lightbulb, Heart } from 'lucide-react';
 import { SelloRompiendose, fechaCorta, dos, useToast } from '../ui.jsx';
 import { Particulas, Guirnalda, ambienteDe } from './Ambiente.jsx';
+import { RamoIlustrado } from '../adornos.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
@@ -55,7 +56,7 @@ export default function DiaVentana({ n, cargar, enviar, onCerrar, onAbierto, vis
         {fase === 'error' && <p className="aviso aviso-mal">{error}</p>}
         {fase === 'reto' && <Reto reto={datos.reto} enviar={enviar} onAbierto={abierto} />}
         {fase === 'abriendo' && <SelloRompiendose ambiente={ambienteDe(n, datos?.ambiente)} />}
-        {fase === 'regalo' && <Regalo r={datos.regalo} />}
+        {fase === 'regalo' && <Regalo r={datos.regalo} ambiente={amb} />}
       </section>
     </div>
   );
@@ -151,7 +152,7 @@ function Reto({ reto: inicial, enviar, onAbierto }) {
   );
 }
 
-function Regalo({ r }) {
+function Regalo({ r, ambiente }) {
   return (
     <article style={{ animation: 'aparecer .45s ease both' }}>
       {r.tipo && !r.especial && <span className="chip" style={{ marginTop: 8 }}>{r.tipo}</span>}
@@ -170,8 +171,12 @@ function Regalo({ r }) {
       {r.revelacion && <div className="revelacion"><Sparkles size={18} aria-hidden="true" /><span>{r.revelacion}</span></div>}
       {r.fisico && (
         <div className="fisico">
-          <Gift size={22} aria-hidden="true" />
-          <div><strong>Hoy también hay algo que puedes tocar.</strong>{r.fisico.pista && <><br />{r.fisico.pista}</>}</div>
+          <div className="fisico-fila">
+            <Gift size={22} aria-hidden="true" />
+            <div><strong>Hoy también hay algo que puedes tocar.</strong>{r.fisico.pista && <><br />{r.fisico.pista}</>}</div>
+          </div>
+          {r.fisico.imagen ? <img className="fisico-foto" src={r.fisico.imagen} alt="Tu regalo de hoy" loading="lazy" />
+            : ambiente === 'flores' && <RamoIlustrado className="ramo-ilustrado" />}
         </div>
       )}
       {!r.mensaje && !r.imagenes?.length && !r.audio && !r.video && !r.enlace && !r.revelacion && !r.fisico && (

@@ -3,6 +3,8 @@ import { Heart, Music2, Volume2, RotateCw, LogOut } from 'lucide-react';
 import { api, entrar, sesion } from '../api.js';
 import { BotonTema, Sobre, cuentaRegresiva, fechaHora, useTema, useToast } from '../ui.jsx';
 import DiaVentana from './DiaVentana.jsx';
+import { Particulas } from './Ambiente.jsx';
+import { Rosa, Separador } from '../adornos.jsx';
 
 export default function SaraApp() {
   const [tema, setTema] = useTema();
@@ -43,9 +45,7 @@ function Entrada({ onListo }) {
   return (
     <main className="entrada">
       <div className="tarjeta-entrada">
-        <span className="sello" style={{ width: 64, height: 64, margin: '0 auto', fontSize: 0, background: 'var(--vino)' }}>
-          <Heart size={26} color="#fff" fill="#fff" aria-hidden="true" />
-        </span>
+        <span className="sello vino" style={{ width: 76, height: 72, margin: '0 auto', fontSize: 30, paddingBottom: 8 }}>S</span>
         <p className="eyebrow" style={{ marginTop: 20 }}>Un regalo hecho con amor</p>
         <h1>Hola, mi cielo</h1>
         <p className="muted" style={{ lineHeight: 1.55, margin: 0 }}>Preparé algo especial para ti. Cada día encontrarás un sobre nuevo.</p>
@@ -129,12 +129,17 @@ function Calendario({ tema, setTema, onSalir }) {
       </div>
       {cal?.musica && <audio ref={audio} src={cal.musica} loop preload="none" />}
 
+      <div className="fondo-romantico"><Particulas tipo="corazones" /></div>
       <header className="heroe">
+        <Rosa className="rosa-deco rosa-izq" />
+        <Rosa className="rosa-deco rosa-der" />
         <h1>{cal ? <TituloBonito texto={cal.titulo} /> : <>Un diciembre<br /><em>para nosotros</em></>}</h1>
         <p>{cal?.subtitulo || 'Cada día una sorpresa, cada día más amor.'}</p>
+        <Separador />
       </header>
 
       <section className="progreso" aria-label="Progreso">
+        <Rosa className="rosa-progreso" corte="var(--card)" />
         <div className="progreso-fila">
           <span>Nuestros sobres</span>
           <strong className="num">{abiertos} <small>/ {total}</small></strong>
@@ -161,7 +166,7 @@ function Calendario({ tema, setTema, onSalir }) {
       )}
 
       <footer className="pie">
-        <Heart size={18} color="var(--rosa)" aria-hidden="true" />
+        <Separador />
         <p>Preparado con amor, para Sara.</p>
         <p style={{ fontSize: 12, letterSpacing: '.1em' }}>ERICK · 2026</p>
         <button className="btn btn-borde salir" onClick={onSalir}><LogOut size={16} aria-hidden="true" /> Cerrar sesión</button>
