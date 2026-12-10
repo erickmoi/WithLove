@@ -1,0 +1,167 @@
+// Música corta original para cada ambientación, sintetizada en el navegador (Web Audio).
+// Sin archivos: cajita de música, piano, marimba y campanitas compuestas para la app.
+
+let ctx = null;
+let salida = null;
+
+const ACTIVO = 'adviento-sonido';
+export const sonidoActivo = () => localStorage.getItem(ACTIVO) !== 'no';
+export const guardarSonido = (si) => localStorage.setItem(ACTIVO, si ? 'si' : 'no');
+
+// Debe llamarse dentro de un toque (iPhone solo permite audio tras un gesto).
+export function desbloquearSonido() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // suena aunque el iPhone esté en silencio (iOS 17+)
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+      // salida con un poco de eco para que suene "en sala"
+      const maestro = ctx.createGain();
+      maestro.gain.value = 0.22;
+      const eco = ctx.createDelay();
+      eco.delayTime.value = 0.28;
+      const retorno = ctx.createGain();
+      retorno.gain.value = 0.28;
+      const filtro = ctx.createBiquadFilter();
+      filtro.type = 'lowpass';
+      filtro.frequency.value = 2600;
+      maestro.connect(ctx.destination);
+      maestro.connect(eco);
+      eco.connect(filtro);
+      filtro.connect(retorno);
+      retorno.connect(eco);
+      retorno.connect(ctx.destination);
+      salida = maestro;
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    const b = ctx.createBuffer(1, 1, 22050);
+    const s = ctx.createBufferSource();
+    s.buffer = b;
+    s.connect(ctx.destination);
+    s.start(0);
+  } catch {
+    /* sin audio: la app sigue igual */
+  }
+}
+
+const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
+
+const TIMBRES = {
+  cajita: { parciales: [[1, 1], [2, 0.35], [3.01, 0.12]], ataque: 0.004, caida: 1.3 },
+  piano: { parciales: [[1, 1], [2, 0.4], [3, 0.15], [4, 0.06]], ataque: 0.006, caida: 2.2 },
+  marimba: { parciales: [[1, 1], [3.9, 0.25], [9.2, 0.05]], ataque: 0.003, caida: 0.6 },
+  campana: { parciales: [[1, 1], [2.76, 0.4], [5.4, 0.2], [8.9, 0.08]], ataque: 0.003, caida: 2.6 },
+  pad: { parciales: [[1, 0.6], [2, 0.2], [0.5, 0.3]], ataque: 0.5, caida: 3.2 },
+};
+
+function nota(midi, t, dur, timbre, vol = 1, destino) {
+  const T = TIMBRES[timbre];
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.5 * vol, t + T.ataque);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(dur, T.caida));
+  g.connect(destino);
+  const osc = T.parciales.map(([mult, amp]) => {
+    const o = ctx.createOscillator();
+    const ga = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = hz(midi) * mult;
+    ga.gain.value = amp;
+    o.connect(ga);
+    ga.connect(g);
+    o.start(t);
+    o.stop(t + Math.max(dur, T.caida) + 0.05);
+    return o;
+  });
+  return osc;
+}
+
+// Partituras: [nota MIDI o null, duración en tiempos]. Todas compuestas para esta app.
+const ARPEGIO = (acordes, patron, tiempo = 0.5) => acordes.flatMap((a) => patron.map((i) => [a[i], tiempo]));
+
+const PIEZAS = {
+  // Vals de cajita de música, para el aniversario
+  flores: {
+    bpm: 132, timbre: 'cajita',
+    melodia: [[76, 1], [79, 1], [84, 1], [83, 2], [79, 1], [81, 1], [84, 1], [88, 1], [86, 2], [84, 1], [83, 1], [81, 1], [79, 1], [77, 2], [79, 1],
+      [76, 1], [79, 1], [84, 1], [88, 2], [86, 1], [84, 1], [83, 1], [81, 1], [79, 3], [76, 1], [77, 1], [79, 1], [84, 6]],
+    bajo: { timbre: 'cajita', vol: 0.45, notas: [[48, 3], [55, 3], [53, 3], [55, 3], [48, 3], [57, 3], [53, 3], [55, 3], [48, 3], [52, 3], [53, 3], [55, 3], [48, 6]] },
+  },
+  // Piano suave en La menor → Do, para leer una carta
+  carta: {
+    bpm: 84, timbre: 'piano',
+    melodia: [[null, 4], [76, 2], [74, 1], [72, 1], [71, 3], [72, 1], [74, 4], [72, 2], [71, 1], [69, 1], [67, 3], [69, 1], [72, 4], [76, 2], [79, 2], [77, 3], [76, 1], [74, 2], [72, 6]],
+    bajo: { timbre: 'piano', vol: 0.5, notas: ARPEGIO([[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60], [48, 52, 55], [48, 52, 55]], [0, 1, 2, 1], 1) },
+  },
+  // Canción de cuna en marimba, tierna y tranquila
+  tratamiento: {
+    bpm: 108, timbre: 'marimba',
+    melodia: [[72, 1], [76, 1], [79, 1], [81, 1], [79, 2], [76, 2], [74, 1], [76, 1], [79, 1], [76, 1], [72, 4], [74, 1], [76, 1], [79, 1], [84, 1], [81, 2], [79, 2], [76, 1], [74, 1], [72, 1], [74, 1], [72, 6]],
+    bajo: { timbre: 'pad', vol: 0.35, notas: [[48, 8], [53, 8], [48, 8], [55, 4], [48, 6]] },
+  },
+  corazones: {
+    bpm: 120, timbre: 'cajita',
+    melodia: [[79, 1], [81, 1], [83, 1], [86, 3], [84, 1], [83, 1], [81, 1], [79, 3], [76, 1], [79, 1], [81, 1], [83, 2], [81, 1], [79, 6]],
+    bajo: { timbre: 'cajita', vol: 0.4, notas: [[55, 3], [52, 3], [48, 3], [50, 3], [55, 6]] },
+  },
+  estrellas: {
+    bpm: 72, timbre: 'campana',
+    melodia: [[84, 2], [88, 2], [91, 2], [86, 2], [84, 2], [79, 2], [81, 4], [84, 2], [86, 2], [88, 2], [91, 2], [93, 4], [91, 6]],
+    bajo: { timbre: 'pad', vol: 0.4, notas: [[48, 8], [45, 8], [53, 8], [48, 6]] },
+  },
+  navidad: {
+    bpm: 112, timbre: 'campana',
+    melodia: [[79, 1], [79, 1], [84, 2], [83, 1], [81, 1], [79, 2], [76, 1], [77, 1], [79, 2], [84, 2], [86, 1], [84, 1], [83, 1], [81, 1], [79, 4], [84, 6]],
+    bajo: { timbre: 'piano', vol: 0.4, notas: [[48, 4], [53, 4], [48, 4], [55, 4], [48, 6]] },
+  },
+  anonuevo: {
+    bpm: 128, timbre: 'campana',
+    melodia: [[72, 1], [76, 1], [79, 1], [84, 2], [79, 1], [84, 1], [88, 2], [91, 2], [89, 1], [88, 1], [86, 1], [84, 4], [96, 4]],
+    bajo: { timbre: 'piano', vol: 0.45, notas: [[48, 4], [53, 4], [55, 4], [48, 6]] },
+  },
+  clasico: {
+    bpm: 100, timbre: 'cajita',
+    melodia: [[72, 1], [76, 1], [79, 2], [77, 1], [76, 1], [74, 2], [76, 1], [79, 1], [84, 4]],
+    bajo: { timbre: 'cajita', vol: 0.4, notas: [[48, 4], [53, 4], [48, 6]] },
+  },
+};
+
+// Reproduce la pieza de la ambientación. Devuelve una función para detenerla.
+export function tocarAmbiente(ambiente) {
+  const p = PIEZAS[ambiente];
+  if (!p || !ctx || !salida || !sonidoActivo()) return () => {};
+  if (ctx.state === 'suspended') ctx.resume();
+  window.dispatchEvent(new Event('musica-regalo')); // pausa la canción de fondo
+  const bus = ctx.createGain();
+  bus.gain.value = 1;
+  bus.connect(salida);
+  const pulso = 60 / p.bpm;
+  const inicio = ctx.currentTime + 0.15;
+  const programar = (lista, timbre, vol) => {
+    let t = inicio;
+    lista.forEach(([n, d]) => {
+      if (n != null) nota(n, t, d * pulso, timbre, vol, bus);
+      t += d * pulso;
+    });
+  };
+  programar(p.melodia, p.timbre, 1);
+  if (p.bajo) programar(p.bajo.notas, p.bajo.timbre, p.bajo.vol);
+  let parado = false;
+  return () => {
+    if (parado) return;
+    parado = true;
+    const t = ctx.currentTime;
+    bus.gain.cancelScheduledValues(t);
+    bus.gain.setValueAtTime(bus.gain.value, t);
+    bus.gain.linearRampToValueAtTime(0, t + 0.6);
+    setTimeout(() => bus.disconnect(), 800);
+  };
+}
+
+// Campanita corta al romper el sello
+export function sonidoSello() {
+  if (!ctx || !salida || !sonidoActivo()) return;
+  const t = ctx.currentTime + 0.05;
+  [[84, 0], [88, 0.09], [91, 0.18], [96, 0.3]].forEach(([n, d]) => nota(n, t + d, 0.6, 'campana', 0.5, salida));
+}

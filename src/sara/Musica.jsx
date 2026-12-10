@@ -23,7 +23,13 @@ export function Tocadiscos({ src, etiqueta = 'Para ti' }) {
 
   return (
     <div className={`tocadiscos ${sonando ? 'sonando' : ''}`}>
+      <div className="funda" aria-hidden="true">
+        <span className="funda-lado">LADO A</span>
+        <svg viewBox="0 0 24 24"><path d="M12 21.6C6.6 17.5 2 13.6 2 8.6 2 5.4 4.5 3 7.4 3c1.9 0 3.6 1 4.6 2.6C13 4 14.7 3 16.6 3 19.5 3 22 5.4 22 8.6c0 5-4.6 8.9-10 13z" fill="#fff" /></svg>
+        <span className="funda-titulo">{etiqueta}</span>
+      </div>
       <div className="plato">
+        <span className="onda" /><span className="onda o2" /><span className="onda o3" />
         <svg className="vinilo" viewBox="0 0 200 200" aria-hidden="true">
           <circle cx="100" cy="100" r="98" fill="#1d1715" />
           {[90, 82, 74, 66, 58, 50].map((r) => <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="#2e2622" strokeWidth="1.2" />)}

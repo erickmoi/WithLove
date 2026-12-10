@@ -3,6 +3,7 @@ import { Heart, Music2, Volume2, RotateCw, LogOut } from 'lucide-react';
 import { api, entrar, sesion } from '../api.js';
 import { BotonTema, Sobre, cuentaRegresiva, fechaHora, useTema, useToast } from '../ui.jsx';
 import DiaVentana from './DiaVentana.jsx';
+import { desbloquearSonido } from './sonido.js';
 import { Particulas } from './Ambiente.jsx';
 import { Rosa, Separador } from '../adornos.jsx';
 
@@ -106,6 +107,7 @@ function Calendario({ tema, setTema, onSalir }) {
   useEffect(() => { if (faltan !== null && faltan <= 0) cargar(); }, [faltan !== null && faltan <= 0]);
 
   function tocar(d) {
+    desbloquearSonido();
     if (d.estado === 'bloqueado') return toast(`Este sobre se abre el ${fechaHora(d.desde)}`);
     setAbierto(d.n);
   }

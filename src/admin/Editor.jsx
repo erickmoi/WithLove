@@ -3,6 +3,7 @@ import { Library, NotebookPen, ArrowLeft, ChevronLeft, ChevronRight, Eye, Save, 
 import { api } from '../api.js';
 import { fechaCorta, fechaHora, useToast } from '../ui.jsx';
 import DiaVentana from '../sara/DiaVentana.jsx';
+import { desbloquearSonido } from '../sara/sonido.js';
 import Banco, { aplicarReto, aplicarRegalo } from './Banco.jsx';
 import { AMBIENTES, ambienteDe } from '../sara/Ambiente.jsx';
 
@@ -246,7 +247,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
       </div>
 
       <footer className="editor-acciones">
-        <button className="btn btn-borde" onClick={async () => { if (!sucio || (await guardar())) setPreview(true); }}><Eye size={17} aria-hidden="true" /> Vista previa</button>
+        <button className="btn btn-borde" onClick={async () => { desbloquearSonido(); if (!sucio || (await guardar())) setPreview(true); }}><Eye size={17} aria-hidden="true" /> Vista previa</button>
         <button className="btn btn-primario" disabled={!sucio || guardando} onClick={guardar}><Save size={17} aria-hidden="true" /> {guardando ? 'Guardando…' : sucio ? 'Guardar' : 'Guardado'}</button>
       </footer>
 

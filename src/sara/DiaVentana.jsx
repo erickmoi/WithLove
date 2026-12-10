@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, Sparkles, Gift, ExternalLink, Lightbulb, Heart } from 'lucide-react';
+import { X, Sparkles, Gift, ExternalLink, Lightbulb, Heart, Volume2, VolumeX } from 'lucide-react';
 import { SelloRompiendose, fechaCorta, dos, useToast } from '../ui.jsx';
 import { Particulas, Guirnalda, ambienteDe } from './Ambiente.jsx';
-import { RamoIlustrado, CartaIlustrada, TextoEscrito, CajitaTratamiento } from '../adornos.jsx';
+import { RamoIlustrado, CartaIlustrada, TextoEscrito, CajitaTratamiento, AlVerse, ContadorJuntos, EsquinaFloral, SelloPostal, Floritura, Lacre, PilaPetalos } from '../adornos.jsx';
+import { desbloquearSonido, tocarAmbiente, sonidoSello, sonidoActivo, guardarSonido } from './sonido.js';
 import { Tocadiscos, Incrustado, embedDe } from './Musica.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
@@ -14,6 +15,8 @@ export default function DiaVentana({ n, cargar, enviar, onCerrar, onAbierto, vis
   const [error, setError] = useState('');
   const [fase, setFase] = useState('cargando'); // cargando | reto | abriendo | regalo | error
   const [saliendo, setSaliendo] = useState(false);
+  const [sonido, setSonido] = useState(sonidoActivo());
+  const [repetir, setRepetir] = useState(0);
 
   useEffect(() => {
     cargar()
@@ -34,6 +37,7 @@ export default function DiaVentana({ n, cargar, enviar, onCerrar, onAbierto, vis
   }
 
   function abierto(regalo) {
+    sonidoSello();
     setFase('abriendo');
     setTimeout(() => { setDatos({ regalo }); setFase('regalo'); onAbierto?.(regalo); }, 1100);
   }
@@ -43,13 +47,37 @@ export default function DiaVentana({ n, cargar, enviar, onCerrar, onAbierto, vis
   const amb = fase === 'regalo' ? ambienteDe(n, datos?.regalo?.ambiente) : null;
   const ambClase = amb && amb !== 'clasico' ? `amb amb-${amb}` : '';
 
+  // Música corta de la ambientación (el día "Canción" usa su propia canción si la tiene)
+  useEffect(() => {
+    if (fase !== 'regalo' || !sonido) return;
+    const r = datos?.regalo || {};
+    const tieneCancion = amb === 'musica' && (r.audio || embedDe(r.enlace || ''));
+    if (tieneCancion) return;
+    return tocarAmbiente(amb === 'musica' ? 'corazones' : amb || 'clasico');
+  }, [fase, amb, sonido, repetir]);
+
+  function alternarSonido() {
+    desbloquearSonido();
+    const nuevo = !sonido;
+    guardarSonido(nuevo);
+    setSonido(nuevo);
+    if (nuevo) setRepetir((x) => x + 1);
+  }
+
   return (
     <div className={`fondo ${saliendo ? 'saliendo' : ''}`} onClick={cerrar}>
       <section className={`hoja ${ambClase}`} role="dialog" aria-modal="true" aria-label={`Día ${n}`} onClick={(e) => e.stopPropagation()}>
         {ambClase && <><Particulas tipo={amb} /><Guirnalda tipo={amb} /></>}
         <div className="hoja-cabeza">
           <p className="eyebrow num">Día {dos(n)}{fecha ? ` · ${fechaCorta(fecha)}` : ''}{vistaPrevia ? ' · vista previa' : ''}</p>
-          <button className="btn-icono" onClick={cerrar} aria-label="Cerrar"><X size={20} aria-hidden="true" /></button>
+          <div className="hoja-acciones">
+            {fase === 'regalo' && (
+              <button className="btn-icono" onClick={alternarSonido} aria-label={sonido ? 'Silenciar música' : 'Activar música'}>
+                {sonido ? <Volume2 size={19} aria-hidden="true" /> : <VolumeX size={19} aria-hidden="true" />}
+              </button>
+            )}
+            <button className="btn-icono" onClick={cerrar} aria-label="Cerrar"><X size={20} aria-hidden="true" /></button>
+          </div>
         </div>
         {especial && <span className="chip chip-vino"><Heart size={14} aria-hidden="true" /> {especial}</span>}
 
@@ -73,6 +101,7 @@ function Reto({ reto: inicial, enviar, onAbierto }) {
   const inputRef = useRef();
 
   async function probar(respuesta, indice) {
+    desbloquearSonido();
     if (enviando) return;
     if (reto.tipo !== 'ninguno' && reto.tipo !== 'opciones' && !String(respuesta).trim()) {
       toast('Escribe tu respuesta primero');
@@ -155,17 +184,34 @@ function Reto({ reto: inicial, enviar, onAbierto }) {
 
 function Regalo({ r, ambiente }) {
   return (
-    <article style={{ animation: 'aparecer .45s ease both' }}>
+    <article className="regalo" style={{ animation: 'aparecer .45s ease both' }}>
+      {ambiente === 'carta' && <SelloPostal fecha={r.fecha} />}
       {r.tipo && !r.especial && <span className="chip" style={{ marginTop: 8 }}>{r.tipo}</span>}
       <h2 style={{ marginTop: 12 }}>{r.titulo}</h2>
+      {r.especial === 'Nuestro aniversario' && <ContadorJuntos desde="2024-12-10" hasta={r.fecha} />}
       {r.imagenes?.length > 0 && (
         <div className="galeria">{r.imagenes.map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>
       )}
       {ambiente === 'musica' && r.audio && <Tocadiscos src={r.audio} etiqueta="Para Sara" />}
       {ambiente === 'musica' && r.enlace && <Incrustado url={r.enlace} />}
-      {r.mensaje && (ambiente === 'carta' ? <TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" />
+      {r.mensaje && (ambiente === 'carta' ? (
+          <div className="hoja-carta">
+            <Floritura className="arriba" />
+            <TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" posdata="P. D. Te amo, hoy y todos los días." />
+            <Floritura className="abajo" />
+            <AlVerse><Lacre letra="S" /></AlVerse>
+          </div>
+        ) : ambiente === 'flores' ? (
+          <div className="tarjeta-floral">
+            <EsquinaFloral className="ei" /><EsquinaFloral className="ed" />
+            <TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" />
+          </div>
+        )
         : ambiente === 'musica' ? (
           <div className="dedicatoria">
+            <div className="dedicatoria-cabeza" aria-hidden="true">
+              <svg viewBox="0 0 220 34"><g stroke="currentColor" strokeOpacity=".35">{[6, 12, 18, 24, 30].map((y) => <path key={y} d={`M0 ${y} H220`} />)}</g><text x="2" y="30" fontSize="34" fill="currentColor" fontFamily="serif">𝄞</text>{[[60, 21], [84, 15], [108, 18], [140, 12], [170, 21]].map(([x, y], i) => <g key={i}><ellipse cx={x} cy={y} rx="4.2" ry="3.2" fill="currentColor" transform={`rotate(-20 ${x} ${y})`} /><path d={`M${x + 3.8} ${y - 1} V${y - 15}`} stroke="currentColor" strokeWidth="1.3" /></g>)}</svg>
+            </div>
             <p className="eyebrow">Dedicatoria</p>
             <TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" />
           </div>
@@ -189,12 +235,17 @@ function Regalo({ r, ambiente }) {
             <Gift size={22} aria-hidden="true" />
             <div><strong>Hoy también hay algo que puedes tocar.</strong>{r.fisico.pista && <><br />{r.fisico.pista}</>}</div>
           </div>
-          {r.fisico.imagen ? <div className={ambiente === 'tratamiento' ? 'foto-animada' : undefined}><img className="fisico-foto" src={r.fisico.imagen} alt="Tu regalo de hoy" loading="lazy" /></div>
-            : ambiente === 'tratamiento' ? <CajitaTratamiento className="ramo-ilustrado" />
-            : ambiente === 'flores' ? <RamoIlustrado className="ramo-ilustrado" />
-            : ambiente === 'carta' && <CartaIlustrada className="ramo-ilustrado" />}
+          {r.fisico.imagen ? <div className={['tratamiento', 'flores', 'carta'].includes(ambiente) ? 'foto-animada' : undefined}><img className="fisico-foto" src={r.fisico.imagen} alt="Tu regalo de hoy" loading="lazy" /></div>
+            : ['tratamiento', 'flores', 'carta'].includes(ambiente) && (
+              <AlVerse>
+                {ambiente === 'tratamiento' ? <CajitaTratamiento className="ramo-ilustrado" />
+                  : ambiente === 'flores' ? <RamoIlustrado className="ramo-ilustrado ramo-armado" />
+                  : <CartaIlustrada className="ramo-ilustrado" />}
+              </AlVerse>
+            )}
         </div>
       )}
+      {ambiente === 'flores' && <AlVerse><PilaPetalos /></AlVerse>}
       {!r.mensaje && !r.imagenes?.length && !r.audio && !r.video && !r.enlace && !r.revelacion && !r.fisico && (
         <p className="aviso">Este regalo aún no tiene contenido. (Solo tú ves este aviso en la vista previa.)</p>
       )}

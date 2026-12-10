@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // Adornos románticos dibujados a mano en SVG (sin imágenes externas).
 // Las líneas en color de fondo "tallan" los pétalos para que la silueta se lea como una rosa real.
@@ -31,10 +31,12 @@ export function Rosa({ className = '', style, color = 'currentColor', corte = 'v
 }
 
 // Ramo ilustrado (se muestra si el regalo físico es un ramo y aún no subiste foto)
-const Capullo = ({ x, y, r = 1, c1, c2 }) => (
+const Capullo = ({ x, y, r = 1, c1, c2, d = 0 }) => (
   <g transform={`translate(${x} ${y}) scale(${r})`}>
-    <path d="M-22 0 C-26 -18 -12 -32 0 -31 C14 -32 27 -18 22 0 C18 14 8 20 0 20 C-8 20 -18 14 -22 0Z" fill={c1} />
-    <path d="M-12 -4 C-11 -16 2 -22 12 -15 M-8 4 C-4 -6 8 -7 12 0 C14 6 8 10 2 9 M-16 6 C-10 16 6 18 18 9" fill="none" stroke={c2} strokeWidth="2.2" strokeLinecap="round" />
+    <g className="pieza" style={{ '--d': `${d}s` }}>
+      <path d="M-22 0 C-26 -18 -12 -32 0 -31 C14 -32 27 -18 22 0 C18 14 8 20 0 20 C-8 20 -18 14 -22 0Z" fill={c1} />
+      <path d="M-12 -4 C-11 -16 2 -22 12 -15 M-8 4 C-4 -6 8 -7 12 0 C14 6 8 10 2 9 M-16 6 C-10 16 6 18 18 9" fill="none" stroke={c2} strokeWidth="2.2" strokeLinecap="round" />
+    </g>
   </g>
 );
 
@@ -44,26 +46,30 @@ export function RamoIlustrado({ className = '' }) {
     <svg className={className} viewBox="0 0 240 230" role="img" aria-label="Ilustración de un ramo de rosas">
       {/* hojas de fondo */}
       {[[60, 92, -40], [180, 92, 40], [92, 60, -15], [150, 58, 18], [120, 50, 0]].map(([x, y, g], i) => (
-        <path key={i} d="M0 0 C-10 -22 -4 -42 0 -54 C4 -42 10 -22 0 0Z" fill={i % 2 ? '#7f9e7a' : '#94b28e'} transform={`translate(${x} ${y + 20}) rotate(${g})`} />
+        <g key={i} transform={`translate(${x} ${y + 20}) rotate(${g})`}><path className="pieza" style={{ '--d': `${0.35 + i * 0.12}s` }} d="M0 0 C-10 -22 -4 -42 0 -54 C4 -42 10 -22 0 0Z" fill={i % 2 ? '#7f9e7a' : '#94b28e'} /></g>
       ))}
       {/* rosas */}
-      <Capullo x={82} y={98} r={1.05} c1={p[0]} c2="#f8e1e3" />
-      <Capullo x={158} y={98} r={1.05} c1={p[3]} c2="#f7d4d9" />
-      <Capullo x={120} y={78} r={1.2} c1={p[1]} c2="#f1b9c2" />
-      <Capullo x={100} y={128} r={0.95} c1={p[2]} c2="#fdf0f1" />
-      <Capullo x={142} y={128} r={0.95} c1={p[4]} c2="#eaa6b1" />
+      <Capullo x={82} y={98} r={1.05} c1={p[0]} c2="#f8e1e3" d={1.0} />
+      <Capullo x={158} y={98} r={1.05} c1={p[3]} c2="#f7d4d9" d={1.25} />
+      <Capullo x={120} y={78} r={1.2} c1={p[1]} c2="#f1b9c2" d={1.5} />
+      <Capullo x={100} y={128} r={0.95} c1={p[2]} c2="#fdf0f1" d={1.75} />
+      <Capullo x={142} y={128} r={0.95} c1={p[4]} c2="#eaa6b1" d={2.0} />
       {/* florecitas de relleno */}
       {[[60, 126], [184, 124], [120, 142], [70, 70], [172, 68]].map(([x, y], i) => (
-        <g key={i} transform={`translate(${x} ${y})`}>{[0, 72, 144, 216, 288].map((a) => <circle key={a} cx="0" cy="-4.5" r="3.6" fill="#fdf6f0" transform={`rotate(${a})`} />)}<circle r="2.4" fill="#e9c46a" /></g>
+        <g key={i} transform={`translate(${x} ${y})`}><g className="pieza" style={{ '--d': `${2.2 + i * 0.1}s` }}>{[0, 72, 144, 216, 288].map((a) => <circle key={a} cx="0" cy="-4.5" r="3.6" fill="#fdf6f0" transform={`rotate(${a})`} />)}<circle r="2.4" fill="#e9c46a" /></g></g>
       ))}
       {/* papel kraft */}
+      <g className="pieza-papel">
       <path d="M46 132 L120 226 L194 132 C170 148 150 152 120 152 C90 152 70 148 46 132Z" fill="#d8b98f" />
       <path d="M46 132 L120 226 L104 150 C82 148 62 142 46 132Z" fill="#c9a679" />
       <path d="M194 132 L120 226 L136 150 C158 148 178 142 194 132Z" fill="#e3c7a1" />
+      </g>
       {/* lazo */}
+      <g className="pieza" style={{ '--d': '2.8s' }}>
       <path d="M120 186 C104 172 90 176 92 188 C94 198 108 196 120 188 C132 196 146 198 148 188 C150 176 136 172 120 186Z" fill="#7a1f2b" />
       <path d="M116 188 L106 214 L114 210 L118 216 L120 190 Z M124 188 L134 214 L126 210 L122 216 L120 190Z" fill="#7a1f2b" />
       <circle cx="120" cy="188" r="5" fill="#962b39" />
+      </g>
     </svg>
   );
 }
@@ -97,7 +103,7 @@ export function CartaIlustrada({ className = '' }) {
 }
 
 // Texto que se escribe solo, como tinta sobre papel. Tocar lo muestra completo.
-export function TextoEscrito({ texto, className = '', firma }) {
+export function TextoEscrito({ texto, className = '', firma, posdata }) {
   const reducido = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [n, setN] = useState(reducido ? texto.length : 0);
   useEffect(() => {
@@ -114,6 +120,7 @@ export function TextoEscrito({ texto, className = '', firma }) {
         {!completo && <span className="pluma-cursor" aria-hidden="true" />}
       </p>
       {completo && firma && <p className="firma-carta">{firma}</p>}
+      {completo && posdata && <p className="posdata">{posdata}</p>}
     </>
   );
 }
@@ -144,5 +151,123 @@ export function CajitaTratamiento({ className = '' }) {
         <path d="M54 100 L186 100 L176 90 L64 90Z" fill="#a8cfc2" />
       </g>
     </svg>
+  );
+}
+
+// Activa las animaciones solo cuando el elemento aparece en pantalla (así Sara las ve al bajar).
+export function AlVerse({ children, className = '' }) {
+  const ref = useRef();
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!ref.current || !('IntersectionObserver' in window)) return setVisible(true);
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); io.disconnect(); } }, { threshold: 0.35 });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  return <div ref={ref} className={`al-verse ${visible ? 'visible' : ''} ${className}`}>{children}</div>;
+}
+
+// Contador animado de días juntos (aniversario)
+export function ContadorJuntos({ desde, hasta }) {
+  const total = Math.round((new Date(`${hasta}T12:00:00Z`) - new Date(`${desde}T12:00:00Z`)) / 864e5);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!(total > 0)) return;
+    const t0 = performance.now();
+    let id;
+    const paso = (t) => {
+      const k = Math.min(1, (t - t0) / 2400);
+      setN(Math.round(total * (1 - (1 - k) ** 3)));
+      if (k < 1) id = requestAnimationFrame(paso);
+    };
+    id = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(id);
+  }, [total]);
+  if (!(total > 0)) return null;
+  return (
+    <div className="contador-juntos" aria-label={`${total} días juntos`}>
+      <svg className="contador-corazon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.6C6.6 17.5 2 13.6 2 8.6 2 5.4 4.5 3 7.4 3c1.9 0 3.6 1 4.6 2.6C13 4 14.7 3 16.6 3 19.5 3 22 5.4 22 8.6c0 5-4.6 8.9-10 13z" /></svg>
+      <strong className="num" aria-hidden="true">{n}</strong>
+      <span aria-hidden="true">días juntos <em>y contando…</em></span>
+    </div>
+  );
+}
+
+// Florecita para esquinas de tarjetas
+const Florecita = ({ x, y, r = 1, c }) => (
+  <g transform={`translate(${x} ${y}) scale(${r})`}>
+    {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="0" cy="-6" rx="4.2" ry="6.4" fill={c} transform={`rotate(${a})`} />)}
+    <circle r="3" fill="#e9c46a" />
+  </g>
+);
+export function EsquinaFloral({ className = '' }) {
+  return (
+    <svg className={`esquina-floral ${className}`} viewBox="0 0 90 90" aria-hidden="true">
+      <path d="M6 84 C10 50 30 24 84 8" fill="none" stroke="#8fae8b" strokeWidth="1.6" />
+      <path d="M22 52 C12 46 10 36 14 30 C22 34 26 42 22 52Z M44 30 C40 20 44 12 50 10 C54 18 52 26 44 30Z" fill="#94b28e" />
+      <Florecita x={14} y={72} r={1.1} c="#e8a3ad" />
+      <Florecita x={34} y={40} r={0.8} c="#f3c6c9" />
+      <Florecita x={66} y={16} r={1} c="#d98292" />
+      <circle cx="54" cy="34" r="2.4" fill="#e8a3ad" /><circle cx="26" cy="60" r="2" fill="#f3c6c9" />
+    </svg>
+  );
+}
+
+// Estampilla con matasellos (cartas)
+export function SelloPostal({ fecha }) {
+  const f = fecha ? new Date(`${fecha}T12:00:00Z`).toLocaleDateString('es-SV', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '').toUpperCase() : '';
+  return (
+    <svg className="sello-postal" viewBox="0 0 120 92" aria-hidden="true">
+      <g className="estampilla">
+        <rect x="6" y="6" width="62" height="76" fill="#fffaf2" stroke="#e3d2b8" strokeWidth="1" />
+        {Array.from({ length: 9 }, (_, i) => <circle key={`a${i}`} cx={6 + i * 7.75} cy="6" r="2.6" fill="var(--amb-fondo, #fbf4e6)" />)}
+        {Array.from({ length: 9 }, (_, i) => <circle key={`b${i}`} cx={6 + i * 7.75} cy="82" r="2.6" fill="var(--amb-fondo, #fbf4e6)" />)}
+        {Array.from({ length: 10 }, (_, i) => <circle key={`c${i}`} cx="6" cy={6 + i * 8.4} r="2.6" fill="var(--amb-fondo, #fbf4e6)" />)}
+        {Array.from({ length: 10 }, (_, i) => <circle key={`d${i}`} cx="68" cy={6 + i * 8.4} r="2.6" fill="var(--amb-fondo, #fbf4e6)" />)}
+        <rect x="12" y="12" width="50" height="52" fill="#f3c6c9" />
+        <path d="M37 54c-8-6-14.5-11.6-14.5-18.2 0-4.5 3.5-8 8-8 2.8 0 5.2 1.4 6.5 3.6 1.3-2.2 3.7-3.6 6.5-3.6 4.5 0 8 3.5 8 8 0 6.6-6.5 12.2-14.5 18.2z" fill="#b7505f" />
+        <text x="37" y="76" textAnchor="middle" fontSize="7" fill="#7a1f2b" fontFamily="Atkinson Hyperlegible, sans-serif" letterSpacing=".8">CORREO DEL AMOR</text>
+      </g>
+      <g className="matasellos" fill="none" stroke="#33497f" strokeOpacity=".7">
+        <circle cx="74" cy="44" r="22" strokeWidth="1.6" />
+        <circle cx="74" cy="44" r="17" strokeWidth=".8" />
+        <text x="74" y="42" textAnchor="middle" fontSize="7.5" fill="#33497f" fillOpacity=".8" stroke="none" fontFamily="Atkinson Hyperlegible, sans-serif">{f}</text>
+        <text x="74" y="51" textAnchor="middle" fontSize="6" fill="#33497f" fillOpacity=".8" stroke="none" fontFamily="Atkinson Hyperlegible, sans-serif">2026</text>
+        {[0, 6, 12, 18].map((d) => <path key={d} d={`M92 ${36 + d} C100 ${32 + d} 108 ${40 + d} 118 ${36 + d}`} strokeWidth="1.4" />)}
+      </g>
+    </svg>
+  );
+}
+
+// Esquinas caligráficas para la carta
+export function Floritura({ className = '' }) {
+  return (
+    <svg className={`floritura ${className}`} viewBox="0 0 80 40" aria-hidden="true">
+      <path d="M2 36 C10 10 30 4 44 14 C54 22 46 34 38 28 C32 23 40 14 50 16 C62 18 70 10 78 2" fill="none" stroke="var(--amb-tinta)" strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M60 14c-1.6-1.2-3-2.3-3-3.7 0-.9.7-1.6 1.6-1.6.6 0 1.1.3 1.4.8.3-.5.8-.8 1.4-.8.9 0 1.6.7 1.6 1.6 0 1.4-1.4 2.5-3 3.7z" fill="#b7505f" />
+    </svg>
+  );
+}
+
+// Lacre de cierre con inicial
+export function Lacre({ letra = 'S' }) {
+  return (
+    <div className="lacre" aria-hidden="true">
+      <svg viewBox="0 0 60 60"><path d="M30 4 C40 2 48 8 52 14 C58 18 58 28 56 34 C58 42 52 50 44 52 C38 58 26 58 20 54 C10 54 4 46 4 38 C0 30 4 20 10 16 C14 8 22 4 30 4Z" fill="#7a1f2b" /><circle cx="30" cy="30" r="17" fill="none" stroke="#ffffff40" strokeWidth="1.2" strokeDasharray="2 2" /></svg>
+      <span>{letra}</span>
+    </div>
+  );
+}
+
+// Pétalos que caen y se quedan abajo, como un camino
+export function PilaPetalos() {
+  return (
+    <div className="pila-petalos" aria-hidden="true">
+      {Array.from({ length: 22 }, (_, i) => (
+        <svg key={i} viewBox="0 0 20 20" style={{ left: `${(i * 37) % 96}%`, '--d': `${(i % 11) * 0.35}s`, '--g': `${(i * 47) % 180 - 90}deg`, '--y': `${(i * 13) % 26}px` }}>
+          <path d="M10 1 C15 5 17 11 10 19 C3 11 5 5 10 1Z" fill={i % 3 ? '#e8a3ad' : '#f3c6c9'} />
+        </svg>
+      ))}
+    </div>
   );
 }
