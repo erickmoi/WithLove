@@ -224,11 +224,12 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
             </div>
           </div>
 
-          <Archivo etiqueta="Audio (nota de voz, canción)" Icono={Mic} accept="audio/*" clave={g.audio} url={urls[g.audio]} subiendo={subiendo === 'audio'} onSubir={(f) => subir([f], 'audio')} onQuitar={() => quitar('audio', g.audio)} tipo="audio" />
+          <Archivo etiqueta="Audio: canción o nota de voz (suena sola al abrir el sobre)" Icono={Mic} accept="audio/*" clave={g.audio} url={urls[g.audio]} subiendo={subiendo === 'audio'} onSubir={(f) => subir([f], 'audio')} onQuitar={() => quitar('audio', g.audio)} tipo="audio" />
           <Archivo etiqueta="Video (máx. 24 MB)" Icono={Film} accept="video/*" clave={g.video} url={urls[g.video]} subiendo={subiendo === 'video'} onSubir={(f) => subir([f], 'video')} onQuitar={() => quitar('video', g.video)} tipo="video" />
 
-          <label className="campo">Enlace (Spotify, YouTube, Drive…)<input className="input" type="url" inputMode="url" value={g.enlace} onChange={(e) => set('regalo.enlace', e.target.value)} placeholder="https://" /></label>
+          <label className="campo">Enlace (Spotify o YouTube muestran el reproductor dentro del regalo; otros, un botón)<input className="input" type="url" inputMode="url" value={g.enlace} onChange={(e) => set('regalo.enlace', e.target.value)} placeholder="https://" /></label>
           {g.enlace && <label className="campo">Texto del botón<input className="input" value={g.enlaceTexto} onChange={(e) => set('regalo.enlaceTexto', e.target.value)} placeholder="Escuchar nuestra canción" /></label>}
+          <label className="interruptor"><input type="checkbox" checked={!!g.elegirFecha} onChange={(e) => set('regalo.elegirFecha', e.target.checked)} /> Que Sara elija una fecha (vale por un día; en "Un día para ti" ya viene incluido)</label>
           <label className="campo">Frase final (revelación)<textarea className="input" rows={2} value={g.revelacion} onChange={(e) => set('regalo.revelacion', e.target.value)} /></label>
         </section>
 
@@ -272,6 +273,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
           vistaPrevia
           cargar={() => api('admin', `/admin/preview/${d.n}`).then((x) => ({ ...x }))}
           enviar={(respuesta) => api('admin', `/admin/preview/${d.n}`, { method: 'POST', body: { respuesta } })}
+          elegir={async (datos) => ({ eleccion: datos })}
           onCerrar={() => setPreview(false)}
         />
       )}

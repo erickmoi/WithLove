@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Play, Pause } from 'lucide-react';
+import { Play, Pause, Music2 } from 'lucide-react';
+import { audioCompartido, sonidoActivo } from './sonido.js';
 
 const mmss = (s) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00');
 
@@ -74,9 +75,87 @@ export function embedDe(url = '') {
   return null;
 }
 
-export function Incrustado({ url }) {
+// Canción subida que suena sola al abrir el sobre (cualquier día)
+export function MiniReproductor({ src }) {
+  const [sonando, setSonando] = useState(false);
+  const [bloqueado, setBloqueado] = useState(false);
+  const [k, setK] = useState(0);
+  useEffect(() => {
+    const a = audioCompartido();
+    delete a.dataset.silencio;
+    a.src = src;
+    a.currentTime = 0;
+    const on = () => setSonando(true);
+    const off = () => setSonando(false);
+    const tiempo = () => setK(a.duration ? a.currentTime / a.duration : 0);
+    a.addEventListener('play', on); a.addEventListener('pause', off); a.addEventListener('ended', off); a.addEventListener('timeupdate', tiempo);
+    if (sonidoActivo()) {
+      window.dispatchEvent(new Event('musica-regalo'));
+      a.play().catch(() => setBloqueado(true));
+    }
+    return () => {
+      a.pause();
+      a.removeEventListener('play', on); a.removeEventListener('pause', off); a.removeEventListener('ended', off); a.removeEventListener('timeupdate', tiempo);
+    };
+  }, [src]);
+  function alternar() {
+    const a = audioCompartido();
+    if (a.paused) { window.dispatchEvent(new Event('musica-regalo')); a.play().then(() => setBloqueado(false)).catch(() => {}); } else a.pause();
+  }
+  return (
+    <div className={`mini-reproductor ${sonando ? 'sonando' : ''}`}>
+      <svg className="mini-vinilo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1d1715" /><circle cx="20" cy="20" r="14" fill="none" stroke="#2e2622" /><circle cx="20" cy="20" r="10" fill="none" stroke="#2e2622" /><circle cx="20" cy="20" r="7" fill="#b7505f" /><circle cx="20" cy="20" r="1.4" fill="#1d1715" /></svg>
+      <div className="mini-texto">
+        <strong><Music2 size={14} aria-hidden="true" /> {sonando ? 'Sonando: tu canción de hoy' : bloqueado ? 'Toca ▶ para escuchar tu canción' : 'Tu canción de hoy'}</strong>
+        <span className="mini-barra"><span style={{ width: `${k * 100}%` }} /></span>
+      </div>
+      <button className="mini-boton" onClick={alternar} aria-label={sonando ? 'Pausar la canción' : 'Reproducir la canción'}>
+        {sonando ? <Pause size={18} fill="currentColor" aria-hidden="true" /> : <Play size={18} fill="currentColor" aria-hidden="true" />}
+      </button>
+    </div>
+  );
+}
+
+// Spotify con su API de iframe: intenta reproducir solo al cargar (si el navegador lo permite).
+let apiSpotify = null;
+function cargarApiSpotify() {
+  if (apiSpotify) return apiSpotify;
+  apiSpotify = new Promise((ok) => {
+    window.onSpotifyIframeApiReady = (api) => ok(api);
+    const sc = document.createElement('script');
+    sc.src = 'https://open.spotify.com/embed/iframe-api/v1';
+    sc.async = true;
+    document.body.appendChild(sc);
+  });
+  return apiSpotify;
+}
+function SpotifyAuto({ url, alto }) {
+  const ref = useRef();
+  useEffect(() => {
+    const m = url.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/);
+    if (!m) return;
+    let ctrl;
+    let vivo = true;
+    cargarApiSpotify().then((api) => {
+      if (!vivo || !ref.current) return;
+      api.createController(ref.current, { uri: `spotify:${m[1]}:${m[2]}`, width: '100%', height: alto }, (c) => {
+        ctrl = c;
+        c.addListener('ready', () => {
+          if (!sonidoActivo()) return;
+          window.dispatchEvent(new Event('musica-regalo'));
+          try { c.play(); } catch { /* el navegador puede exigir un toque */ }
+        });
+      });
+    });
+    return () => { vivo = false; try { ctrl?.pause?.(); ctrl?.destroy?.(); } catch { /* nada */ } };
+  }, [url]);
+  return <div className="incrustado-spotify" style={{ minHeight: alto }}><div ref={ref} /></div>;
+}
+
+export function Incrustado({ url, auto = false }) {
   const e = embedDe(url);
   if (!e) return null;
+  if (auto && e.tipo === 'spotify') return <SpotifyAuto url={url} alto={e.alto} />;
   return (
     <iframe
       className="incrustado"

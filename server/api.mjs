@@ -19,7 +19,7 @@ const cargarConfig = async () => ({ ...CONFIG_INICIAL, ...(await leer('config', 
 const cargarDias = async () => leer('dias', null).then((d) => d || diasIniciales());
 const cargarEstado = async () => leer('estado', {});
 
-function regaloPublico(cfg, dia) {
+function regaloPublico(cfg, dia, est = {}) {
   const g = dia.regalo || {};
   return {
     n: dia.n,
@@ -36,6 +36,8 @@ function regaloPublico(cfg, dia) {
     enlaceTexto: g.enlaceTexto || '',
     fisico: dia.fisico?.tiene ? { pista: dia.fisico.pista || '', imagen: urlArchivo(dia.fisico.imagen) } : null,
     ambiente: dia.ambiente || '',
+    elegirFecha: !!g.elegirFecha,
+    eleccion: est.eleccion || null,
   };
 }
 
@@ -127,7 +129,7 @@ async function verDia(sesion, n) {
   const e = est[n] || {};
   const estado = estadoDia(cfg, n, e);
   if (estado === 'bloqueado') return error('Este sobre todavía está sellado', 403, { desbloqueo: momentoDesbloqueo(cfg, n) });
-  if (estado === 'abierto') return json({ estado, regalo: regaloPublico(cfg, dia) });
+  if (estado === 'abierto') return json({ estado, regalo: regaloPublico(cfg, dia, e) });
   if (sesion.rol === 'sara' && !e.vistoAt) {
     est[n] = { ...e, vistoAt: ahora() };
     await guardar('estado', est);
@@ -143,7 +145,7 @@ async function abrirDia(req, sesion, n) {
   const e = est[n] || {};
   const estado = estadoDia(cfg, n, e);
   if (estado === 'bloqueado') return error('Este sobre todavía está sellado', 403);
-  if (estado === 'abierto') return json({ ok: true, regalo: regaloPublico(cfg, dia) });
+  if (estado === 'abierto') return json({ ok: true, regalo: regaloPublico(cfg, dia, e) });
 
   const ok = revisarRespuesta(dia, respuesta);
   const texto = typeof respuesta === 'string' ? respuesta.slice(0, 2000) : String(respuesta ?? '');
@@ -154,7 +156,20 @@ async function abrirDia(req, sesion, n) {
   await guardar('estado', est);
 
   if (!ok) return json({ ok: false, reto: retoPublico(dia, nuevo) });
-  return json({ ok: true, regalo: regaloPublico(cfg, dia) });
+  return json({ ok: true, regalo: regaloPublico(cfg, dia, nuevo) });
+}
+
+// Sara elige la fecha de su vale (día 5 u otros días con "elegir fecha")
+async function elegirDia(req, sesion, n) {
+  if (sesion.rol !== 'sara') return error('Solo Sara puede reservar', 403);
+  const { fecha, deseos } = await req.json().catch(() => ({}));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha || '')) return error('Elige una fecha válida');
+  const [cfg, est] = await Promise.all([cargarConfig(), cargarEstado()]);
+  if (estadoDia(cfg, n, est[n]) !== 'abierto') return error('Primero abre el sobre', 403);
+  const eleccion = { fecha, deseos: String(deseos || '').slice(0, 500), at: ahora() };
+  est[n] = { ...est[n], eleccion };
+  await guardar('estado', est);
+  return json({ ok: true, eleccion });
 }
 
 // ---------- Panel de Erick ----------
@@ -182,10 +197,11 @@ function limpiarDia(n, d) {
       video: g.video || null,
       enlace: /^https?:\/\//.test(g.enlace || '') ? txt(g.enlace, 500) : '',
       enlaceTexto: txt(g.enlaceTexto, 60),
+      elegirFecha: !!g.elegirFecha,
     },
     fisico: { tiene: !!d.fisico?.tiene, pista: txt(d.fisico?.pista, 500), imagen: typeof d.fisico?.imagen === 'string' ? d.fisico.imagen : null },
     nota: txt(d.nota, 2000), // solo la ve Erick
-    ambiente: ['clasico', 'flores', 'corazones', 'carta', 'musica', 'tratamiento', 'estrellas', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
+    ambiente: ['clasico', 'flores', 'corazones', 'carta', 'musica', 'tratamiento', 'tiempo', 'estrellas', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
     origen: { reto: txt(d.origen?.reto, 60), regalo: txt(d.origen?.regalo, 60) },
   };
 }
@@ -379,6 +395,7 @@ async function rutear(req) {
     if (!(n >= 1 && n <= TOTAL_DIAS)) return error('Día inválido');
     if (!r2 && req.method === 'GET') return verDia(sesion, n);
     if (r2 === 'abrir' && req.method === 'POST') return abrirDia(req, sesion, n);
+    if (r2 === 'eleccion' && req.method === 'POST') return elegirDia(req, sesion, n);
   }
   return error('Ruta no encontrada', 404);
 }

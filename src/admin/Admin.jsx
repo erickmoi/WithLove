@@ -185,6 +185,9 @@ function ActividadVista({ datos, onRecargar }) {
                 </p>
               </div>
             </div>
+            {e.eleccion && (
+              <p className="aviso" style={{ marginTop: 10 }}>📅 <strong>Eligió su día:</strong> {fechaCorta(e.eleccion.fecha)}{e.eleccion.deseos ? ` · “${e.eleccion.deseos}”` : ''}</p>
+            )}
             {e.respuestas?.length > 0 && (
               <ul className="respuestas">
                 {e.respuestas.map((r, i) => (

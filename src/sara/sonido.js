@@ -8,8 +8,39 @@ const ACTIVO = 'adviento-sonido';
 export const sonidoActivo = () => localStorage.getItem(ACTIVO) !== 'no';
 export const guardarSonido = (si) => localStorage.setItem(ACTIVO, si ? 'si' : 'no');
 
+// Un solo <audio> para las canciones subidas: se "desbloquea" con el toque y luego puede sonar solo.
+let audioEl = null;
+let silencioURL = null;
+function silencio() {
+  if (silencioURL) return silencioURL;
+  const n = 2205;
+  const buf = new ArrayBuffer(44 + n * 2);
+  const v = new DataView(buf);
+  const txt = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  txt(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); txt(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 22050, true); v.setUint32(28, 44100, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); txt(36, 'data'); v.setUint32(40, n * 2, true);
+  silencioURL = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  return silencioURL;
+}
+export function audioCompartido() {
+  if (!audioEl) {
+    audioEl = new Audio();
+    audioEl.preload = 'auto';
+    audioEl.setAttribute('playsinline', '');
+  }
+  return audioEl;
+}
+
 // Debe llamarse dentro de un toque (iPhone solo permite audio tras un gesto).
 export function desbloquearSonido() {
+  try {
+    const a = audioCompartido();
+    if (a.paused && (!a.src || a.dataset.silencio)) {
+      a.src = silencio();
+      a.dataset.silencio = '1';
+      a.play().then(() => a.pause()).catch(() => {});
+    }
+  } catch { /* nada */ }
   try {
     if (navigator.audioSession) navigator.audioSession.type = 'playback'; // suena aunque el iPhone esté en silencio (iOS 17+)
     if (!ctx) {
@@ -119,6 +150,12 @@ const PIEZAS = {
     bpm: 128, timbre: 'campana',
     melodia: [[72, 1], [76, 1], [79, 1], [84, 2], [79, 1], [84, 1], [88, 2], [91, 2], [89, 1], [88, 1], [86, 1], [84, 4], [96, 4]],
     bajo: { timbre: 'piano', vol: 0.45, notas: [[48, 4], [53, 4], [55, 4], [48, 6]] },
+  },
+  // Un día para ti: cajita de música con tic-tac de reloj
+  tiempo: {
+    bpm: 104, timbre: 'cajita',
+    melodia: [[79, 1], [84, 1], [86, 1], [88, 2], [86, 1], [84, 1], [83, 1], [84, 2], [79, 2], [81, 1], [83, 1], [84, 1], [86, 2], [88, 1], [91, 3], [88, 1], [86, 1], [84, 6]],
+    bajo: { timbre: 'marimba', vol: 0.25, notas: Array.from({ length: 30 }, (_, i) => [i % 2 ? 91 : 96, 1]) },
   },
   clasico: {
     bpm: 100, timbre: 'cajita',

@@ -92,7 +92,7 @@ export function Sobre({ dia, onClick }) {
 
 // Animación de sello que se rompe
 export function SelloRompiendose({ ambiente = 'clasico' }) {
-  const rafaga = ambiente === 'flores' || ambiente === 'corazones';
+  const rafaga = ambiente === 'flores' || ambiente === 'corazones' || ambiente === 'tiempo';
   const notas = ambiente === 'musica';
   const pastillas = ambiente === 'tratamiento';
   return (

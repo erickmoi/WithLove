@@ -388,3 +388,60 @@ textarea.input { resize: vertical; line-height: 1.5; }
 @keyframes onda { from { opacity: .5; transform: scale(1); } to { opacity: 0; transform: scale(1.35); } }
 .dedicatoria-cabeza { color: var(--amb-tinta); margin: -4px 0 6px; }
 .dedicatoria-cabeza svg { width: 100%; height: 34px; }
+
+/* ===== Canción en cualquier día ===== */
+.mini-reproductor { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 10px 12px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 6%, var(--card)); box-shadow: inset 0 0 0 1px var(--line); }
+.mini-vinilo { width: 40px; height: 40px; flex: 0 0 auto; animation: girar 2.6s linear infinite; animation-play-state: paused; }
+.mini-reproductor.sonando .mini-vinilo { animation-play-state: running; }
+.mini-texto { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.mini-texto strong { font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.mini-barra { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.mini-barra span { display: block; height: 100%; background: #b7505f; transition: width .3s linear; }
+.mini-boton { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%; border: 0; background: #7a1f2b; color: #fff; display: grid; place-items: center; }
+.mini-boton:active { transform: scale(.92); }
+.cancion-del-dia { margin: 12px 0; }
+.incrustado-spotify iframe { width: 100%; border: 0; border-radius: 14px; }
+
+/* ===== Ambientación "Un día para ti" (tiempo) ===== */
+.hoja.amb-tiempo { --amb-oro: #c79a4a; --amb-tinta: #3d3552; --amb-esfera: #fffaf2; --t-tiempo: 'Fraunces', Georgia, serif;
+  background: linear-gradient(180deg, #fde9d6 0%, #f7e3e6 28%, var(--card) 60%); }
+:root[data-theme='oscuro'] .hoja.amb-tiempo { --amb-oro: #e0b766; --amb-tinta: #e9e3f7; --amb-esfera: #2b2638; background: linear-gradient(180deg, #2a2440 0%, #2c2230 30%, var(--card) 62%); }
+.amb-tiempo h2 { font-family: var(--t-tiempo); font-style: italic; font-weight: 400; font-size: 40px; color: var(--amb-tinta); line-height: 1.05; }
+.amb-tiempo .chip { background: color-mix(in srgb, var(--amb-oro) 20%, transparent); color: var(--amb-tinta); }
+.guirnalda .aguja-min { transform-origin: 0 0; animation: girar 2s linear infinite; }
+.guirnalda .aguja-hora { transform-origin: 0 0; animation: girar 24s linear infinite; }
+.reloj-amor { width: min(220px, 62vw); margin: 14px auto 6px; filter: drop-shadow(0 10px 18px #3d355226); }
+.reloj-amor svg { width: 100%; display: block; }
+.reloj-hora, .reloj-min, .reloj-seg { transform-origin: 100px 100px; transform-box: view-box; }
+.reloj-hora { animation: aguja-hora 2.8s cubic-bezier(.2, .8, .3, 1) both; }
+.reloj-min { animation: aguja-min 2.8s cubic-bezier(.2, .8, .3, 1) both; }
+.reloj-seg { animation: girar 60s linear 2.8s infinite; }
+@keyframes aguja-hora { from { transform: rotate(-720deg); } to { transform: rotate(0deg); } }
+@keyframes aguja-min { from { transform: rotate(-2880deg); } to { transform: rotate(0deg); } }
+.reloj-corazon { transform-box: fill-box; transform-origin: center; animation: palpitar 1.6s 2.8s ease-in-out infinite; }
+.nota-tiempo { margin: 14px 0; padding: 14px 18px 6px; border-left: 3px solid var(--amb-oro); background: color-mix(in srgb, var(--amb-oro) 8%, transparent); border-radius: 0 14px 14px 0; }
+.nota-tiempo .mensaje { font-family: var(--t-tiempo); font-style: italic; font-size: 20px; line-height: 1.6; color: var(--amb-tinta); margin: 4px 0; cursor: pointer; }
+.nota-tiempo .firma-carta { color: var(--amb-tinta); }
+.vale { position: relative; display: flex; margin: 18px 0; border-radius: 16px; background: linear-gradient(135deg, #fbe7b8 0%, #f2cf86 45%, #e7b95e 100%); color: #4a3517; box-shadow: 0 12px 26px #c79a4a40, inset 0 1px 0 #fff8; overflow: hidden; animation: aparecer .6s .2s ease both; }
+.vale::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, #ffffff70 48%, transparent 60%); transform: translateX(-120%); animation: brillo-foto 4s 1.2s ease-in-out infinite; pointer-events: none; }
+.vale-cuerpo { flex: 1; padding: 18px 16px 16px 18px; display: grid; gap: 10px; position: relative; }
+.vale-serie { margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .08em; opacity: .75; }
+.vale-titulo { margin: 0; font-family: 'Fraunces', serif; font-weight: 600; font-size: 22px; line-height: 1.05; text-transform: uppercase; letter-spacing: .02em; }
+.vale-titulo em { font-style: italic; font-weight: 400; text-transform: none; font-size: 34px; color: #7a1f2b; }
+.vale-incluye { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 14px; }
+.vale-incluye li::before { content: '♥ '; color: #7a1f2b; }
+.vale .campo { color: #5b4220; }
+.vale .input { background: #fffaf0; border-color: #e0c28a; color: #3b2a12; }
+.vale-form { display: grid; gap: 10px; margin-top: 4px; }
+.vale-talon { width: 64px; flex: 0 0 auto; border-left: 2px dashed #b8893f; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .08em; background: #f0c876; }
+.vale-talon strong { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 16px; letter-spacing: .3em; color: #7a1f2b; }
+.vale.reservado .vale-talon { animation: arrancar .9s .2s cubic-bezier(.4, -.2, .6, 1) forwards; }
+@keyframes arrancar { 60% { transform: rotate(4deg) translateX(6px); } to { transform: rotate(16deg) translate(30px, 70px); opacity: 0; } }
+.vale-confirmado { display: grid; gap: 4px; }
+.vale-dia { margin: 0; font-family: 'Fraunces', serif; font-style: italic; font-size: 24px; color: #7a1f2b; }
+.vale-dia::first-letter { text-transform: uppercase; }
+.vale-falta { margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+.vale-deseos { margin: 2px 0; font-size: 14px; font-style: italic; }
+.vale .enlace { color: #7a1f2b; justify-self: start; padding: 0; }
+.vale-sello { position: absolute; right: 18px; top: 22px; padding: 6px 10px; border: 3px solid #7a1f2bcc; border-radius: 8px; color: #7a1f2bcc; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 14px; letter-spacing: .12em; transform: rotate(-12deg); animation: estampar .45s .6s cubic-bezier(.4, 1.6, .5, 1) both; }
+.enlace { background: none; border: 0; color: var(--rosa); font-weight: 700; text-decoration: underline; min-height: 32px; cursor: pointer; }

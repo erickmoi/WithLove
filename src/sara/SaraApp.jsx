@@ -186,6 +186,7 @@ function Calendario({ tema, setTema, onSalir }) {
           n={abierto}
           cargar={() => api('sara', `/dia/${abierto}`)}
           enviar={(respuesta) => api('sara', `/dia/${abierto}/abrir`, { method: 'POST', body: { respuesta } })}
+          elegir={(datos) => api('sara', `/dia/${abierto}/eleccion`, { method: 'POST', body: datos })}
           onAbierto={() => cargar()}
           onCerrar={() => setAbierto(null)}
         />

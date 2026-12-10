@@ -8,6 +8,9 @@ import '@fontsource/atkinson-hyperlegible/700.css';
 import '@fontsource/atkinson-hyperlegible/400-italic.css';
 import '@fontsource/parisienne/400.css';
 import '@fontsource/pinyon-script/400.css';
+import '@fontsource/fraunces/400-italic.css';
+import '@fontsource/fraunces/600.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import './styles.css';
 
 // El panel se carga aparte: su código no llega al celular de Sara.

@@ -271,3 +271,84 @@ export function PilaPetalos() {
     </div>
   );
 }
+
+// Reloj del amor: las agujas dan vueltas (el tiempo vuela) y se detienen en el corazón de las 12.
+export function RelojAmor() {
+  return (
+    <div className="reloj-amor" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="94" fill="var(--amb-esfera)" stroke="var(--amb-oro)" strokeWidth="5" />
+        <circle cx="100" cy="100" r="84" fill="none" stroke="var(--amb-oro)" strokeOpacity=".4" strokeWidth="1" />
+        {Array.from({ length: 60 }, (_, i) => <path key={i} d={i % 5 ? 'M100 18 V22' : 'M100 17 V27'} stroke="var(--amb-tinta)" strokeOpacity={i % 5 ? 0.35 : 0.8} strokeWidth={i % 5 ? 1 : 2.2} transform={`rotate(${i * 6} 100 100)`} />)}
+        {[3, 6, 9].map((h) => <text key={h} x="100" y="44" textAnchor="middle" fontSize="15" fill="var(--amb-tinta)" fontFamily="Fraunces, serif" fontStyle="italic" transform={`rotate(${h * 30} 100 100) rotate(${-h * 30} 100 38)`}>{h}</text>)}
+        <path className="reloj-corazon" d="M100 50c-6.4-4.8-11.8-9.3-11.8-14.6 0-3.6 2.9-6.4 6.4-6.4 2.3 0 4.3 1.2 5.4 3 1.1-1.8 3.1-3 5.4-3 3.5 0 6.4 2.8 6.4 6.4 0 5.3-5.4 9.8-11.8 14.6z" fill="#b7505f" />
+        <text x="100" y="140" textAnchor="middle" fontSize="11" letterSpacing="2" fill="var(--amb-tinta)" fontFamily="IBM Plex Mono, monospace">24 H · TUYAS</text>
+        <g className="reloj-hora"><path d="M100 100 V62" stroke="var(--amb-tinta)" strokeWidth="6" strokeLinecap="round" /></g>
+        <g className="reloj-min"><path d="M100 100 V40" stroke="var(--amb-tinta)" strokeWidth="3.4" strokeLinecap="round" /></g>
+        <g className="reloj-seg"><path d="M100 112 V34" stroke="#b7505f" strokeWidth="1.4" /><circle cx="100" cy="34" r="3" fill="#b7505f" /></g>
+        <circle cx="100" cy="100" r="6" fill="var(--amb-oro)" /><circle cx="100" cy="100" r="2.4" fill="var(--amb-tinta)" />
+      </svg>
+    </div>
+  );
+}
+
+const fechaLarga = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('es-SV', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const hoyISO = () => new Date(Date.now() - 6 * 36e5).toISOString().slice(0, 10);
+
+// Vale dorado por un día entero; Sara elige la fecha (y qué quiere hacer) y queda reservada.
+export function ValeDia({ eleccion: inicial, onReservar, vistaPrevia }) {
+  const [eleccion, setEleccion] = useState(inicial || null);
+  const [editando, setEditando] = useState(!inicial);
+  const [fecha, setFecha] = useState(inicial?.fecha || '');
+  const [deseos, setDeseos] = useState(inicial?.deseos || '');
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState('');
+  const faltan = eleccion ? Math.round((new Date(`${eleccion.fecha}T12:00:00Z`) - new Date(`${hoyISO()}T12:00:00Z`)) / 864e5) : null;
+
+  async function reservar(e) {
+    e.preventDefault();
+    if (!fecha) return setError('Elige un día en el calendario');
+    setEnviando(true); setError('');
+    try {
+      const r = await onReservar({ fecha, deseos });
+      setEleccion(r.eleccion || { fecha, deseos });
+      setEditando(false);
+    } catch (err) { setError(err.message); } finally { setEnviando(false); }
+  }
+
+  return (
+    <div className={`vale ${eleccion && !editando ? 'reservado' : ''}`}>
+      <div className="vale-cuerpo">
+        <p className="vale-serie">Nº 001 · VÁLIDO DIC 2026 — DIC 2027</p>
+        <p className="vale-titulo">Vale por<br /><em>un día entero</em><br />para ti</p>
+        <ul className="vale-incluye">
+          <li>Tú eliges el día</li><li>Tú eliges el plan</li><li>Yo me encargo de todo</li>
+        </ul>
+        {eleccion && !editando ? (
+          <div className="vale-confirmado">
+            <p className="vale-dia">{fechaLarga(eleccion.fecha)}</p>
+            <p className="vale-falta">{faltan > 1 ? `Faltan ${faltan} días` : faltan === 1 ? '¡Es mañana!' : faltan === 0 ? '¡Es hoy! ♥' : 'Ya lo vivimos ♥'}</p>
+            {eleccion.deseos && <p className="vale-deseos">“{eleccion.deseos}”</p>}
+            <button className="enlace" onClick={() => setEditando(true)}>Cambiar fecha</button>
+          </div>
+        ) : (
+          <form className="vale-form" onSubmit={reservar}>
+            <label className="campo">¿Qué día quieres que sea tuyo?
+              <input className="input num" type="date" min={hoyISO()} max="2027-12-31" value={fecha} onChange={(e) => setFecha(e.target.value)} required />
+            </label>
+            <label className="campo">¿Qué te gustaría hacer? (opcional)
+              <textarea className="input" rows={2} maxLength={500} value={deseos} onChange={(e) => setDeseos(e.target.value)} placeholder="Desayuno en la cama, playa, películas…" />
+            </label>
+            {error && <p className="error">{error}</p>}
+            <button className="btn btn-vino ancho" disabled={enviando}>{enviando ? 'Reservando…' : 'Reservar mi día'}</button>
+            {vistaPrevia && <p className="muted" style={{ fontSize: 12, margin: 0 }}>Vista previa: no se guarda.</p>}
+          </form>
+        )}
+      </div>
+      <div className="vale-talon" aria-hidden="true">
+        <span>ADMITE 1</span><strong>SARA</strong><span>♥</span>
+      </div>
+      {eleccion && !editando && <div className="vale-sello" aria-hidden="true">RESERVADO</div>}
+    </div>
+  );
+}

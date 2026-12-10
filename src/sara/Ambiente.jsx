@@ -9,15 +9,16 @@ export const AMBIENTES = [
   { id: 'carta', nombre: 'Carta', desc: 'Papel, tinta y letra a mano' },
   { id: 'musica', nombre: 'Canción', desc: 'Vinilo y notas musicales' },
   { id: 'tratamiento', nombre: 'Tratamiento', desc: 'Pastillitas y cuidado' },
+  { id: 'tiempo', nombre: 'Un día para ti', desc: 'Reloj, tiempo y un vale' },
   { id: 'estrellas', nombre: 'Noche de estrellas', desc: 'Cielo que brilla' },
   { id: 'navidad', nombre: 'Navidad', desc: 'Nieve y acebo' },
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
+const CANTIDAD = { tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
 const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
@@ -41,6 +42,17 @@ function Particula({ tipo, i }) {
       <svg className="particula petalo" style={s} viewBox="0 0 20 20" aria-hidden="true">
         <path d="M10 1 C15 5 17 11 10 19 C3 11 5 5 10 1Z" fill={i % 3 ? 'var(--amb-petalo)' : 'var(--amb-petalo2)'} />
         <path d="M10 4 L10 15" stroke="#ffffff55" strokeWidth="0.8" />
+      </svg>
+    );
+  }
+  if (tipo === 'tiempo') {
+    const k = i % 4;
+    return (
+      <svg className="particula flotar pastilla" style={s} viewBox="0 0 32 32" aria-hidden="true">
+        {k === 0 && <g><circle cx="16" cy="16" r="11" fill="#fffaf2" stroke="var(--amb-oro)" strokeWidth="1.6" /><path d="M16 16 V9 M16 16 L21 18" stroke="var(--amb-tinta)" strokeWidth="1.6" strokeLinecap="round" /></g>}
+        {k === 1 && <path d="M16 27c-6-4.5-11-8.8-11-13.8 0-3.5 2.7-6.2 6.2-6.2 2.1 0 3.9 1.1 4.8 2.7.9-1.6 2.7-2.7 4.8-2.7 3.5 0 6.2 2.7 6.2 6.2 0 5-5 9.3-11 13.8z" fill="#e8a3ad" />}
+        {k === 2 && <g><path d="M10 5 H22 M10 27 H22 M11 5 C11 12 21 14 21 16 C21 18 11 20 11 27 M21 5 C21 12 11 14 11 16 C11 18 21 20 21 27" fill="none" stroke="var(--amb-oro)" strokeWidth="1.6" /><path d="M13 24 C14 21 18 21 19 24 Z" fill="#e8a3ad" /></g>}
+        {k === 3 && <path d="M16 3l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="var(--amb-oro)" opacity=".8" />}
       </svg>
     );
   }
@@ -125,6 +137,31 @@ export function Guirnalda({ tipo }) {
         <Flor x={244} y={40} r={0.85} color="var(--amb-petalo2)" giro={-20} />
         <Flor x={312} y={22} color="var(--amb-petalo)" giro={45} />
         <circle cx="84" cy="34" r="2.6" fill="var(--amb-petalo2)" /><circle cx="272" cy="30" r="2.4" fill="var(--amb-petalo)" />
+      </svg>
+    );
+  }
+  if (tipo === 'tiempo') {
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 76" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        {/* arco del día: sol → luna */}
+        <path className="linea-pentagrama" d="M20 64 C90 -6 270 -6 340 64" fill="none" stroke="var(--amb-oro)" strokeOpacity=".5" strokeWidth="1.4" strokeDasharray="3 5" />
+        <g className="nota-pentagrama" style={{ animationDelay: '.3s' }} transform="translate(44 40)">
+          <circle r="9" fill="#f2c46a" />{Array.from({ length: 8 }, (_, i) => <path key={i} d="M0 -13 V-17" stroke="#f2c46a" strokeWidth="2" strokeLinecap="round" transform={`rotate(${i * 45})`} />)}
+        </g>
+        <g className="nota-pentagrama" style={{ animationDelay: '1s' }} transform="translate(318 40)"><path d="M4 -10 A10 10 0 1 0 4 10 A8 8 0 1 1 4 -10Z" fill="#9aa8d6" /></g>
+        {/* reloj de bolsillo */}
+        <g className="nota-pentagrama" style={{ animationDelay: '.6s' }} transform="translate(180 30)">
+          <path d="M0 -24 V-28 M-4 -30 H4" stroke="var(--amb-oro)" strokeWidth="2" strokeLinecap="round" />
+          <circle r="20" fill="#fffaf2" stroke="var(--amb-oro)" strokeWidth="2.4" />
+          {Array.from({ length: 12 }, (_, i) => <circle key={i} r="1.2" cx="0" cy="-15" fill="var(--amb-tinta)" transform={`rotate(${i * 30})`} />)}
+          <path d="M0 -10c-2.6-2-4.8-3.8-4.8-6 0-1.5 1.2-2.7 2.7-2.7.9 0 1.7.5 2.1 1.2.4-.7 1.2-1.2 2.1-1.2 1.5 0 2.7 1.2 2.7 2.7 0 2.2-2.2 4-4.8 6z" fill="#b7505f" transform="translate(0 6) scale(.7)" />
+          <g className="aguja-min"><path d="M0 0 V-14" stroke="var(--amb-tinta)" strokeWidth="1.6" strokeLinecap="round" /></g>
+          <g className="aguja-hora"><path d="M0 0 V-9" stroke="var(--amb-tinta)" strokeWidth="2.4" strokeLinecap="round" /></g>
+          <circle r="1.8" fill="var(--amb-tinta)" />
+        </g>
+        {[[110, 30], [250, 30]].map(([x, y], i) => (
+          <path key={i} className="nota-pentagrama" style={{ animationDelay: `${0.8 + i * 0.2}s` }} transform={`translate(${x} ${y})`} d="M0 8c-3.6-2.7-6.6-5.2-6.6-8.2 0-2 1.6-3.6 3.6-3.6 1.3 0 2.4.7 3 1.7.6-1 1.7-1.7 3-1.7 2 0 3.6 1.6 3.6 3.6 0 3-3 5.5-6.6 8.2z" fill="#e8a3ad" />
+        ))}
       </svg>
     );
   }

@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { X, Sparkles, Gift, ExternalLink, Lightbulb, Heart, Volume2, VolumeX } from 'lucide-react';
 import { SelloRompiendose, fechaCorta, dos, useToast } from '../ui.jsx';
 import { Particulas, Guirnalda, ambienteDe } from './Ambiente.jsx';
-import { RamoIlustrado, CartaIlustrada, TextoEscrito, CajitaTratamiento, AlVerse, ContadorJuntos, EsquinaFloral, SelloPostal, Floritura, Lacre, PilaPetalos } from '../adornos.jsx';
+import { RamoIlustrado, CartaIlustrada, TextoEscrito, CajitaTratamiento, AlVerse, ContadorJuntos, EsquinaFloral, SelloPostal, Floritura, Lacre, PilaPetalos, RelojAmor, ValeDia } from '../adornos.jsx';
 import { desbloquearSonido, tocarAmbiente, sonidoSello, sonidoActivo, guardarSonido } from './sonido.js';
-import { Tocadiscos, Incrustado, embedDe } from './Musica.jsx';
+import { Tocadiscos, Incrustado, embedDe, MiniReproductor } from './Musica.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
 // Ventana de un día: muestra el reto y, al resolverlo, rompe el sello y muestra el regalo.
 // La usan Sara (datos reales) y Erick (vista previa).
-export default function DiaVentana({ n, cargar, enviar, onCerrar, onAbierto, vistaPrevia = false }) {
+export default function DiaVentana({ n, cargar, enviar, elegir, onCerrar, onAbierto, vistaPrevia = false }) {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState('');
   const [fase, setFase] = useState('cargando'); // cargando | reto | abriendo | regalo | error
@@ -51,7 +51,7 @@ export default function DiaVentana({ n, cargar, enviar, onCerrar, onAbierto, vis
   useEffect(() => {
     if (fase !== 'regalo' || !sonido) return;
     const r = datos?.regalo || {};
-    const tieneCancion = amb === 'musica' && (r.audio || embedDe(r.enlace || ''));
+    const tieneCancion = r.audio || embedDe(r.enlace || ''); // si hay canción propia, no suena la melodía
     if (tieneCancion) return;
     return tocarAmbiente(amb === 'musica' ? 'corazones' : amb || 'clasico');
   }, [fase, amb, sonido, repetir]);
@@ -85,7 +85,7 @@ export default function DiaVentana({ n, cargar, enviar, onCerrar, onAbierto, vis
         {fase === 'error' && <p className="aviso aviso-mal">{error}</p>}
         {fase === 'reto' && <Reto reto={datos.reto} enviar={enviar} onAbierto={abierto} />}
         {fase === 'abriendo' && <SelloRompiendose ambiente={ambienteDe(n, datos?.ambiente)} />}
-        {fase === 'regalo' && <Regalo r={datos.regalo} ambiente={amb} />}
+        {fase === 'regalo' && <Regalo r={datos.regalo} ambiente={amb} elegir={elegir} vistaPrevia={vistaPrevia} />}
       </section>
     </div>
   );
@@ -182,18 +182,21 @@ function Reto({ reto: inicial, enviar, onAbierto }) {
   );
 }
 
-function Regalo({ r, ambiente }) {
+function Regalo({ r, ambiente, elegir, vistaPrevia }) {
   return (
     <article className="regalo" style={{ animation: 'aparecer .45s ease both' }}>
       {ambiente === 'carta' && <SelloPostal fecha={r.fecha} />}
       {r.tipo && !r.especial && <span className="chip" style={{ marginTop: 8 }}>{r.tipo}</span>}
       <h2 style={{ marginTop: 12 }}>{r.titulo}</h2>
       {r.especial === 'Nuestro aniversario' && <ContadorJuntos desde="2024-12-10" hasta={r.fecha} />}
+      {ambiente === 'tiempo' && <RelojAmor />}
+      {ambiente !== 'musica' && r.audio && <MiniReproductor src={r.audio} />}
+      {ambiente !== 'musica' && r.enlace && embedDe(r.enlace) && <div className="cancion-del-dia"><p className="eyebrow">Canción del día</p><Incrustado url={r.enlace} auto /></div>}
       {r.imagenes?.length > 0 && (
         <div className="galeria">{r.imagenes.map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>
       )}
       {ambiente === 'musica' && r.audio && <Tocadiscos src={r.audio} etiqueta="Para Sara" />}
-      {ambiente === 'musica' && r.enlace && <Incrustado url={r.enlace} />}
+      {ambiente === 'musica' && r.enlace && <Incrustado url={r.enlace} auto />}
       {r.mensaje && (ambiente === 'carta' ? (
           <div className="hoja-carta">
             <Floritura className="arriba" />
@@ -220,10 +223,12 @@ function Regalo({ r, ambiente }) {
             <div className="receta-cabeza"><span className="rx" aria-hidden="true">℞</span><div><p className="eyebrow">Indicaciones</p><small>Para: Sara · Tomar con mucho amor</small></div></div>
             <TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" />
           </div>
+        ) : ambiente === 'tiempo' ? (
+          <div className="nota-tiempo"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /></div>
         ) : <p className="mensaje">{r.mensaje}</p>)}
-      {r.audio && ambiente !== 'musica' && <audio className="media" src={r.audio} controls preload="metadata" />}
+      {(ambiente === 'tiempo' || r.elegirFecha) && elegir && <ValeDia eleccion={r.eleccion} onReservar={elegir} vistaPrevia={vistaPrevia} />}
       {r.video && <video className="media" src={r.video} controls playsInline preload="metadata" />}
-      {r.enlace && !(ambiente === 'musica' && embedDe(r.enlace)) && (
+      {r.enlace && !embedDe(r.enlace) && (
         <a className="btn btn-primario ancho" href={r.enlace} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', margin: '6px 0' }}>
           {r.enlaceTexto || 'Abrir tu sorpresa'} <ExternalLink size={16} aria-hidden="true" />
         </a>
