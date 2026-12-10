@@ -91,19 +91,64 @@ export function Sobre({ dia, onClick }) {
 }
 
 // Animación de sello que se rompe
+const CORAZON = 'M12 21.6C6.6 17.5 2 13.6 2 8.6 2 5.4 4.5 3 7.4 3c1.9 0 3.6 1 4.6 2.6C13 4 14.7 3 16.6 3 19.5 3 22 5.4 22 8.6c0 5-4.6 8.9-10 13z';
+const ESTRELLA = 'M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.3l7.1-.7z';
+const ICONOS = {
+  corazon: (c = '#b7505f') => <path d={CORAZON} fill={c} />,
+  estrella: (c = '#e9c46a') => <path d={ESTRELLA} fill={c} />,
+  destello: (c = '#e9c46a') => <path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill={c} />,
+  petalo: (c = '#e8a3ad') => <path d="M12 1C18 6 20 13 12 23 4 13 6 6 12 1z" fill={c} />,
+  flor: (c = '#e8a3ad') => <g>{[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx="12" cy="6.5" rx="4" ry="5.6" fill={c} transform={`rotate(${a} 12 12)`} />)}<circle cx="12" cy="12" r="3.2" fill="#e9c46a" /></g>,
+  nota: (c = '#7a1f2b') => <path d="M9 2v13.4A3.6 3.6 0 1 0 11.4 19V7H18V2z" fill={c} />,
+  notas: (c = '#b7505f') => <path d="M6 3v12.4A3.4 3.4 0 1 0 8.2 18.6V8.4L18 6.4v7A3.4 3.4 0 1 0 20.2 16.6V1z" fill={c} />,
+  capsula: (c = '#8fbfb0', c2 = '#f2d17a') => <g transform="rotate(-35 12 12)"><rect x="2" y="7.5" width="20" height="9" rx="4.5" fill={c} /><path d="M12 7.5h5.5a4.5 4.5 0 0 1 0 9H12z" fill={c2} /><rect x="5" y="9.5" width="5" height="1.8" rx=".9" fill="#ffffffaa" /></g>,
+  tableta: () => <g><circle cx="12" cy="12" r="9" fill="#fffaf5" stroke="#9fb0bf" strokeWidth="1.4" /><path d="M5 12h14" stroke="#9fb0bf" strokeWidth="1.4" /></g>,
+  reloj: (c = '#c79a4a') => <g><circle cx="12" cy="13" r="9" fill="#fffaf2" stroke={c} strokeWidth="2" /><path d="M12 13V8M12 13l4 2" stroke="#3d3552" strokeWidth="1.8" strokeLinecap="round" /><path d="M10 2h4" stroke={c} strokeWidth="2" strokeLinecap="round" /></g>,
+  arena: (c = '#c79a4a') => <g><path d="M5 2h14M5 22h14" stroke={c} strokeWidth="2.2" strokeLinecap="round" /><path d="M7 3h10l-4.2 9 4.2 9H7l4.2-9z" fill="#fffaf2" stroke={c} strokeWidth="1.6" strokeLinejoin="round" /><path d="M9.2 20h5.6l-2.8-5z" fill="#e8a3ad" /><path d="M9 5h6l-3 5z" fill="#f2d17a" /></g>,
+  sobre: (c = '#fffaf1') => <g><rect x="2" y="5" width="20" height="14" rx="2" fill={c} stroke="#33497f" strokeWidth="1.2" /><path d="M2.5 6L12 13l9.5-7" fill="none" stroke="#33497f" strokeWidth="1.2" /><path d={CORAZON} fill="#b7505f" transform="translate(8.4 10.2) scale(.3)" /></g>,
+  copo: (c = '#cfe3f2') => <g stroke={c} strokeWidth="2" strokeLinecap="round">{[0, 60, 120].map((a) => <path key={a} d="M12 2v20M9 5l3 3 3-3M9 19l3-3 3 3" fill="none" transform={`rotate(${a} 12 12)`} />)}</g>,
+  confeti: (c = '#e9c46a') => <rect x="8" y="3" width="8" height="18" rx="2" fill={c} />,
+};
+const ESTALLIDOS = {
+  flores: [['flor', '#e8a3ad'], ['petalo', '#f3c6c9'], ['flor', '#d98292'], ['petalo', '#e8a3ad'], ['corazon', '#b7505f']],
+  corazones: [['corazon', '#b7505f'], ['corazon', '#e8a3ad'], ['corazon', '#f3c6c9'], ['destello', '#e9c46a']],
+  carta: [['sobre'], ['corazon', '#b7505f'], ['sobre', '#fbe9e9'], ['destello', '#e9c46a']],
+  musica: [['nota', '#7a1f2b'], ['notas', '#b7505f'], ['nota', '#e8a3ad'], ['corazon', '#b7505f']],
+  tratamiento: [['capsula', '#8fbfb0', '#f2d17a'], ['tableta'], ['capsula', '#e8a3ad', '#fffaf5'], ['corazon', '#e8a3ad'], ['capsula', '#9aa8d6', '#ffffff']],
+  tiempo: [['reloj'], ['arena'], ['corazon', '#b7505f'], ['estrella', '#e9c46a'], ['reloj', '#b7505f']],
+  estrellas: [['estrella', '#e9c46a'], ['destello', '#fff3c4'], ['estrella', '#f6d98b']],
+  navidad: [['copo', '#cfe3f2'], ['estrella', '#e9c46a'], ['copo', '#ffffff'], ['corazon', '#a3242f']],
+  anonuevo: [['confeti', '#e9c46a'], ['confeti', '#b7797c'], ['estrella', '#e9c46a'], ['confeti', '#7a1f2b'], ['destello', '#fff3c4']],
+  clasico: [['corazon', '#b7505f'], ['destello', '#e9c46a'], ['corazon', '#e8a3ad']],
+};
+
+// Animación de sello que se rompe: destello + estallido de íconos del regalo
 export function SelloRompiendose({ ambiente = 'clasico' }) {
-  const rafaga = ambiente === 'flores' || ambiente === 'corazones' || ambiente === 'tiempo';
-  const notas = ambiente === 'musica';
-  const pastillas = ambiente === 'tratamiento';
+  const lista = ESTALLIDOS[ambiente] || ESTALLIDOS.clasico;
+  const piezas = Array.from({ length: 18 }, (_, i) => {
+    const [nombre, ...colores] = lista[i % lista.length];
+    const ang = (i * 360) / 18 + ((i * 47) % 17) - 8;
+    return {
+      i, svg: ICONOS[nombre](...colores),
+      estilo: {
+        '--a': `${ang}deg`,
+        '--dist': `${110 + ((i * 53) % 70)}px`,
+        '--giro': `${((i * 97) % 300) - 150}deg`,
+        '--tam': `${24 + ((i * 31) % 14)}px`,
+        '--retraso': `${0.42 + (i % 3) * 0.06}s`,
+      },
+    };
+  });
   return (
     <div className={`abriendo amb-${ambiente}`} aria-hidden="true">
       <div className="sobre-grande">
         {ambiente === 'carta' && <div className="carta-sale" />}
         <div className="solapa-grande" />
+        <div className="destello-sello" />
         <div className="sello-grande"><span /><span /></div>
-        {pastillas && <div className="rafaga pastillas">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--a': `${i * 36}deg`, background: ['#8fbfb0', '#e8a3ad', '#f2d17a', '#ffffff'][i % 4] }} />)}</div>}
-        {notas && <div className="rafaga notas">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--a': `${i * 36}deg` }}>{i % 3 ? '♪' : '♫'}</i>)}</div>}
-        {rafaga && <div className="rafaga">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ '--a': `${i * 30}deg`, background: i % 2 ? '#f3c6c9' : '#e8a3ad' }} />)}</div>}
+        <div className="estallido">
+          {piezas.map((p) => <svg key={p.i} viewBox="0 0 24 24" style={p.estilo}>{p.svg}</svg>)}
+        </div>
       </div>
     </div>
   );

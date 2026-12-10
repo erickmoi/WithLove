@@ -445,3 +445,24 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .vale .enlace { color: #7a1f2b; justify-self: start; padding: 0; }
 .vale-sello { position: absolute; right: 18px; top: 22px; padding: 6px 10px; border: 3px solid #7a1f2bcc; border-radius: 8px; color: #7a1f2bcc; font-family: 'IBM Plex Mono', monospace; font-weight: 500; font-size: 14px; letter-spacing: .12em; transform: rotate(-12deg); animation: estampar .45s .6s cubic-bezier(.4, 1.6, .5, 1) both; }
 .enlace { background: none; border: 0; color: var(--rosa); font-weight: 700; text-decoration: underline; min-height: 32px; cursor: pointer; }
+
+/* ===== Estallido al romper el sello: íconos del regalo, grandes y visibles ===== */
+.abriendo { overflow: visible; }
+.abriendo .sobre-grande { overflow: visible; }
+.estallido { position: absolute; left: 50%; top: 52%; width: 0; height: 0; z-index: 5; pointer-events: none; }
+.estallido svg { position: absolute; left: calc(var(--tam) / -2); top: calc(var(--tam) / -2); width: var(--tam); height: var(--tam); opacity: 0;
+  filter: drop-shadow(0 3px 5px #0000002e) drop-shadow(0 0 6px #ffffffb0);
+  animation: estallar 1.25s var(--retraso) cubic-bezier(.15, .85, .3, 1) forwards; }
+@keyframes estallar {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(0) rotate(calc(var(--a) * -1)) scale(.2); }
+  14% { opacity: 1; transform: rotate(var(--a)) translateY(calc(var(--dist) * -.35)) rotate(calc(var(--a) * -1)) scale(1.25); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--dist) * -1)) rotate(calc(var(--a) * -1 + var(--giro))) scale(.95); }
+}
+.destello-sello { position: absolute; left: 50%; top: 52%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; z-index: 4; pointer-events: none;
+  background: radial-gradient(circle, #fff 0%, #fff6d8cc 35%, #f3c6c955 60%, transparent 72%); opacity: 0; animation: destello .9s .4s ease-out forwards; }
+@keyframes destello { 0% { opacity: 0; transform: scale(.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(7); } }
+.sello-grande span:first-child { animation-delay: .35s !important; }
+.sello-grande span:last-child { animation-delay: .35s !important; }
+.rafaga { display: none; }
+@media (prefers-reduced-motion: reduce) { .estallido svg { animation-duration: .01ms; } }

@@ -164,9 +164,54 @@ const PIEZAS = {
   },
 };
 
-// Reproduce la pieza de la ambientación. Devuelve una función para detenerla.
-export function tocarAmbiente(ambiente) {
-  const p = PIEZAS[ambiente];
+// ---------- Compositor: una melodía distinta para cada día (misma día → misma melodía) ----------
+function azar(semilla) {
+  let t = semilla >>> 0;
+  return () => {
+    t += 0x6d2b79f5;
+    let r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const ESCALA = [0, 2, 4, 5, 7, 9, 11];
+const PROGRESIONES = [[0, 5, 3, 4], [0, 3, 5, 4], [0, 4, 5, 3], [5, 3, 0, 4], [0, 2, 3, 4], [0, 5, 1, 4], [3, 4, 0, 5], [0, 1, 3, 4]];
+const RITMOS = [[1, 1, 1, 1], [2, 1, 1], [1, 1, 2], [1.5, 0.5, 2], [1, 0.5, 0.5, 2], [2, 2], [1, 1, 1, 0.5, 0.5], [0.5, 0.5, 1, 2]];
+const TIMBRE_AMB = { flores: 'cajita', carta: 'piano', tratamiento: 'marimba', tiempo: 'cajita', estrellas: 'campana', navidad: 'campana', anonuevo: 'campana', corazones: 'cajita' };
+// Días cuya pieza fue escrita a mano para su ambientación
+const FIRMA = { 1: 'flores', 2: 'carta', 4: 'tratamiento', 5: 'tiempo', 16: 'navidad', 23: 'anonuevo' };
+
+function componer(n, ambiente) {
+  const r = azar(n * 7919 + 17);
+  const elegir = (xs) => xs[Math.floor(r() * xs.length)];
+  const timbre = TIMBRE_AMB[ambiente] || ['cajita', 'piano', 'marimba', 'campana'][n % 4];
+  const tonica = 60 + [0, 2, -3, 5, -5, 7, -1][n % 7];
+  const grado = (m) => tonica + 12 + ESCALA[((m % 7) + 7) % 7] + 12 * Math.floor(m / 7);
+  const prog = [...elegir(PROGRESIONES), ...elegir(PROGRESIONES)];
+  const ritmosFrase = [elegir(RITMOS), elegir(RITMOS)];
+  const melodia = [];
+  const bajo = [];
+  let m = elegir([2, 4, 4, 7]);
+  prog.forEach((d, compas) => {
+    const ultimo = compas === prog.length - 1;
+    const ritmo = ultimo ? [4] : ritmosFrase[compas % 2];
+    const tonosAcorde = [d, d + 2, d + 4, d + 7];
+    ritmo.forEach((dur, k) => {
+      if (ultimo) m = 7;
+      else if (k === 0) m = tonosAcorde.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a));
+      else m = Math.max(0, Math.min(10, m + elegir([-1, 1, 1, -2, 2, 0, -1])));
+      melodia.push([grado(m), dur]);
+    });
+    const raiz = tonica - 12 + ESCALA[d % 7];
+    bajo.push([raiz, 1], [raiz + 7, 1], [raiz + 12, 1], [raiz + 7, 1]);
+  });
+  bajo.push([tonica - 12, 2]);
+  return { bpm: 84 + Math.floor(r() * 36), timbre, melodia, bajo: { timbre: timbre === 'campana' ? 'pad' : timbre, vol: 0.38, notas: bajo } };
+}
+
+// Reproduce la música del día. Devuelve una función para detenerla.
+export function tocarAmbiente(ambiente, n = 0) {
+  const p = n && FIRMA[n] !== ambiente ? componer(n, ambiente) : PIEZAS[ambiente] || componer(n || 1, ambiente);
   if (!p || !ctx || !salida || !sonidoActivo()) return () => {};
   if (ctx.state === 'suspended') ctx.resume();
   window.dispatchEvent(new Event('musica-regalo')); // pausa la canción de fondo

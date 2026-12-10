@@ -39,7 +39,7 @@ export default function DiaVentana({ n, cargar, enviar, elegir, onCerrar, onAbie
   function abierto(regalo) {
     sonidoSello();
     setFase('abriendo');
-    setTimeout(() => { setDatos({ regalo }); setFase('regalo'); onAbierto?.(regalo); }, 1100);
+    setTimeout(() => { setDatos({ regalo }); setFase('regalo'); onAbierto?.(regalo); }, 1700);
   }
 
   const especial = datos?.regalo?.especial || datos?.especial;
@@ -53,7 +53,7 @@ export default function DiaVentana({ n, cargar, enviar, elegir, onCerrar, onAbie
     const r = datos?.regalo || {};
     const tieneCancion = r.audio || embedDe(r.enlace || ''); // si hay canción propia, no suena la melodía
     if (tieneCancion) return;
-    return tocarAmbiente(amb === 'musica' ? 'corazones' : amb || 'clasico');
+    return tocarAmbiente(amb === 'musica' ? 'corazones' : amb || 'clasico', n);
   }, [fase, amb, sonido, repetir]);
 
   function alternarSonido() {
