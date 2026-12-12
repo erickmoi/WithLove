@@ -466,3 +466,8 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .sello-grande span:last-child { animation-delay: .35s !important; }
 .rafaga { display: none; }
 @media (prefers-reduced-motion: reduce) { .estallido svg { animation-duration: .01ms; } }
+
+/* Entrada: código con letras o números y botón para mostrarlo */
+.pin-caja { position: relative; }
+.pin-caja .pin { padding-right: 52px; letter-spacing: .3em; }
+.ver-pin { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; background: none; color: var(--sub); display: grid; place-items: center; border-radius: 50%; }

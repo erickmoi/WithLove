@@ -246,7 +246,7 @@ function Ajustes({ datos, tema, setTema, onSalir, onGuardado, toast }) {
 
       <section className="tarjeta form-grid">
         <h3>Códigos de acceso</h3>
-        <label className="campo">Nuevo código de Sara (solo números)<input className="input num" inputMode="numeric" value={pin.sara} onChange={(e) => setPin({ ...pin, sara: e.target.value.replace(/\D/g, '') })} placeholder="Mínimo 4 números" /></label>
+        <label className="campo">Nuevo código de Sara (letras y/o números)<input className="input" autoCapitalize="off" autoCorrect="off" spellCheck={false} value={pin.sara} onChange={(e) => setPin({ ...pin, sara: e.target.value })} placeholder="Mínimo 4 caracteres" /></label>
         <button className="btn btn-suave" disabled={pin.sara.length < 4} onClick={() => cambiarPin('sara')}>Cambiar código de Sara</button>
         <label className="campo">Nuevo PIN del panel<input className="input" type="password" value={pin.admin} onChange={(e) => setPin({ ...pin, admin: e.target.value })} /></label>
         <button className="btn btn-suave" disabled={pin.admin.length < 4} onClick={() => cambiarPin('admin')}>Cambiar mi PIN</button>

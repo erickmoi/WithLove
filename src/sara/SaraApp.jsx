@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Heart, Music2, Volume2, RotateCw, LogOut } from 'lucide-react';
+import { Heart, Music2, Volume2, RotateCw, LogOut, Eye, EyeOff } from 'lucide-react';
 import { api, entrar, sesion } from '../api.js';
 import { BotonTema, Sobre, cuentaRegresiva, fechaHora, useTema, useToast } from '../ui.jsx';
 import DiaVentana from './DiaVentana.jsx';
@@ -23,6 +23,7 @@ export default function SaraApp() {
 
 function Entrada({ onListo }) {
   const [pin, setPin] = useState('');
+  const [verPin, setVerPin] = useState(false);
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
 
@@ -53,7 +54,10 @@ function Entrada({ onListo }) {
         <form onSubmit={enviar}>
           <label className="campo" style={{ textAlign: 'center' }}>
             Nuestro código secreto
-            <input className="input pin num" inputMode="numeric" autoComplete="off" maxLength={20} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} placeholder="••••••" autoFocus />
+            <div className="pin-caja">
+              <input className="input pin" type={verPin ? 'text' : 'password'} inputMode="text" autoComplete="current-password" autoCapitalize="off" autoCorrect="off" spellCheck={false} maxLength={40} value={pin} onChange={(e) => setPin(e.target.value)} placeholder="••••••" autoFocus />
+              <button type="button" className="ver-pin" onClick={() => setVerPin(!verPin)} aria-label={verPin ? 'Ocultar código' : 'Mostrar código'}>{verPin ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button>
+            </div>
           </label>
           <button className="btn btn-primario" disabled={!pin || cargando}>{cargando ? 'Abriendo…' : 'Abrir mi regalo'} <Heart size={16} aria-hidden="true" /></button>
         </form>
