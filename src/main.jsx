@@ -11,6 +11,9 @@ import '@fontsource/pinyon-script/400.css';
 import '@fontsource/fraunces/400-italic.css';
 import '@fontsource/fraunces/600.css';
 import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/kalam/400.css';
+import '@fontsource/kalam/700.css';
+import '@fontsource/young-serif/400.css';
 import './styles.css';
 
 // El panel se carga aparte: su código no llega al celular de Sara.

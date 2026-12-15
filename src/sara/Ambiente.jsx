@@ -10,15 +10,16 @@ export const AMBIENTES = [
   { id: 'musica', nombre: 'Canción', desc: 'Vinilo y notas musicales' },
   { id: 'tratamiento', nombre: 'Tratamiento', desc: 'Pastillitas y cuidado' },
   { id: 'tiempo', nombre: 'Un día para ti', desc: 'Reloj, tiempo y un vale' },
+  { id: 'razones', nombre: 'Razones', desc: 'Frasco con notitas de amor' },
   { id: 'estrellas', nombre: 'Noche de estrellas', desc: 'Cielo que brilla' },
   { id: 'navidad', nombre: 'Navidad', desc: 'Nieve y acebo' },
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
+const CANTIDAD = { razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
 const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
@@ -42,6 +43,16 @@ function Particula({ tipo, i }) {
       <svg className="particula petalo" style={s} viewBox="0 0 20 20" aria-hidden="true">
         <path d="M10 1 C15 5 17 11 10 19 C3 11 5 5 10 1Z" fill={i % 3 ? 'var(--amb-petalo)' : 'var(--amb-petalo2)'} />
         <path d="M10 4 L10 15" stroke="#ffffff55" strokeWidth="0.8" />
+      </svg>
+    );
+  }
+  if (tipo === 'razones') {
+    const c = ['#f6d0d4', '#fbe3b8', '#d9ecdf', '#e3dcf3'][i % 4];
+    return (
+      <svg className="particula flotar pastilla" style={s} viewBox="0 0 32 32" aria-hidden="true">
+        {i % 3 === 2
+          ? <path d="M16 27c-6-4.5-11-8.8-11-13.8 0-3.5 2.7-6.2 6.2-6.2 2.1 0 3.9 1.1 4.8 2.7.9-1.6 2.7-2.7 4.8-2.7 3.5 0 6.2 2.7 6.2 6.2 0 5-5 9.3-11 13.8z" fill="#e8a3ad" />
+          : <g transform={`rotate(${(i * 29) % 40 - 20} 16 16)`}><rect x="5" y="9" width="22" height="15" rx="2" fill={c} stroke="#0000001a" /><text x="16" y="20.5" textAnchor="middle" fontSize="9" fill="#9b3a4c" fontFamily="Kalam, cursive">{(i % 10) + 1}</text></g>}
       </svg>
     );
   }
@@ -137,6 +148,29 @@ export function Guirnalda({ tipo }) {
         <Flor x={244} y={40} r={0.85} color="var(--amb-petalo2)" giro={-20} />
         <Flor x={312} y={22} color="var(--amb-petalo)" giro={45} />
         <circle cx="84" cy="34" r="2.6" fill="var(--amb-petalo2)" /><circle cx="272" cy="30" r="2.4" fill="var(--amb-petalo)" />
+      </svg>
+    );
+  }
+  if (tipo === 'razones') {
+    // cordel de lucecitas con 10 corazones numerados colgando
+    const pts = Array.from({ length: 10 }, (_, i) => {
+      const x = 22 + i * 35.5;
+      const y = 14 + Math.sin((i / 9) * Math.PI) * 18;
+      return [x, y];
+    });
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 76" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <path className="linea-pentagrama" d={`M-6 8 Q180 58 366 8`} fill="none" stroke="#b49a7a" strokeWidth="1.2" />
+        {pts.map(([x, y], i) => (
+          <g key={i} className="nota-pentagrama" style={{ animationDelay: `${0.2 + i * 0.09}s` }} transform={`translate(${x} ${y})`}>
+            <path d="M0 0 V10" stroke="#b49a7a" strokeWidth="1" />
+            <g className="corazon-colgante" style={{ animationDelay: `${i * 0.2}s` }}>
+              <path d="M0 30c-6.4-4.8-11.8-9.3-11.8-14.6 0-3.6 2.9-6.4 6.4-6.4 2.3 0 4.3 1.2 5.4 3 1.1-1.8 3.1-3 5.4-3 3.5 0 6.4 2.8 6.4 6.4 0 5.3-5.4 9.8-11.8 14.6z" fill={i % 2 ? '#e8a3ad' : '#b7505f'} />
+              <text x="0" y="21" textAnchor="middle" fontSize="9" fill="#fff" fontFamily="Kalam, cursive" fontWeight="700">{i + 1}</text>
+            </g>
+            <circle cx={17} cy={4 + (i % 2) * 3} r="2.2" className="lucecita" style={{ animationDelay: `${i * 0.3}s` }} />
+          </g>
+        ))}
       </svg>
     );
   }

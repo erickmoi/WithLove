@@ -177,7 +177,7 @@ function azar(semilla) {
 const ESCALA = [0, 2, 4, 5, 7, 9, 11];
 const PROGRESIONES = [[0, 5, 3, 4], [0, 3, 5, 4], [0, 4, 5, 3], [5, 3, 0, 4], [0, 2, 3, 4], [0, 5, 1, 4], [3, 4, 0, 5], [0, 1, 3, 4]];
 const RITMOS = [[1, 1, 1, 1], [2, 1, 1], [1, 1, 2], [1.5, 0.5, 2], [1, 0.5, 0.5, 2], [2, 2], [1, 1, 1, 0.5, 0.5], [0.5, 0.5, 1, 2]];
-const TIMBRE_AMB = { flores: 'cajita', carta: 'piano', tratamiento: 'marimba', tiempo: 'cajita', estrellas: 'campana', navidad: 'campana', anonuevo: 'campana', corazones: 'cajita' };
+const TIMBRE_AMB = { razones: 'piano', flores: 'cajita', carta: 'piano', tratamiento: 'marimba', tiempo: 'cajita', estrellas: 'campana', navidad: 'campana', anonuevo: 'campana', corazones: 'cajita' };
 // Días cuya pieza fue escrita a mano para su ambientación
 const FIRMA = { 1: 'flores', 2: 'carta', 4: 'tratamiento', 5: 'tiempo', 16: 'navidad', 23: 'anonuevo' };
 
@@ -246,4 +246,13 @@ export function sonidoSello() {
   if (!ctx || !salida || !sonidoActivo()) return;
   const t = ctx.currentTime + 0.05;
   [[84, 0], [88, 0.09], [91, 0.18], [96, 0.3]].forEach(([n, d]) => nota(n, t + d, 0.6, 'campana', 0.5, salida));
+}
+
+// "Pop" suave al sacar una nota del frasco: sube un poquito de tono con cada razón
+export function sonidoPop(k = 0) {
+  if (!ctx || !salida || !sonidoActivo()) return;
+  const t = ctx.currentTime + 0.02;
+  const escala = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96, 98];
+  nota(escala[k % escala.length], t, 0.3, 'marimba', 0.7, salida);
+  nota(escala[k % escala.length] + 12, t + 0.07, 0.3, 'cajita', 0.35, salida);
 }

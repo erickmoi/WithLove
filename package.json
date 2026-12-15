@@ -15,8 +15,10 @@
     "@fontsource/fraunces": "5.2.9",
     "@fontsource/gloock": "5.3.1",
     "@fontsource/ibm-plex-mono": "5.2.7",
+    "@fontsource/kalam": "5.3.1",
     "@fontsource/parisienne": "5.3.1",
     "@fontsource/pinyon-script": "5.3.1",
+    "@fontsource/young-serif": "5.3.1",
     "lucide-react": "1.84.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

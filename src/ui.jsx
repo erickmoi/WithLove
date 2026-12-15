@@ -108,6 +108,7 @@ const ICONOS = {
   sobre: (c = '#fffaf1') => <g><rect x="2" y="5" width="20" height="14" rx="2" fill={c} stroke="#33497f" strokeWidth="1.2" /><path d="M2.5 6L12 13l9.5-7" fill="none" stroke="#33497f" strokeWidth="1.2" /><path d={CORAZON} fill="#b7505f" transform="translate(8.4 10.2) scale(.3)" /></g>,
   copo: (c = '#cfe3f2') => <g stroke={c} strokeWidth="2" strokeLinecap="round">{[0, 60, 120].map((a) => <path key={a} d="M12 2v20M9 5l3 3 3-3M9 19l3-3 3 3" fill="none" transform={`rotate(${a} 12 12)`} />)}</g>,
   confeti: (c = '#e9c46a') => <rect x="8" y="3" width="8" height="18" rx="2" fill={c} />,
+  notita: (c = '#fbe3b8') => <g transform="rotate(-12 12 12)"><rect x="2" y="5" width="20" height="14" rx="2" fill={c} stroke="#0000001f" /><path d="M12 15.6c-2.4-1.8-4.4-3.5-4.4-5.4 0-1.3 1-2.4 2.4-2.4.8 0 1.6.4 2 1.1.4-.7 1.2-1.1 2-1.1 1.4 0 2.4 1.1 2.4 2.4 0 1.9-2 3.6-4.4 5.4z" fill="#b7505f" /></g>,
 };
 const ESTALLIDOS = {
   flores: [['flor', '#e8a3ad'], ['petalo', '#f3c6c9'], ['flor', '#d98292'], ['petalo', '#e8a3ad'], ['corazon', '#b7505f']],
@@ -119,6 +120,7 @@ const ESTALLIDOS = {
   estrellas: [['estrella', '#e9c46a'], ['destello', '#fff3c4'], ['estrella', '#f6d98b']],
   navidad: [['copo', '#cfe3f2'], ['estrella', '#e9c46a'], ['copo', '#ffffff'], ['corazon', '#a3242f']],
   anonuevo: [['confeti', '#e9c46a'], ['confeti', '#b7797c'], ['estrella', '#e9c46a'], ['confeti', '#7a1f2b'], ['destello', '#fff3c4']],
+  razones: [['notita', '#fbe3b8'], ['corazon', '#b7505f'], ['notita', '#f6d0d4'], ['notita', '#d9ecdf'], ['corazon', '#e8a3ad'], ['notita', '#e3dcf3']],
   clasico: [['corazon', '#b7505f'], ['destello', '#e9c46a'], ['corazon', '#e8a3ad']],
 };
 

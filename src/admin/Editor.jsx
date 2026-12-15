@@ -207,7 +207,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
 
         <section className="tarjeta form-grid">
           <div className="seccion-cabeza"><h3>El regalo</h3><button className="btn btn-suave btn-chico" onClick={() => setBanco('regalos')}><Library size={15} aria-hidden="true" /> Elegir del banco</button></div>
-          <label className="campo">Mensaje o carta<textarea className="input" rows={6} value={g.mensaje} onChange={(e) => set('regalo.mensaje', e.target.value)} /></label>
+          <label className="campo">Mensaje o carta{ambienteDe(d.n, d.ambiente) === 'razones' && <small style={{ color: 'var(--rosa)' }}>Escribe una razón por línea (puedes numerarlas). Si la primera línea termina en «:» se usa como saludo.</small>}<textarea className="input" rows={ambienteDe(d.n, d.ambiente) === 'razones' ? 12 : 6} value={g.mensaje} onChange={(e) => set('regalo.mensaje', e.target.value)} placeholder={ambienteDe(d.n, d.ambiente) === 'razones' ? 'Mi amor:\n1. Tu risa…\n2. …' : undefined} /></label>
 
           <div className="campo">Fotos
             <div className="miniaturas">

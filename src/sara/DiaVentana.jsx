@@ -5,6 +5,7 @@ import { Particulas, Guirnalda, ambienteDe } from './Ambiente.jsx';
 import { RamoIlustrado, CartaIlustrada, TextoEscrito, CajitaTratamiento, AlVerse, ContadorJuntos, EsquinaFloral, SelloPostal, Floritura, Lacre, PilaPetalos, RelojAmor, ValeDia } from '../adornos.jsx';
 import { desbloquearSonido, tocarAmbiente, sonidoSello, sonidoActivo, guardarSonido } from './sonido.js';
 import { Tocadiscos, Incrustado, embedDe, MiniReproductor } from './Musica.jsx';
+import Razones from './Razones.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
@@ -85,7 +86,7 @@ export default function DiaVentana({ n, cargar, enviar, elegir, onCerrar, onAbie
         {fase === 'error' && <p className="aviso aviso-mal">{error}</p>}
         {fase === 'reto' && <Reto reto={datos.reto} enviar={enviar} onAbierto={abierto} />}
         {fase === 'abriendo' && <SelloRompiendose ambiente={ambienteDe(n, datos?.ambiente)} />}
-        {fase === 'regalo' && <Regalo r={datos.regalo} ambiente={amb} elegir={elegir} vistaPrevia={vistaPrevia} />}
+        {fase === 'regalo' && <Regalo r={datos.regalo} ambiente={amb} elegir={elegir} vistaPrevia={vistaPrevia} n={n} />}
       </section>
     </div>
   );
@@ -182,7 +183,7 @@ function Reto({ reto: inicial, enviar, onAbierto }) {
   );
 }
 
-function Regalo({ r, ambiente, elegir, vistaPrevia }) {
+function Regalo({ r, ambiente, elegir, vistaPrevia, n }) {
   return (
     <article className="regalo" style={{ animation: 'aparecer .45s ease both' }}>
       {ambiente === 'carta' && <SelloPostal fecha={r.fecha} />}
@@ -223,6 +224,8 @@ function Regalo({ r, ambiente, elegir, vistaPrevia }) {
             <div className="receta-cabeza"><span className="rx" aria-hidden="true">℞</span><div><p className="eyebrow">Indicaciones</p><small>Para: Sara · Tomar con mucho amor</small></div></div>
             <TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" />
           </div>
+        ) : ambiente === 'razones' ? (
+          <Razones texto={r.mensaje} n={n} />
         ) : ambiente === 'tiempo' ? (
           <div className="nota-tiempo"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /></div>
         ) : <p className="mensaje">{r.mensaje}</p>)}

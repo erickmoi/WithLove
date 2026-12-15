@@ -471,3 +471,46 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .pin-caja { position: relative; }
 .pin-caja .pin { padding-right: 52px; letter-spacing: .3em; }
 .ver-pin { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; background: none; color: var(--sub); display: grid; place-items: center; border-radius: 50%; }
+
+/* ===== Ambientación "Razones": frasco de notitas ===== */
+.hoja.amb-razones { --amb-tinta: #8a2f43; --t-notas: 'Kalam', 'Comic Sans MS', cursive; --t-razones: 'Young Serif', Georgia, serif;
+  background-color: #fff7f2;
+  background-image: radial-gradient(#f1d3cf 1.1px, transparent 1.2px), radial-gradient(120% 55% at 50% 0%, #fde3e3 0%, transparent 60%);
+  background-size: 18px 18px, auto; }
+:root[data-theme='oscuro'] .hoja.amb-razones { --amb-tinta: #f2b6c2; background-color: #2a1f22; background-image: radial-gradient(#4a3438 1.1px, transparent 1.2px), radial-gradient(120% 55% at 50% 0%, #3d262c 0%, transparent 60%); }
+.amb-razones h2 { font-family: var(--t-razones); font-size: 34px; color: var(--amb-tinta); line-height: 1.1; }
+.amb-razones .chip { background: #f6d0d4; color: #8a2f43; }
+.corazon-colgante { transform-box: fill-box; transform-origin: 50% 0; animation: colgar 3s ease-in-out infinite; }
+@keyframes colgar { 50% { transform: rotate(6deg); } }
+.lucecita { fill: #ffe7a3; filter: drop-shadow(0 0 3px #ffd36e); animation: titilar 2.2s ease-in-out infinite; }
+.razones { margin: 10px 0 4px; }
+.razones-saludo { font-family: var(--t-notas); font-size: 22px; color: var(--amb-tinta); margin: 4px 0 8px; }
+.razones-escena { display: grid; grid-template-columns: 44% 1fr; gap: 12px; align-items: center; min-height: 230px; }
+.frasco { position: relative; border: 0; background: none; padding: 0; cursor: pointer; transition: transform .2s; -webkit-tap-highlight-color: transparent; }
+.frasco svg { width: 100%; display: block; filter: drop-shadow(0 10px 14px #8a2f4322); }
+.frasco:active { transform: scale(.96); }
+.frasco:disabled { cursor: default; opacity: .85; }
+.frasco.sacudir { animation: sacudir .42s ease; }
+@keyframes sacudir { 20% { transform: rotate(-6deg); } 45% { transform: rotate(5deg); } 70% { transform: rotate(-3deg); } }
+.frasco:not(:disabled) { animation: invitar 2.6s ease-in-out infinite; }
+.frasco.sacudir { animation: sacudir .42s ease; }
+@keyframes invitar { 0%, 80%, 100% { transform: translateY(0); } 88% { transform: translateY(-6px) rotate(-2deg); } }
+.notita-frasco { transition: opacity .35s, transform .5s; }
+.notita-frasco.fuera { opacity: 0; }
+.frasco-etiqueta { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%) rotate(-4deg); padding: 3px 10px; border-radius: 4px; background: #fffaf2; border: 1px solid #e3d2b8; font-family: var(--t-notas); font-size: 14px; color: #8a2f43; white-space: nowrap; box-shadow: 0 2px 4px #0001; }
+.razones-lado { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.razones-pista { font-family: var(--t-notas); font-size: 19px; color: var(--amb-tinta); line-height: 1.35; margin: 0; animation: aparecer .5s ease both; }
+.razon-grande { position: relative; width: 100%; padding: 22px 14px 16px; border-radius: 4px; background: var(--color); color: #4a2a30; box-shadow: 0 10px 18px #8a2f4326, 0 1px 0 #fff8 inset; transform: rotate(var(--giro)); animation: desdoblar .6s cubic-bezier(.2, 1.3, .4, 1) both; text-align: left; }
+.razon-grande::before { content: ''; position: absolute; left: 50%; top: -9px; width: 44px; height: 18px; margin-left: -22px; background: #ffffff99; border: 1px solid #0000000d; transform: rotate(-3deg); }
+.razon-grande p { margin: 4px 0 0; font-family: var(--t-notas); font-size: 21px; line-height: 1.3; }
+@keyframes desdoblar { 0% { opacity: 0; transform: translate(-60%, 30%) rotate(-30deg) scale(.3, .05); } 55% { opacity: 1; transform: translate(0, -6px) rotate(var(--giro)) scale(1, .5); } 100% { transform: rotate(var(--giro)) scale(1); } }
+.razon-num { font-family: var(--t-razones); font-size: 13px; letter-spacing: .06em; color: #9b3a4c; }
+.razones-cuenta { margin: 0; font-size: 13px; color: var(--sub); }
+.razones-todas { display: block; margin: 6px auto 0; }
+.muro-razones { list-style: none; margin: 18px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+.muro-razones li { position: relative; padding: 14px 10px 10px; border-radius: 3px; background: var(--color); color: #4a2a30; font-family: var(--t-notas); font-size: 16px; line-height: 1.3; transform: rotate(var(--giro)); box-shadow: 0 4px 10px #8a2f431f; animation: aparecer .45s ease both; }
+.muro-razones li::before { content: ''; position: absolute; left: 50%; top: -5px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #b7505f; box-shadow: 0 1px 2px #0003; }
+.muro-razones .razon-num { display: block; font-size: 11px; margin-bottom: 2px; }
+.razones-final { text-align: center; margin: 16px 0 4px; animation: aparecer .6s ease both; }
+.razones-final p:first-child { font-family: var(--t-notas); font-size: 20px; color: var(--amb-tinta); margin: 0; }
+.razones-final .firma-carta { text-align: center; color: var(--amb-tinta); margin: 6px 0; }
