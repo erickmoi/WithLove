@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X, Sparkles, Gift, ExternalLink, Lightbulb, Heart, Volume2, VolumeX } from 'lucide-react';
 import { SelloRompiendose, fechaCorta, dos, useToast } from '../ui.jsx';
 import { Particulas, Guirnalda, ambienteDe } from './Ambiente.jsx';
-import { RamoIlustrado, CartaIlustrada, TextoEscrito, CajitaTratamiento, AlVerse, ContadorJuntos, EsquinaFloral, SelloPostal, Floritura, Lacre, PilaPetalos, RelojAmor, ValeDia } from '../adornos.jsx';
+import { RamoIlustrado, CartaIlustrada, TextoEscrito, CajitaTratamiento, AlVerse, ContadorJuntos, EsquinaFloral, SelloPostal, Floritura, Lacre, PilaPetalos, RelojAmor, ValeDia, EscenaSpa, ValeMasaje } from '../adornos.jsx';
 import { desbloquearSonido, tocarAmbiente, sonidoSello, sonidoActivo, guardarSonido } from './sonido.js';
 import { Tocadiscos, Incrustado, embedDe, MiniReproductor } from './Musica.jsx';
 import Razones from './Razones.jsx';
@@ -11,7 +11,7 @@ const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo o
 
 // Ventana de un día: muestra el reto y, al resolverlo, rompe el sello y muestra el regalo.
 // La usan Sara (datos reales) y Erick (vista previa).
-export default function DiaVentana({ n, cargar, enviar, elegir, onCerrar, onAbierto, vistaPrevia = false }) {
+export default function DiaVentana({ n, cargar, enviar, elegir, canjear, onCerrar, onAbierto, vistaPrevia = false }) {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState('');
   const [fase, setFase] = useState('cargando'); // cargando | reto | abriendo | regalo | error
@@ -86,7 +86,7 @@ export default function DiaVentana({ n, cargar, enviar, elegir, onCerrar, onAbie
         {fase === 'error' && <p className="aviso aviso-mal">{error}</p>}
         {fase === 'reto' && <Reto reto={datos.reto} enviar={enviar} onAbierto={abierto} />}
         {fase === 'abriendo' && <SelloRompiendose ambiente={ambienteDe(n, datos?.ambiente)} />}
-        {fase === 'regalo' && <Regalo r={datos.regalo} ambiente={amb} elegir={elegir} vistaPrevia={vistaPrevia} n={n} />}
+        {fase === 'regalo' && <Regalo r={datos.regalo} ambiente={amb} elegir={elegir} canjear={canjear} vistaPrevia={vistaPrevia} n={n} />}
       </section>
     </div>
   );
@@ -183,7 +183,7 @@ function Reto({ reto: inicial, enviar, onAbierto }) {
   );
 }
 
-function Regalo({ r, ambiente, elegir, vistaPrevia, n }) {
+function Regalo({ r, ambiente, elegir, canjear, vistaPrevia, n }) {
   return (
     <article className="regalo" style={{ animation: 'aparecer .45s ease both' }}>
       {ambiente === 'carta' && <SelloPostal fecha={r.fecha} />}
@@ -191,6 +191,7 @@ function Regalo({ r, ambiente, elegir, vistaPrevia, n }) {
       <h2 style={{ marginTop: 12 }}>{r.titulo}</h2>
       {r.especial === 'Nuestro aniversario' && <ContadorJuntos desde="2024-12-10" hasta={r.fecha} />}
       {ambiente === 'tiempo' && <RelojAmor />}
+      {ambiente === 'masaje' && <EscenaSpa />}
       {ambiente !== 'musica' && r.audio && <MiniReproductor src={r.audio} />}
       {ambiente !== 'musica' && r.enlace && embedDe(r.enlace) && <div className="cancion-del-dia"><p className="eyebrow">Canción del día</p><Incrustado url={r.enlace} auto /></div>}
       {r.imagenes?.length > 0 && (
@@ -224,11 +225,14 @@ function Regalo({ r, ambiente, elegir, vistaPrevia, n }) {
             <div className="receta-cabeza"><span className="rx" aria-hidden="true">℞</span><div><p className="eyebrow">Indicaciones</p><small>Para: Sara · Tomar con mucho amor</small></div></div>
             <TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" />
           </div>
+        ) : ambiente === 'masaje' ? (
+          <div className="nota-spa"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /></div>
         ) : ambiente === 'razones' ? (
           <Razones texto={r.mensaje} n={n} />
         ) : ambiente === 'tiempo' ? (
           <div className="nota-tiempo"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /></div>
         ) : <p className="mensaje">{r.mensaje}</p>)}
+      {ambiente === 'masaje' && canjear && <ValeMasaje canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
       {(ambiente === 'tiempo' || r.elegirFecha) && elegir && <ValeDia eleccion={r.eleccion} onReservar={elegir} vistaPrevia={vistaPrevia} />}
       {r.video && <video className="media" src={r.video} controls playsInline preload="metadata" />}
       {r.enlace && !embedDe(r.enlace) && (
@@ -243,7 +247,7 @@ function Regalo({ r, ambiente, elegir, vistaPrevia, n }) {
             <Gift size={22} aria-hidden="true" />
             <div><strong>Hoy también hay algo que puedes tocar.</strong>{r.fisico.pista && <><br />{r.fisico.pista}</>}</div>
           </div>
-          {r.fisico.imagen ? <div className={['tratamiento', 'flores', 'carta'].includes(ambiente) ? 'foto-animada' : undefined}><img className="fisico-foto" src={r.fisico.imagen} alt="Tu regalo de hoy" loading="lazy" /></div>
+          {r.fisico.imagen ? <div className={['tratamiento', 'flores', 'carta', 'masaje'].includes(ambiente) ? 'foto-animada' : undefined}><img className="fisico-foto" src={r.fisico.imagen} alt="Tu regalo de hoy" loading="lazy" /></div>
             : ['tratamiento', 'flores', 'carta'].includes(ambiente) && (
               <AlVerse>
                 {ambiente === 'tratamiento' ? <CajitaTratamiento className="ramo-ilustrado" />

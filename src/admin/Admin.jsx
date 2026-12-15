@@ -185,6 +185,7 @@ function ActividadVista({ datos, onRecargar }) {
                 </p>
               </div>
             </div>
+            {e.canje && <p className="aviso" style={{ marginTop: 10 }}>💆‍♀️ <strong>¡Cobró su vale!</strong> {fechaHora(e.canje.at)}</p>}
             {e.eleccion && (
               <p className="aviso" style={{ marginTop: 10 }}>📅 <strong>Eligió su día:</strong> {fechaCorta(e.eleccion.fecha)}{e.eleccion.deseos ? ` · “${e.eleccion.deseos}”` : ''}</p>
             )}

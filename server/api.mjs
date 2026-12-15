@@ -38,6 +38,7 @@ function regaloPublico(cfg, dia, est = {}) {
     ambiente: dia.ambiente || '',
     elegirFecha: !!g.elegirFecha,
     eleccion: est.eleccion || null,
+    canje: est.canje || null,
   };
 }
 
@@ -159,6 +160,17 @@ async function abrirDia(req, sesion, n) {
   return json({ ok: true, regalo: regaloPublico(cfg, dia, nuevo) });
 }
 
+// Sara cobra un vale (masaje, etc.): queda registrado con fecha y hora
+async function canjearDia(sesion, n) {
+  if (sesion.rol !== 'sara') return error('Solo Sara puede cobrar el vale', 403);
+  const [cfg, est] = await Promise.all([cargarConfig(), cargarEstado()]);
+  if (estadoDia(cfg, n, est[n]) !== 'abierto') return error('Primero abre el sobre', 403);
+  if (est[n].canje) return json({ ok: true, canje: est[n].canje });
+  est[n] = { ...est[n], canje: { at: ahora() } };
+  await guardar('estado', est);
+  return json({ ok: true, canje: est[n].canje });
+}
+
 // Sara elige la fecha de su vale (día 5 u otros días con "elegir fecha")
 async function elegirDia(req, sesion, n) {
   if (sesion.rol !== 'sara') return error('Solo Sara puede reservar', 403);
@@ -201,7 +213,7 @@ function limpiarDia(n, d) {
     },
     fisico: { tiene: !!d.fisico?.tiene, pista: txt(d.fisico?.pista, 500), imagen: typeof d.fisico?.imagen === 'string' ? d.fisico.imagen : null },
     nota: txt(d.nota, 2000), // solo la ve Erick
-    ambiente: ['clasico', 'flores', 'corazones', 'carta', 'musica', 'tratamiento', 'tiempo', 'razones', 'estrellas', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
+    ambiente: ['clasico', 'flores', 'corazones', 'carta', 'musica', 'tratamiento', 'tiempo', 'razones', 'masaje', 'estrellas', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
     origen: { reto: txt(d.origen?.reto, 60), regalo: txt(d.origen?.regalo, 60) },
   };
 }
@@ -396,6 +408,7 @@ async function rutear(req) {
     if (!r2 && req.method === 'GET') return verDia(sesion, n);
     if (r2 === 'abrir' && req.method === 'POST') return abrirDia(req, sesion, n);
     if (r2 === 'eleccion' && req.method === 'POST') return elegirDia(req, sesion, n);
+    if (r2 === 'canje' && req.method === 'POST') return canjearDia(sesion, n);
   }
   return error('Ruta no encontrada', 404);
 }

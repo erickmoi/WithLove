@@ -514,3 +514,40 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .razones-final { text-align: center; margin: 16px 0 4px; animation: aparecer .6s ease both; }
 .razones-final p:first-child { font-family: var(--t-notas); font-size: 20px; color: var(--amb-tinta); margin: 0; }
 .razones-final .firma-carta { text-align: center; color: var(--amb-tinta); margin: 6px 0; }
+
+/* ===== Ambientación Spa: vale por un masaje ===== */
+.hoja.amb-masaje { --amb-tinta: #4f6b5f; --spa-salvia: #8fae9b; --spa-lavanda: #a993cf; --t-spa: 'Marcellus', Georgia, serif;
+  background: radial-gradient(120% 55% at 50% 0%, #e7efe9 0%, #f6f1ea 40%, var(--card) 70%); }
+:root[data-theme='oscuro'] .hoja.amb-masaje { --amb-tinta: #bcd6c8; background: radial-gradient(120% 55% at 50% 0%, #26332d 0%, #2a2724 45%, var(--card) 72%); }
+.amb-masaje h2 { font-family: var(--t-spa); font-size: 34px; color: var(--amb-tinta); letter-spacing: .02em; line-height: 1.1; }
+.amb-masaje .chip { background: #dfeae2; color: #4f6b5f; }
+.escena-spa { width: min(300px, 86%); margin: 8px auto 0; }
+.escena-spa svg { width: 100%; display: block; }
+.llama { transform-box: fill-box; transform-origin: 50% 100%; animation: llama 1.6s ease-in-out infinite; }
+@keyframes llama { 25% { transform: scale(.94, 1.06) rotate(-3deg); } 50% { transform: scale(1.04, .95) rotate(2deg); } 75% { transform: scale(.97, 1.04) rotate(-1deg); } }
+.halo { animation: titilar 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.vapor { opacity: 0; animation: vapor 3.3s ease-in-out infinite; }
+@keyframes vapor { 0% { opacity: 0; transform: translateY(8px); } 40% { opacity: .6; } 100% { opacity: 0; transform: translateY(-16px); } }
+.spa-ramita { transform-box: fill-box; transform-origin: 0% 100%; animation: mecer 6s ease-in-out infinite; }
+.nota-spa { margin: 14px 0; padding: 16px 18px 6px; border-radius: 18px; background: #fbf8f3; box-shadow: inset 0 0 0 1px #e2ddd2; }
+:root[data-theme='oscuro'] .nota-spa { background: #2b2a26; box-shadow: inset 0 0 0 1px #3d3a33; }
+.nota-spa .mensaje { font-family: var(--t-spa); font-size: 19px; line-height: 1.65; color: var(--amb-tinta); margin: 4px 0; cursor: pointer; }
+.nota-spa .firma-carta { color: var(--amb-tinta); }
+.vale-spa { position: relative; display: flex; margin: 18px 0; border-radius: 18px; overflow: hidden; color: #3f5449;
+  background: linear-gradient(135deg, #f6f1e8 0%, #e9f0ea 60%, #dfe9e2 100%); box-shadow: 0 14px 28px #4f6b5f30, inset 0 0 0 1px #d2dfd6; animation: aparecer .6s .2s ease both; }
+.vale-spa::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, #ffffff80 48%, transparent 60%); transform: translateX(-120%); animation: brillo-foto 4.4s 1.2s ease-in-out infinite; pointer-events: none; }
+.vale-spa-cuerpo { flex: 1; padding: 20px 16px 18px 20px; display: grid; gap: 6px; }
+.vale-spa-serie { margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .1em; opacity: .7; }
+.vale-spa-vale { margin: 6px 0 0; font-family: var(--t-spa); font-size: 14px; letter-spacing: .3em; text-transform: uppercase; }
+.vale-spa-titulo { margin: 0; font-family: var(--t-caligrafia); font-size: 44px; line-height: 1; color: #7a3f55; }
+.vale-spa-linea { display: block; height: 1px; margin: 4px 0; background: linear-gradient(90deg, #8fae9b, transparent); }
+.vale-spa-cobrar { margin: 0; font-family: var(--t-spa); font-size: 18px; color: #4f6b5f; }
+.vale-spa-letra { margin: 0 0 8px; font-size: 12px; line-height: 1.4; opacity: .8; }
+.vale-spa-hecho { margin: 4px 0 0; font-family: var(--t-spa); font-size: 17px; color: #7a3f55; }
+.vale-spa-hecho::first-letter { text-transform: uppercase; }
+.vale-spa-confirmar p { margin: 0 0 8px; font-size: 14px; }
+.btn-spa { background: #4f6b5f; color: #fff; }
+.vale-spa-talon { width: 58px; flex: 0 0 auto; border-left: 2px dashed #a9bfb1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #dfe9e2; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; letter-spacing: .1em; }
+.vale-spa-talon span:last-child { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 13px; letter-spacing: .3em; color: #7a3f55; }
+.vale-spa.canjeado .vale-spa-talon { animation: arrancar .9s .2s cubic-bezier(.4, -.2, .6, 1) forwards; }
+.sello-canje { border-color: #4f6b5fcc; color: #4f6b5fcc; top: 16px; }

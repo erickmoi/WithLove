@@ -11,15 +11,16 @@ export const AMBIENTES = [
   { id: 'tratamiento', nombre: 'Tratamiento', desc: 'Pastillitas y cuidado' },
   { id: 'tiempo', nombre: 'Un día para ti', desc: 'Reloj, tiempo y un vale' },
   { id: 'razones', nombre: 'Razones', desc: 'Frasco con notitas de amor' },
+  { id: 'masaje', nombre: 'Spa', desc: 'Vale por un masaje' },
   { id: 'estrellas', nombre: 'Noche de estrellas', desc: 'Cielo que brilla' },
   { id: 'navidad', nombre: 'Navidad', desc: 'Nieve y acebo' },
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
+const CANTIDAD = { masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
 const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
@@ -43,6 +44,17 @@ function Particula({ tipo, i }) {
       <svg className="particula petalo" style={s} viewBox="0 0 20 20" aria-hidden="true">
         <path d="M10 1 C15 5 17 11 10 19 C3 11 5 5 10 1Z" fill={i % 3 ? 'var(--amb-petalo)' : 'var(--amb-petalo2)'} />
         <path d="M10 4 L10 15" stroke="#ffffff55" strokeWidth="0.8" />
+      </svg>
+    );
+  }
+  if (tipo === 'masaje') {
+    const k = i % 4;
+    return (
+      <svg className="particula flotar pastilla" style={s} viewBox="0 0 32 32" aria-hidden="true">
+        {k === 0 && <g><circle cx="16" cy="16" r="10" fill="#ffffff55" stroke="#9fb3ad" strokeWidth="1.2" /><path d="M10 12 A7 7 0 0 1 15 8" stroke="#fff" strokeWidth="1.6" fill="none" strokeLinecap="round" /></g>}
+        {k === 1 && <ellipse cx="16" cy="16" rx="6" ry="9" fill="#b4cfbe" transform={`rotate(${(i * 41) % 90 - 45} 16 16)`} />}
+        {k === 2 && <g>{[0, 1, 2, 3].map((j) => <ellipse key={j} cx={16 + (j % 2 ? 2.5 : -2.5)} cy={8 + j * 5} rx="2.6" ry="3.4" fill="#a993cf" />)}</g>}
+        {k === 3 && <path d="M16 5 C20 12 23 16 23 20 a7 7 0 0 1 -14 0 C9 16 12 12 16 5Z" fill="#e7c98f" opacity=".85" />}
       </svg>
     );
   }
@@ -148,6 +160,24 @@ export function Guirnalda({ tipo }) {
         <Flor x={244} y={40} r={0.85} color="var(--amb-petalo2)" giro={-20} />
         <Flor x={312} y={22} color="var(--amb-petalo)" giro={45} />
         <circle cx="84" cy="34" r="2.6" fill="var(--amb-petalo2)" /><circle cx="272" cy="30" r="2.4" fill="var(--amb-petalo)" />
+      </svg>
+    );
+  }
+  if (tipo === 'masaje') {
+    // guirnalda de eucalipto con lavanda
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 70" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <path className="linea-pentagrama" d="M-6 14 C80 44 160 4 220 26 C280 46 320 16 366 22" fill="none" stroke="#7f9e8a" strokeWidth="1.6" />
+        {Array.from({ length: 16 }, (_, i) => {
+          const x = 6 + i * 23;
+          const y = 22 + Math.sin(i * 0.9) * 10;
+          return <circle key={i} className="nota-pentagrama" style={{ animationDelay: `${i * 0.05}s` }} cx={x} cy={y + (i % 2 ? 7 : -5)} r={i % 3 ? 7 : 8.5} fill={i % 2 ? '#9dbca8' : '#b4cfbe'} stroke="#7f9e8a33" />;
+        })}
+        {[[70, 30], [190, 22], [300, 34]].map(([x, y], j) => (
+          <g key={j} className="nota-pentagrama" style={{ animationDelay: `${0.6 + j * 0.15}s` }} transform={`translate(${x} ${y}) rotate(${j % 2 ? 20 : -20})`}>
+            {Array.from({ length: 6 }, (_, i) => <ellipse key={i} cx={i % 2 ? 2.4 : -2.4} cy={i * 4.2} rx="2.4" ry="3.2" fill="#a993cf" />)}
+          </g>
+        ))}
       </svg>
     );
   }

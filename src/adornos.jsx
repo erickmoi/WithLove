@@ -352,3 +352,86 @@ export function ValeDia({ eleccion: inicial, onReservar, vistaPrevia }) {
     </div>
   );
 }
+
+// Escena de spa: piedras apiladas, vela con llama, vapor, eucalipto y lavanda.
+export function EscenaSpa() {
+  return (
+    <div className="escena-spa" aria-hidden="true">
+      <svg viewBox="0 0 260 170">
+        <ellipse cx="130" cy="160" rx="110" ry="7" fill="#00000012" />
+        {/* toalla enrollada */}
+        <g transform="translate(26 118)"><rect x="0" y="0" width="64" height="34" rx="17" fill="#f4ede3" stroke="#e2d6c4" /><circle cx="17" cy="17" r="12" fill="#efe5d6" stroke="#e2d6c4" /><circle cx="17" cy="17" r="6" fill="none" stroke="#e2d6c4" /><rect x="34" y="4" width="4" height="26" fill="#cfe0d4" /></g>
+        {/* piedras */}
+        <ellipse cx="130" cy="146" rx="40" ry="13" fill="#6f7d78" />
+        <ellipse cx="130" cy="124" rx="31" ry="11" fill="#8a9792" />
+        <ellipse cx="130" cy="105" rx="23" ry="9" fill="#a5b0ab" />
+        <ellipse cx="130" cy="89" rx="15" ry="7" fill="#c0c8c4" />
+        <path d="M112 142 C120 138 140 138 150 142" stroke="#ffffff30" strokeWidth="2" fill="none" />
+        {/* hojitas de eucalipto */}
+        <g className="spa-ramita"><path d="M150 82 C170 60 180 40 200 30" stroke="#7f9e8a" strokeWidth="1.6" fill="none" />
+          {[[160, 68, 9], [172, 52, 8], [186, 40, 7], [198, 31, 6]].map(([x, y, r], i) => <circle key={i} cx={x + (i % 2 ? 8 : -6)} cy={y} r={r} fill={i % 2 ? '#9dbca8' : '#b4cfbe'} />)}</g>
+        {/* vela */}
+        <g transform="translate(206 104)">
+          <rect x="-14" y="0" width="28" height="44" rx="5" fill="#fbf4ea" stroke="#eadfcd" />
+          <ellipse cx="0" cy="1" rx="14" ry="4" fill="#f3e9d9" />
+          <path d="M0 -2 V-8" stroke="#5a463a" strokeWidth="1.4" />
+          <path className="llama" d="M0 -26 C6 -18 6 -12 0 -8 C-6 -12 -6 -18 0 -26Z" fill="#f6b44b" />
+          <path className="llama" d="M0 -20 C3 -15 3 -12 0 -10 C-3 -12 -3 -15 0 -20Z" fill="#fff1b8" />
+          <circle className="halo" cx="0" cy="-16" r="18" fill="#ffd98a33" />
+        </g>
+        {/* lavanda */}
+        <g transform="translate(72 110)">
+          <path d="M0 0 C-2 -30 -4 -50 -8 -70" stroke="#7f9e8a" strokeWidth="1.4" fill="none" />
+          {Array.from({ length: 7 }, (_, i) => <ellipse key={i} cx={-4 - i * 0.6 + (i % 2 ? 3 : -3)} cy={-40 - i * 4.5} rx="2.6" ry="3.6" fill="#a993cf" />)}
+          <path d="M6 0 C6 -26 10 -44 14 -60" stroke="#7f9e8a" strokeWidth="1.4" fill="none" />
+          {Array.from({ length: 6 }, (_, i) => <ellipse key={i} cx={12 + (i % 2 ? 3 : -3)} cy={-34 - i * 4.5} rx="2.4" ry="3.4" fill="#bba8dc" />)}
+        </g>
+        {/* vapor */}
+        {[0, 1, 2].map((i) => <path key={i} className="vapor" style={{ animationDelay: `${i * 1.1}s` }} d={`M${118 + i * 12} 78 C${112 + i * 12} 64 ${126 + i * 12} 56 ${118 + i * 12} 40`} stroke="#9fb3ad" strokeWidth="2.4" strokeLinecap="round" fill="none" />)}
+      </svg>
+    </div>
+  );
+}
+
+const fechaCanje = (ms) => new Date(ms).toLocaleDateString('es-SV', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/El_Salvador' });
+
+// Vale de masaje: se cobra cuando ella quiera (queda registrado para Erick)
+export function ValeMasaje({ canje: inicial, onCanjear, vistaPrevia }) {
+  const [canje, setCanje] = useState(inicial || null);
+  const [confirmando, setConfirmando] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState('');
+  async function cobrar() {
+    setEnviando(true); setError('');
+    try { const r = await onCanjear(); setCanje(r.canje || { at: Date.now() }); setConfirmando(false); } catch (e) { setError(e.message); } finally { setEnviando(false); }
+  }
+  return (
+    <div className={`vale-spa ${canje ? 'canjeado' : ''}`}>
+      <div className="vale-spa-cuerpo">
+        <p className="vale-spa-serie">Nº 007 · SPA DE ERICK · ♥</p>
+        <p className="vale-spa-vale">Vale por</p>
+        <p className="vale-spa-titulo">un masaje gratis</p>
+        <span className="vale-spa-linea" />
+        <p className="vale-spa-cobrar">Cobrar cuando tú lo desees</p>
+        <p className="vale-spa-letra">Para: Sara · Sin fecha de vencimiento · Incluye aceites, velitas y todo mi cariño</p>
+        {canje ? (
+          <p className="vale-spa-hecho">Canjeado el {fechaCanje(canje.at)} 💆‍♀️</p>
+        ) : confirmando ? (
+          <div className="vale-spa-confirmar">
+            <p>¿Lo cobras ahora? Erick recibirá tu pedido.</p>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button className="btn btn-spa" onClick={cobrar} disabled={enviando}>{enviando ? 'Enviando…' : 'Sí, lo quiero'}</button>
+              <button className="btn btn-borde" onClick={() => setConfirmando(false)}>Todavía no</button>
+            </div>
+          </div>
+        ) : (
+          <button className="btn btn-spa ancho" onClick={() => setConfirmando(true)}>Cobrar mi masaje</button>
+        )}
+        {error && <p className="error">{error}</p>}
+        {vistaPrevia && !canje && <p className="muted" style={{ fontSize: 12, margin: 0 }}>Vista previa: no se guarda.</p>}
+      </div>
+      <div className="vale-spa-talon" aria-hidden="true"><span>ADMITE 1</span><svg viewBox="0 0 24 24" width="22"><path d="M12 21.6C6.6 17.5 2 13.6 2 8.6 2 5.4 4.5 3 7.4 3c1.9 0 3.6 1 4.6 2.6C13 4 14.7 3 16.6 3 19.5 3 22 5.4 22 8.6c0 5-4.6 8.9-10 13z" fill="#b7505f" /></svg><span>SARA</span></div>
+      {canje && <div className="vale-sello sello-canje" aria-hidden="true">CANJEADO</div>}
+    </div>
+  );
+}

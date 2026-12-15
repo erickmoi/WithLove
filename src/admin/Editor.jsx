@@ -274,6 +274,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
           cargar={() => api('admin', `/admin/preview/${d.n}`).then((x) => ({ ...x }))}
           enviar={(respuesta) => api('admin', `/admin/preview/${d.n}`, { method: 'POST', body: { respuesta } })}
           elegir={async (datos) => ({ eleccion: datos })}
+          canjear={async () => ({ canje: { at: Date.now() } })}
           onCerrar={() => setPreview(false)}
         />
       )}
