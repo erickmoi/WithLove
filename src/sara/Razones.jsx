@@ -4,12 +4,22 @@ import { sonidoPop } from './sonido.js';
 
 // Separa el mensaje en razones: una por línea ("1. Tu risa", "- Tu forma de…").
 // Si la primera línea termina en ":" se usa como saludo.
+// La descripción (texto fuera del frasco) es lo que va antes de:
+//   · una línea con "---", o
+//   · la primera línea numerada ("1.", "1)", "1 -"), si las razones están numeradas.
+// Si no hay ninguna de las dos, solo una primera línea que termine en ":" se usa como saludo.
+const NUMERADA = /^\d+\s*[.)\-:–]\s*/;
 export function partirRazones(texto = '') {
   const lineas = texto.split('\n').map((l) => l.trim()).filter(Boolean);
-  let saludo = '';
-  if (lineas[0]?.endsWith(':')) saludo = lineas.shift();
-  const razones = lineas.map((l) => l.replace(/^(\d+\s*[.)\-:–]|[-•*♥❤️])\s*/u, '').trim()).filter(Boolean);
-  return { saludo, razones };
+  let intro = [];
+  let resto = lineas;
+  const sep = lineas.findIndex((l) => /^-{3,}$/.test(l));
+  const primeraNum = lineas.findIndex((l) => NUMERADA.test(l));
+  if (sep >= 0) { intro = lineas.slice(0, sep); resto = lineas.slice(sep + 1); }
+  else if (primeraNum > 0) { intro = lineas.slice(0, primeraNum); resto = lineas.slice(primeraNum); }
+  else if (lineas[0]?.endsWith(':')) { intro = [lineas[0]]; resto = lineas.slice(1); }
+  const razones = resto.map((l) => l.replace(/^(\d+\s*[.)\-:–]|[-•*♥❤️])\s*/u, '').trim()).filter(Boolean);
+  return { intro, razones };
 }
 
 const POS = [[38, 64], [58, 70], [78, 63], [46, 52], [68, 52], [34, 40], [56, 38], [78, 42], [48, 26], [68, 24], [40, 74], [62, 80]];
@@ -46,7 +56,7 @@ function Frasco({ quedan, total, sacando, onSacar }) {
 }
 
 export default function Razones({ texto, n }) {
-  const { saludo, razones } = useMemo(() => partirRazones(texto), [texto]);
+  const { intro, razones } = useMemo(() => partirRazones(texto), [texto]);
   const clave = `adviento-razones-${n}`;
   const [abiertas, setAbiertas] = useState(() => {
     try { return Math.min(razones.length, Number(localStorage.getItem(clave)) || 0); } catch { return 0; }
@@ -71,7 +81,11 @@ export default function Razones({ texto, n }) {
 
   return (
     <section className="razones" aria-label={`${total} razones para amarte`}>
-      {saludo && <p className="razones-saludo">{saludo}</p>}
+      {intro.length > 0 && (
+        <div className="razones-intro">
+          {intro.map((l, i) => <p key={i} className={i === 0 && l.endsWith(':') ? 'razones-saludo' : undefined}>{l}</p>)}
+        </div>
+      )}
       <div className="razones-escena">
         <Frasco quedan={quedan} total={total} sacando={sacando} onSacar={sacar} />
         <div className="razones-lado">

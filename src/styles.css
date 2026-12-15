@@ -581,3 +581,9 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .pista-num { flex: 0 0 auto; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #b4532e; min-width: 22px; }
 .portada-nota { font-family: var(--t-marcador); font-size: 20px; line-height: 1.45; margin: 4px 0; white-space: pre-wrap; }
 .portada-firma { margin: 10px 0 0; text-align: right; font-family: var(--t-marcador); font-size: 16px; color: #7a1f2b; }
+
+.razones-intro { margin: 4px 0 12px; padding: 12px 14px; border-radius: 4px; background: #fffaf2; box-shadow: 0 4px 10px #8a2f4314; transform: rotate(-.6deg); }
+:root[data-theme='oscuro'] .razones-intro { background: #33282b; }
+.razones-intro p { margin: 0 0 6px; font-family: var(--t-notas); font-size: 19px; line-height: 1.4; color: var(--amb-tinta); }
+.razones-intro p:last-child { margin-bottom: 0; }
+.razones-intro .razones-saludo { font-size: 22px; }
