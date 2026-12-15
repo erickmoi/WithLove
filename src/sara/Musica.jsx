@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Play, Pause, Music2 } from 'lucide-react';
-import { audioCompartido, sonidoActivo } from './sonido.js';
+import { audioCompartido, sonidoActivo, sonidoRebobinar } from './sonido.js';
 
 const mmss = (s) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00');
 
@@ -165,5 +165,66 @@ export function Incrustado({ url, auto = false }) {
       allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
       loading="lazy"
     />
+  );
+}
+
+// Casete "Mix para Sara": los carretes giran; "Rebobinar" los hace girar hacia atrás con sonido de cinta.
+export function Casete({ titulo = 'Mix para Sara' }) {
+  const [modo, setModo] = useState('normal'); // normal | rebobinar | adelantar
+  function mover(m) {
+    setModo(m);
+    sonidoRebobinar(m === 'rebobinar');
+    setTimeout(() => setModo('normal'), 1300);
+  }
+  const carrete = (cx) => (
+    <g className="carrete" style={{ transformOrigin: `${cx}px 86px` }}>
+      <circle cx={cx} cy="86" r="17" fill="#f6efe2" />
+      {[0, 60, 120, 180, 240, 300].map((a) => <rect key={a} x={cx - 2} y="72" width="4" height="8" rx="1" fill="#3a2f2a" transform={`rotate(${a} ${cx} 86)`} />)}
+      <circle cx={cx} cy="86" r="6" fill="#3a2f2a" />
+    </g>
+  );
+  return (
+    <div className={`casete-zona ${modo}`}>
+      <svg className="casete" viewBox="0 0 260 168" role="img" aria-label="Casete con tu playlist">
+        <rect x="4" y="4" width="252" height="160" rx="14" fill="#2f2a33" />
+        <rect x="10" y="10" width="240" height="148" rx="10" fill="#3c3541" />
+        {/* etiqueta */}
+        <rect x="22" y="18" width="216" height="96" rx="6" fill="#f3e6c9" />
+        <rect x="22" y="18" width="216" height="22" rx="6" fill="#e0794f" />
+        <rect x="22" y="34" width="216" height="6" fill="#e9a23b" />
+        <text x="34" y="34" fontSize="13" fill="#fff" fontFamily="Shrikhand, cursive">A</text>
+        <text x="130" y="60" textAnchor="middle" fontSize="18" fill="#7a1f2b" fontFamily="Gochi Hand, cursive">{titulo}</text>
+        <path d="M44 66 H216" stroke="#c9b48c" strokeWidth="1" />
+        {/* ventana de la cinta */}
+        <rect x="64" y="68" width="132" height="36" rx="18" fill="#1f1b22" />
+        <path d="M88 96 C110 90 150 90 172 96" stroke="#5a4033" strokeWidth="6" fill="none" />
+        {carrete(88)}{carrete(172)}
+        {/* base */}
+        <path d="M54 164 L66 128 H194 L206 164Z" fill="#2a2530" />
+        {[84, 130, 176].map((x) => <circle key={x} cx={x} cy="148" r="5" fill="#1f1b22" />)}
+        <path d="M128 112c-4-3-7.4-5.8-7.4-9.2 0-2.3 1.8-4.1 4.1-4.1 1.4 0 2.6.7 3.4 1.8.8-1.1 2-1.8 3.4-1.8 2.3 0 4.1 1.8 4.1 4.1 0 3.4-3.4 6.2-7.4 9.2z" fill="#e0794f" transform="translate(84 -6) scale(.8)" />
+      </svg>
+      <div className="casete-botones">
+        <button className="btn-retro" onClick={() => mover('rebobinar')} aria-label="Rebobinar">⏪ Rebobinar</button>
+        <button className="btn-retro" onClick={() => mover('adelantar')} aria-label="Adelantar">Adelantar ⏩</button>
+      </div>
+    </div>
+  );
+}
+
+// "Portada" del casete: si el mensaje trae varias líneas, se escribe como lista de canciones (A1, A2…)
+export function PortadaCasete({ texto }) {
+  const lineas = texto.split('\n').map((l) => l.trim()).filter(Boolean);
+  const lista = lineas.length >= 3;
+  return (
+    <div className="portada-casete">
+      <div className="portada-cabeza"><span>Lado A</span><strong>Nuestro diciembre</strong><span>♥ 2026</span></div>
+      {lista ? (
+        <ol className="lista-pistas">
+          {lineas.map((l, i) => <li key={i}><span className="pista-num">{i < Math.ceil(lineas.length / 2) ? 'A' : 'B'}{(i % Math.ceil(lineas.length / 2)) + 1}</span>{l.replace(/^(\d+\s*[.)\-:–]|[-•*])\s*/, '')}</li>)}
+        </ol>
+      ) : <p className="portada-nota">{texto}</p>}
+      <p className="portada-firma">Grabado con amor por Erick</p>
+    </div>
   );
 }

@@ -177,7 +177,7 @@ function azar(semilla) {
 const ESCALA = [0, 2, 4, 5, 7, 9, 11];
 const PROGRESIONES = [[0, 5, 3, 4], [0, 3, 5, 4], [0, 4, 5, 3], [5, 3, 0, 4], [0, 2, 3, 4], [0, 5, 1, 4], [3, 4, 0, 5], [0, 1, 3, 4]];
 const RITMOS = [[1, 1, 1, 1], [2, 1, 1], [1, 1, 2], [1.5, 0.5, 2], [1, 0.5, 0.5, 2], [2, 2], [1, 1, 1, 0.5, 0.5], [0.5, 0.5, 1, 2]];
-const TIMBRE_AMB = { masaje: 'campana', razones: 'piano', flores: 'cajita', carta: 'piano', tratamiento: 'marimba', tiempo: 'cajita', estrellas: 'campana', navidad: 'campana', anonuevo: 'campana', corazones: 'cajita' };
+const TIMBRE_AMB = { playlist: 'piano', masaje: 'campana', razones: 'piano', flores: 'cajita', carta: 'piano', tratamiento: 'marimba', tiempo: 'cajita', estrellas: 'campana', navidad: 'campana', anonuevo: 'campana', corazones: 'cajita' };
 // Días cuya pieza fue escrita a mano para su ambientación
 const FIRMA = { 1: 'flores', 2: 'carta', 4: 'tratamiento', 5: 'tiempo', 16: 'navidad', 23: 'anonuevo' };
 
@@ -256,4 +256,23 @@ export function sonidoPop(k = 0) {
   const escala = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93, 96, 98];
   nota(escala[k % escala.length], t, 0.3, 'marimba', 0.7, salida);
   nota(escala[k % escala.length] + 12, t + 0.07, 0.3, 'cajita', 0.35, salida);
+}
+
+// Zumbido de cinta al rebobinar o adelantar
+export function sonidoRebobinar(atras = true) {
+  if (!ctx || !salida || !sonidoActivo()) return;
+  const t = ctx.currentTime;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(atras ? 900 : 300, t);
+  o.frequency.exponentialRampToValueAtTime(atras ? 260 : 1100, t + 1.1);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.05, t + 0.08);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+  const f = ctx.createBiquadFilter();
+  f.type = 'bandpass'; f.frequency.value = 1200; f.Q.value = 0.8;
+  o.connect(f); f.connect(g); g.connect(salida);
+  o.start(t); o.stop(t + 1.25);
+  nota(84, t + 1.2, 0.2, 'marimba', 0.5, salida); // clic al detenerse
 }

@@ -4,7 +4,7 @@ import { SelloRompiendose, fechaCorta, dos, useToast } from '../ui.jsx';
 import { Particulas, Guirnalda, ambienteDe } from './Ambiente.jsx';
 import { RamoIlustrado, CartaIlustrada, TextoEscrito, CajitaTratamiento, AlVerse, ContadorJuntos, EsquinaFloral, SelloPostal, Floritura, Lacre, PilaPetalos, RelojAmor, ValeDia, EscenaSpa, ValeMasaje } from '../adornos.jsx';
 import { desbloquearSonido, tocarAmbiente, sonidoSello, sonidoActivo, guardarSonido } from './sonido.js';
-import { Tocadiscos, Incrustado, embedDe, MiniReproductor } from './Musica.jsx';
+import { Tocadiscos, Incrustado, embedDe, MiniReproductor, Casete, PortadaCasete } from './Musica.jsx';
 import Razones from './Razones.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
@@ -192,8 +192,9 @@ function Regalo({ r, ambiente, elegir, canjear, vistaPrevia, n }) {
       {r.especial === 'Nuestro aniversario' && <ContadorJuntos desde="2024-12-10" hasta={r.fecha} />}
       {ambiente === 'tiempo' && <RelojAmor />}
       {ambiente === 'masaje' && <EscenaSpa />}
+      {ambiente === 'playlist' && <Casete />}
       {ambiente !== 'musica' && r.audio && <MiniReproductor src={r.audio} />}
-      {ambiente !== 'musica' && r.enlace && embedDe(r.enlace) && <div className="cancion-del-dia"><p className="eyebrow">Canción del día</p><Incrustado url={r.enlace} auto /></div>}
+      {ambiente !== 'musica' && r.enlace && embedDe(r.enlace) && <div className="cancion-del-dia"><p className="eyebrow">{ambiente === 'playlist' ? 'Dale play a nuestra playlist' : 'Canción del día'}</p><Incrustado url={r.enlace} auto /></div>}
       {r.imagenes?.length > 0 && (
         <div className="galeria">{r.imagenes.map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>
       )}
@@ -225,6 +226,8 @@ function Regalo({ r, ambiente, elegir, canjear, vistaPrevia, n }) {
             <div className="receta-cabeza"><span className="rx" aria-hidden="true">℞</span><div><p className="eyebrow">Indicaciones</p><small>Para: Sara · Tomar con mucho amor</small></div></div>
             <TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" />
           </div>
+        ) : ambiente === 'playlist' ? (
+          <PortadaCasete texto={r.mensaje} />
         ) : ambiente === 'masaje' ? (
           <div className="nota-spa"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /></div>
         ) : ambiente === 'razones' ? (

@@ -108,6 +108,8 @@ const ICONOS = {
   sobre: (c = '#fffaf1') => <g><rect x="2" y="5" width="20" height="14" rx="2" fill={c} stroke="#33497f" strokeWidth="1.2" /><path d="M2.5 6L12 13l9.5-7" fill="none" stroke="#33497f" strokeWidth="1.2" /><path d={CORAZON} fill="#b7505f" transform="translate(8.4 10.2) scale(.3)" /></g>,
   copo: (c = '#cfe3f2') => <g stroke={c} strokeWidth="2" strokeLinecap="round">{[0, 60, 120].map((a) => <path key={a} d="M12 2v20M9 5l3 3 3-3M9 19l3-3 3 3" fill="none" transform={`rotate(${a} 12 12)`} />)}</g>,
   confeti: (c = '#e9c46a') => <rect x="8" y="3" width="8" height="18" rx="2" fill={c} />,
+  casete: () => <g><rect x="1" y="5" width="22" height="14" rx="2.4" fill="#3c3541" /><rect x="3.5" y="7" width="17" height="6" rx="1.2" fill="#f3e6c9" /><rect x="3.5" y="7" width="17" height="1.8" fill="#e0794f" /><circle cx="8" cy="15.5" r="2" fill="#f6efe2" /><circle cx="16" cy="15.5" r="2" fill="#f6efe2" /></g>,
+  disco: () => <g><circle cx="12" cy="12" r="10.5" fill="#2f2a33" /><circle cx="12" cy="12" r="7" fill="none" stroke="#4a4250" /><circle cx="12" cy="12" r="4" fill="#e0794f" /><circle cx="12" cy="12" r="1.2" fill="#2f2a33" /></g>,
   burbuja: () => <g><circle cx="12" cy="12" r="9" fill="#ffffff66" stroke="#9fb3ad" strokeWidth="1.4" /><path d="M7 9a6 6 0 0 1 4-4" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" fill="none" /></g>,
   hojita: (c = '#9dbca8') => <ellipse cx="12" cy="12" rx="6.5" ry="10" fill={c} transform="rotate(25 12 12)" />,
   lavanda: () => <g><path d="M12 23V10" stroke="#7f9e8a" strokeWidth="1.4" />{[0, 1, 2, 3, 4].map((j) => <ellipse key={j} cx={12 + (j % 2 ? 2.6 : -2.6)} cy={3 + j * 3.4} rx="2.6" ry="3.2" fill="#a993cf" />)}</g>,
@@ -125,6 +127,7 @@ const ESTALLIDOS = {
   navidad: [['copo', '#cfe3f2'], ['estrella', '#e9c46a'], ['copo', '#ffffff'], ['corazon', '#a3242f']],
   anonuevo: [['confeti', '#e9c46a'], ['confeti', '#b7797c'], ['estrella', '#e9c46a'], ['confeti', '#7a1f2b'], ['destello', '#fff3c4']],
   razones: [['notita', '#fbe3b8'], ['corazon', '#b7505f'], ['notita', '#f6d0d4'], ['notita', '#d9ecdf'], ['corazon', '#e8a3ad'], ['notita', '#e3dcf3']],
+  playlist: [['casete'], ['nota', '#e0794f'], ['disco'], ['corazon', '#e9a23b'], ['notas', '#7a1f2b'], ['casete']],
   masaje: [['hojita', '#9dbca8'], ['burbuja'], ['lavanda'], ['gota', '#e7c98f'], ['hojita', '#b4cfbe'], ['corazon', '#e8a3ad']],
   clasico: [['corazon', '#b7505f'], ['destello', '#e9c46a'], ['corazon', '#e8a3ad']],
 };

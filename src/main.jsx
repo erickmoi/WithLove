@@ -15,6 +15,8 @@ import '@fontsource/kalam/400.css';
 import '@fontsource/kalam/700.css';
 import '@fontsource/young-serif/400.css';
 import '@fontsource/marcellus/400.css';
+import '@fontsource/shrikhand/400.css';
+import '@fontsource/gochi-hand/400.css';
 import './styles.css';
 
 // El panel se carga aparte: su código no llega al celular de Sara.
