@@ -37,7 +37,7 @@ function Entrada({ onListo }) {
       onListo();
     } catch (err) {
       const d = err.data || {};
-      setError(d.bloqueadoSeg ? `Demasiados intentos. Espera ${Math.ceil(d.bloqueadoSeg / 60)} min.` : err.message);
+      setError(d.bloqueadoSeg ? `Demasiados intentos. Espera ${Math.ceil(d.bloqueadoSeg / 60)} min.` : d.intentosRestantes != null && d.intentosRestantes <= 2 ? `${err.message} (te quedan ${d.intentosRestantes} intentos)` : err.message);
       setPin('');
     } finally {
       setCargando(false);

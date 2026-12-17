@@ -365,9 +365,10 @@ async function admin(req, url, partes) {
   if (recurso === 'pin' && metodo === 'POST') {
     const { rol, pin } = await req.json().catch(() => ({}));
     if (!['sara', 'admin'].includes(rol)) return error('Rol inválido');
-    if (String(pin || '').length < 4) return error('Usa al menos 4 caracteres');
+    const nuevo = String(pin || '').trim();
+    if (nuevo.length < 4) return error('Usa al menos 4 caracteres');
     const seg = await leer('seguridad', {});
-    seg[rol] = hashPin(pin);
+    seg[rol] = hashPin(nuevo);
     await guardar('seguridad', seg);
     return json({ ok: true });
   }

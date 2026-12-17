@@ -37,7 +37,7 @@ export async function api(rol, ruta, { method = 'GET', body, archivo } = {}) {
 
 // rol "auto": acepta el código de Sara o el PIN de Erick y devuelve cuál fue.
 export async function entrar(rol, pin) {
-  const r = await api(rol === 'auto' ? 'sara' : rol, '/login', { method: 'POST', body: { rol, pin } });
+  const r = await api(rol === 'auto' ? 'sara' : rol, '/login', { method: 'POST', body: { rol, pin: String(pin).trim() } });
   sesion.set(r.rol, r.token);
   return r;
 }

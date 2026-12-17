@@ -47,10 +47,12 @@ export function hashPin(pin) {
 }
 
 export function pinCorrecto(pin, guardado, deEntorno) {
-  if (guardado?.sal) {
-    return igual(hmacPin(pin, guardado.sal), guardado.hash);
-  }
-  return !!deEntorno && igual(String(pin), String(deEntorno));
+  const limpio = String(pin ?? '').trim();
+  if (!limpio) return false;
+  // 1) la clave cambiada desde el panel (se prueba también sin espacios por si se guardó con uno)
+  if (guardado?.sal && (igual(hmacPin(limpio, guardado.sal), guardado.hash) || igual(hmacPin(String(pin), guardado.sal), guardado.hash))) return true;
+  // 2) la clave de Cloudflare siempre sirve como respaldo para recuperar el acceso
+  return !!deEntorno && igual(limpio, String(deEntorno).trim());
 }
 
 // Enlace temporal para un archivo privado (fotos, audio, video).
