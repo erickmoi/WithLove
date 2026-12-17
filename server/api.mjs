@@ -7,6 +7,7 @@ import {
   revisarRespuesta, retoPublico, tipoReto,
 } from './lib/calendario.mjs';
 import { RETOS, REGALOS } from './lib/banco.mjs';
+import { conEscena } from './lib/escenas.mjs';
 
 const MAX_ARCHIVO = 24 * 1024 * 1024; // límite de un valor en Workers KV (25 MiB)
 const TIPOS_ARCHIVO = /^(image|audio|video)\//;
@@ -16,7 +17,7 @@ const json = (data, status = 200) =>
 const error = (msg, status = 400, extra = {}) => json({ error: msg, ...extra }, status);
 
 const cargarConfig = async () => ({ ...CONFIG_INICIAL, ...(await leer('config', {})) });
-const cargarDias = async () => leer('dias', null).then((d) => d || diasIniciales());
+const cargarDias = async () => leer('dias', null).then((d) => (d || diasIniciales()).map(conEscena));
 const cargarEstado = async () => leer('estado', {});
 
 function regaloPublico(cfg, dia, est = {}) {
