@@ -13,15 +13,17 @@ export const AMBIENTES = [
   { id: 'razones', nombre: 'Razones', desc: 'Frasco con notitas de amor' },
   { id: 'masaje', nombre: 'Spa', desc: 'Vale por un masaje' },
   { id: 'playlist', nombre: 'Mixtape', desc: 'Casete retro y tu playlist' },
+  { id: 'cine', nombre: 'Noche de cine', desc: 'Telón, palomitas y boleto' },
+  { id: 'gracias', nombre: 'Gracias', desc: 'Farolitos que suben al cielo' },
   { id: 'estrellas', nombre: 'Noche de estrellas', desc: 'Cielo que brilla' },
   { id: 'navidad', nombre: 'Navidad', desc: 'Nieve y acebo' },
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
+const CANTIDAD = { cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
 const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
@@ -47,6 +49,20 @@ function Particula({ tipo, i }) {
         <path d="M10 4 L10 15" stroke="#ffffff55" strokeWidth="0.8" />
       </svg>
     );
+  }
+  if (tipo === 'cine') {
+    const k = i % 5;
+    return (
+      <svg className="particula flotar pastilla" style={s} viewBox="0 0 32 32" aria-hidden="true">
+        {(k === 0 || k === 3) && <g>{[[12, 13, 6], [19, 12, 6.5], [16, 19, 6.5], [10, 19, 5]].map(([x, y, r], j) => <circle key={j} cx={x} cy={y} r={r} fill={j % 2 ? '#fff6e0' : '#f6e1b0'} stroke="#d6ac7866" />)}</g>}
+        {k === 1 && <g transform={`rotate(${(i * 31) % 50 - 25} 16 16)`}><path d="M4 10 h24 v4 a2 2 0 0 0 0 4 v4 h-24 v-4 a2 2 0 0 0 0 -4z" fill="#e9c46a" /><path d="M20 10 v12" stroke="#7a1424" strokeDasharray="1.6 1.6" /><path d="M12 19c-1.8-1.4-3.2-2.6-3.2-4 0-1 .8-1.8 1.8-1.8.6 0 1.1.3 1.4.8.3-.5.8-.8 1.4-.8 1 0 1.8.8 1.8 1.8 0 1.4-1.4 2.6-3.2 4z" fill="#7a1424" /></g>}
+        {k === 2 && <path d="M16 3l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#f2d17a" opacity=".85" />}
+        {k === 4 && <g><rect x="5" y="12" width="22" height="14" rx="2" fill="#2b2226" /><path d="M5 12 L27 7 L27 11 L5 16Z" fill="#2b2226" /><path d="M9 11.1 l3 -0.7 l-1.6 3.6 l-3 .7z M16 9.5 l3-.7 -1.6 3.6 -3 .7z M23 7.9 l3-.7 -1.6 3.6 -3 .7z" fill="#f3e7dc" /><rect x="8" y="17" width="16" height="1.6" fill="#f3e7dc66" /></g>}
+      </svg>
+    );
+  }
+  if (tipo === 'gracias') {
+    return <span className="particula luciernaga" style={s} aria-hidden="true" />;
   }
   if (tipo === 'playlist') {
     const k = i % 4;
@@ -172,6 +188,54 @@ export function Guirnalda({ tipo }) {
         <Flor x={244} y={40} r={0.85} color="var(--amb-petalo2)" giro={-20} />
         <Flor x={312} y={22} color="var(--amb-petalo)" giro={45} />
         <circle cx="84" cy="34" r="2.6" fill="var(--amb-petalo2)" /><circle cx="272" cy="30" r="2.4" fill="var(--amb-petalo)" />
+      </svg>
+    );
+  }
+  if (tipo === 'cine') {
+    // marquesina con foquitos que se encienden en cadena
+    const focos = Array.from({ length: 22 }, (_, i) => {
+      const t = i / 21;
+      return [40 + t * 280, 12 + Math.sin(t * Math.PI) * -2];
+    });
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 76" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <g className="nota-pentagrama" style={{ animationDelay: '.2s' }}>
+          <path d="M40 8 H320 L306 52 H54 Z" fill="#7a1424" />
+          <path d="M48 14 H312 L301 46 H59 Z" fill="none" stroke="#e9c46a" strokeWidth="1.4" />
+          <text x="180" y="39" textAnchor="middle" fontSize="22" fill="#fbe7b8" fontFamily="Limelight, Georgia, serif" letterSpacing="3">ESTRENO</text>
+          {focos.map(([x], i) => <circle key={i} className="foco" style={{ animationDelay: `${(i % 6) * 0.18}s` }} cx={x} cy="8" r="2.6" />)}
+          {Array.from({ length: 12 }, (_, i) => <circle key={`b${i}`} className="foco" style={{ animationDelay: `${(i % 6) * 0.18 + 0.5}s` }} cx={58 + i * 22} cy="52" r="2.2" />)}
+        </g>
+        {/* tiras de película a los lados */}
+        {[[-8, 18, -12], [318, 14, 12]].map(([x, y, g], j) => (
+          <g key={j} className="nota-pentagrama" style={{ animationDelay: `${0.5 + j * 0.15}s` }} transform={`translate(${x} ${y}) rotate(${g} 25 20)`}>
+            <rect width="50" height="34" fill="#2b2226" />
+            {[0, 1, 2, 3, 4, 5].map((k) => <g key={k}><rect x={3 + k * 8} y="3" width="4" height="4" rx="1" fill="#f3e7dc" /><rect x={3 + k * 8} y="27" width="4" height="4" rx="1" fill="#f3e7dc" /></g>)}
+            <rect x="4" y="10" width="19" height="14" fill="#e8a3ad66" /><rect x="27" y="10" width="19" height="14" fill="#e9c46a55" />
+          </g>
+        ))}
+      </svg>
+    );
+  }
+  if (tipo === 'gracias') {
+    // cordel de farolitos de papel encendidos
+    const pts = Array.from({ length: 8 }, (_, i) => [24 + i * 44.5, 18 + Math.sin((i / 7) * Math.PI) * 16]);
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 76" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <path className="linea-pentagrama" d="M-6 6 Q180 56 366 6" fill="none" stroke="#b49a7a" strokeWidth="1.1" />
+        {pts.map(([x, y], i) => (
+          <g key={i} className="nota-pentagrama" style={{ animationDelay: `${0.2 + i * 0.1}s` }} transform={`translate(${x} ${y})`}>
+            <path d="M0 0 V6" stroke="#b49a7a" strokeWidth="1" />
+            <g className="corazon-colgante" style={{ animationDelay: `${i * 0.25}s` }}>
+              <ellipse className="farol-halo" cx="0" cy="18" rx="16" ry="16" fill="#ffc46b" opacity=".25" style={{ animationDelay: `${i * 0.3}s` }} />
+              <rect x="-6" y="6" width="12" height="3" rx="1" fill="#9b5a2a" />
+              <ellipse cx="0" cy="18" rx="10" ry="11" fill={i % 2 ? '#f6a85a' : '#e9774f'} />
+              <path d="M-6 10 C-9 18 -9 20 -6 27 M0 7 V29 M6 10 C9 18 9 20 6 27" stroke="#ffffff55" strokeWidth=".8" fill="none" />
+              <rect x="-6" y="27" width="12" height="3" rx="1" fill="#9b5a2a" />
+              <path d="M0 30 V36" stroke="#d9893f" strokeWidth="1" />
+            </g>
+          </g>
+        ))}
       </svg>
     );
   }

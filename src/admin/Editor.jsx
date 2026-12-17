@@ -48,6 +48,13 @@ function conPlantilla(d, p) {
   return p.clase === 'retos' ? aplicarReto(d, p.idea) : aplicarRegalo(d, p.idea, p.banco?.retos);
 }
 
+// Cómo escribir el mensaje en las ambientaciones que lo convierten en algo interactivo
+const AYUDA_MENSAJE = {
+  razones: { texto: 'Una razón por línea. Lo que quieras fuera del frasco (saludo o descripción) va antes: numera las razones (1., 2.…) o pon una línea con --- después de la descripción.', ejemplo: 'Mi amor:\nHice este frasco para ti…\n---\n1. Tu risa…\n2. …' },
+  gracias: { texto: 'Un “gracias” por línea (hasta 20): cada uno va en un farolito que ella suelta al cielo. El saludo va antes: numera los motivos (1., 2.…) o pon una línea con --- después del saludo.', ejemplo: 'Mi amor:\nHoy solo quiero darte las gracias…\n---\n1. Gracias por cuidarme cuando me enfermo\n2. Gracias por…' },
+  cine: { texto: 'Las líneas “Película:”, “Fecha:”, “Hora:”, “Cine:”, “Sala:” o “Asientos:” van al boleto (si no pones película, dice “Tú eliges 🍿”). Lo demás sale como la nota de la película.', ejemplo: 'Película: (la que tú quieras)\nHora: 7:30 p. m.\nCine: Cinemark Multiplaza\nEsta noche la pantalla grande es nuestra…' },
+};
+
 export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIniciales, estado, onVolver, onIr }) {
   const toast = useToast();
   const [d, setD] = useState(() => conPlantilla(normalizar(dia), plantilla));
@@ -207,7 +214,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
 
         <section className="tarjeta form-grid">
           <div className="seccion-cabeza"><h3>El regalo</h3><button className="btn btn-suave btn-chico" onClick={() => setBanco('regalos')}><Library size={15} aria-hidden="true" /> Elegir del banco</button></div>
-          <label className="campo">Mensaje o carta{ambienteDe(d.n, d.ambiente) === 'razones' && <small style={{ color: 'var(--rosa)' }}>Una razón por línea. Lo que quieras fuera del frasco (saludo o descripción) va antes: numera las razones (1., 2.…) o pon una línea con --- después de la descripción.</small>}<textarea className="input" rows={ambienteDe(d.n, d.ambiente) === 'razones' ? 12 : 6} value={g.mensaje} onChange={(e) => set('regalo.mensaje', e.target.value)} placeholder={ambienteDe(d.n, d.ambiente) === 'razones' ? 'Mi amor:\nHice este frasco para ti…\n---\n1. Tu risa…\n2. …' : undefined} /></label>
+          <label className="campo">Mensaje o carta{AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)] && <small style={{ color: 'var(--rosa)' }}>{AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)].texto}</small>}<textarea className="input" rows={AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)] ? 12 : 6} value={g.mensaje} onChange={(e) => set('regalo.mensaje', e.target.value)} placeholder={AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)]?.ejemplo} /></label>
 
           <div className="campo">Fotos
             <div className="miniaturas">

@@ -6,6 +6,8 @@ import { RamoIlustrado, CartaIlustrada, TextoEscrito, CajitaTratamiento, AlVerse
 import { desbloquearSonido, tocarAmbiente, sonidoSello, sonidoActivo, guardarSonido } from './sonido.js';
 import { Tocadiscos, Incrustado, embedDe, MiniReproductor, Casete, PortadaCasete } from './Musica.jsx';
 import Razones from './Razones.jsx';
+import Farolitos from './Gracias.jsx';
+import { TelonCine, Palomitas, BoletoCine, NotaCine, partirCine } from './Cine.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
@@ -193,6 +195,7 @@ function Regalo({ r, ambiente, elegir, canjear, vistaPrevia, n }) {
       {ambiente === 'tiempo' && <RelojAmor />}
       {ambiente === 'masaje' && <EscenaSpa />}
       {ambiente === 'playlist' && <Casete />}
+      {ambiente === 'cine' && <><TelonCine /><Palomitas /></>}
       {ambiente !== 'musica' && r.audio && <MiniReproductor src={r.audio} />}
       {ambiente !== 'musica' && r.enlace && embedDe(r.enlace) && <div className="cancion-del-dia"><p className="eyebrow">{ambiente === 'playlist' ? 'Dale play a nuestra playlist' : 'Canción del día'}</p><Incrustado url={r.enlace} auto /></div>}
       {r.imagenes?.length > 0 && (
@@ -230,12 +233,17 @@ function Regalo({ r, ambiente, elegir, canjear, vistaPrevia, n }) {
           <PortadaCasete texto={r.mensaje} />
         ) : ambiente === 'masaje' ? (
           <div className="nota-spa"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /></div>
+        ) : ambiente === 'cine' ? (
+          <NotaCine texto={partirCine(r.mensaje).nota} />
+        ) : ambiente === 'gracias' ? (
+          <Farolitos texto={r.mensaje} n={n} />
         ) : ambiente === 'razones' ? (
           <Razones texto={r.mensaje} n={n} />
         ) : ambiente === 'tiempo' ? (
           <div className="nota-tiempo"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /></div>
         ) : <p className="mensaje">{r.mensaje}</p>)}
       {ambiente === 'masaje' && canjear && <ValeMasaje canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
+      {ambiente === 'cine' && canjear && <BoletoCine datos={partirCine(r.mensaje || '').datos} fecha={r.fecha} n={n} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
       {(ambiente === 'tiempo' || r.elegirFecha) && elegir && <ValeDia eleccion={r.eleccion} onReservar={elegir} vistaPrevia={vistaPrevia} />}
       {r.video && <video className="media" src={r.video} controls playsInline preload="metadata" />}
       {r.enlace && !embedDe(r.enlace) && (
