@@ -76,7 +76,7 @@ const iconoEspecial = (n) => (n === 1 ? Heart : n === 16 ? Star : Sparkles);
 export function Sobre({ dia, onClick }) {
   const { n, estado, especial, fecha } = dia;
   const IconoEsp = iconoEspecial(n);
-  const etiqueta = `Día ${n}, ${fechaCorta(fecha)}${especial ? `, ${especial}` : ''}: ${estado === 'abierto' ? 'abierto' : estado === 'disponible' ? 'listo para abrir' : 'sellado'}`;
+  const etiqueta = `Día ${n}, ${fechaCorta(fecha)}${especial ? `, ${especial}` : ''}: ${estado === 'abierto' ? 'abierto' : estado === 'disponible' ? 'listo para abrir' : estado === 'preparando' ? 'se está preparando' : 'sellado'}`;
   return (
     <button className={`sobre ${estado} ${especial ? 'especial' : ''}`} onClick={onClick} aria-label={etiqueta}>
       <svg className="solapa" viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true">
@@ -84,6 +84,7 @@ export function Sobre({ dia, onClick }) {
       </svg>
       {especial && <IconoEsp className="icono-especial" size={14} aria-hidden="true" fill={n === 1 ? 'currentColor' : 'none'} />}
       {estado === 'bloqueado' && <Lock className="candado" size={13} aria-hidden="true" />}
+      {estado === 'preparando' && <span className="candado preparando-icono" aria-hidden="true">✨</span>}
       <span className="sello">{n}</span>
       <span className="fecha">{diaMes(fecha)}</span>
     </button>

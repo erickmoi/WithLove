@@ -113,6 +113,7 @@ function Calendario({ tema, setTema, onSalir }) {
   function tocar(d) {
     desbloquearSonido();
     if (d.estado === 'bloqueado') return toast(`Este sobre se abre el ${fechaHora(d.desde)}`);
+    if (d.estado === 'preparando') return toast('Este sobre todavía se está preparando 💌 Vuelve en un ratito');
     setAbierto(d.n);
   }
 

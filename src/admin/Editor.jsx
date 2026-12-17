@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Library, NotebookPen, ArrowLeft, ChevronLeft, ChevronRight, Eye, Save, Upload, Trash2, RotateCcw, Image as ImageIcon, Mic, Film, Plus, X, Gift } from 'lucide-react';
+import { Library, NotebookPen, ArrowLeft, ChevronLeft, ChevronRight, Eye, Save, Upload, Trash2, RotateCcw, Image as ImageIcon, Mic, Film, Plus, X, Gift, MessageSquareHeart, Eraser, PackageOpen } from 'lucide-react';
 import { api } from '../api.js';
 import { fechaCorta, fechaHora, useToast } from '../ui.jsx';
 import DiaVentana from '../sara/DiaVentana.jsx';
@@ -41,7 +41,7 @@ const TIPOS_RETO = [
 ];
 
 const clonar = (x) => JSON.parse(JSON.stringify(x));
-const normalizar = (d) => ({ nota: '', ...clonar(d), origen: { reto: '', regalo: '', ...(d.origen || {}) } });
+const normalizar = (d) => ({ nota: '', paraClaude: '', ambiente: '', ...clonar(d), origen: { reto: '', regalo: '', ...(d.origen || {}) } });
 
 function conPlantilla(d, p) {
   if (!p) return d;
@@ -132,6 +132,16 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
     try { await api('admin', `/admin/dia/${d.n}/reiniciar`, { method: 'POST' }); toast('Sobre sellado de nuevo'); } catch (e) { toast(e.message); }
   }
 
+  async function vaciar() {
+    if (!confirm(`¿Vaciar el sobre ${d.n}? Se borra todo lo que tiene (mensaje, reto, fotos y notas).`)) return;
+    try {
+      const r = await api('admin', `/admin/dia/${d.n}/vaciar`, { method: 'POST' });
+      setD(normalizar(r.dia)); setOriginal(JSON.stringify(normalizar(r.dia)));
+      toast('El sobre quedó vacío');
+    } catch (e) { toast(e.message); }
+  }
+
+  const vacio = (dia.vacio || (!d.titulo && !d.origen?.regalo)) && !sucio && !d.regalo.mensaje && !d.regalo.imagenes.length;
   const r = d.reto;
   const g = d.regalo;
   const especial = config.especiales?.[d.n];
@@ -156,6 +166,23 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
             <button className="btn btn-suave" onClick={reiniciar}><RotateCcw size={15} aria-hidden="true" /> Volver a sellar</button>
           </p>
         )}
+
+        {vacio && (
+          <div className="caja-vacia-aviso">
+            <PackageOpen size={30} aria-hidden="true" />
+            <div>
+              <strong>Esta caja está vacía</strong>
+              <p>Elige una idea del banco (las del plan traen día sugerido) o escribe la tuya. Mientras siga vacía, Sara no puede abrirla.</p>
+            </div>
+            <button className="btn btn-primario" onClick={() => setBanco('regalos')}><Library size={16} aria-hidden="true" /> Elegir idea</button>
+          </div>
+        )}
+
+        <section className="tarjeta form-grid para-claude">
+          <h3><MessageSquareHeart size={18} aria-hidden="true" style={{ verticalAlign: '-3px' }} /> Para Claude: cómo quieres este día</h3>
+          <p className="muted" style={{ margin: 0, fontSize: 13 }}>Lo que le pidas aquí lo leo con tu enlace del plan (Ajustes). Describe la escena, colores, detalles o lo que quieras que haga.</p>
+          <textarea className="input" rows={3} value={d.paraClaude} onChange={(e) => set('paraClaude', e.target.value)} placeholder="Ej.: que las fotos caigan como polaroids y al final salga nuestra foto del Tunco…" />
+        </section>
 
         <section className="tarjeta form-grid">
           <h3>Portada del regalo</h3>
@@ -252,6 +279,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
           <h3><NotebookPen size={18} aria-hidden="true" style={{ verticalAlign: '-3px' }} /> Qué preparar (solo tú lo ves)</h3>
           <textarea className="input" rows={4} value={d.nota} onChange={(e) => set('nota', e.target.value)} placeholder="Comprar flores el 9, reservar la cena, imprimir fotos…" />
         </section>
+        {!vacio && !estado?.abiertoAt && <button className="btn btn-borde btn-vaciar" onClick={vaciar}><Eraser size={16} aria-hidden="true" /> Vaciar este sobre</button>}
       </div>
 
       <footer className="editor-acciones">

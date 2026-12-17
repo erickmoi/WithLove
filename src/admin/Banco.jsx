@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Plus, Search, Gift, Check, EyeOff, Trash2, X, Puzzle, Sparkles } from 'lucide-react';
 import { api } from '../api.js';
-import { useToast } from '../ui.jsx';
+import { fechaCorta, useToast } from '../ui.jsx';
 
 export const NOMBRE_RETO = { pregunta: 'Pregunta', opciones: 'Opción múltiple', codigo: 'Código físico', escribeme: 'Escríbeme', ninguno: 'Sin reto' };
-const CATEGORIAS = ['Cartas', 'Música', 'Fotos', 'Experiencias', 'Físicos', 'Digitales', 'Especiales', 'Mías'];
+const PLAN = 'Plan de Claude';
+const CATEGORIAS = [PLAN, 'Cartas', 'Música', 'Fotos', 'Experiencias', 'Físicos', 'Digitales', 'Especiales', 'Mías'];
 
 // ---------- Aplicar una idea a un sobre (sin guardar; Erick revisa y guarda) ----------
 export function aplicarReto(d, x) {
@@ -30,6 +32,7 @@ export function aplicarRegalo(d, x, retos = []) {
     fisico: { tiene: !!x.fisico, pista: x.fisico ? d.fisico?.pista || x.pistaFisica || '' : '' },
     nota: x.preparar ? `${x.preparar}${d.nota ? `\n\n${d.nota}` : ''}` : d.nota,
     origen: { ...(d.origen || {}), regalo: x.id },
+    paraClaude: d.paraClaude || (x.escena ? `Quiero la escena sugerida. ${x.escena}.` : ''),
   };
   const sugerido = retos.find((r) => r.id === x.reto);
   if (sugerido && (!d.reto?.tipo || d.reto.tipo === 'ninguno')) nuevo = aplicarReto(nuevo, sugerido);
@@ -50,7 +53,7 @@ export default function Banco({ modo = 'pestana', clase: claseFija, dias = [], d
   const toast = useToast();
   const { banco, error, cargar, setBanco } = useBanco();
   const [clase, setClase] = useState(claseFija || 'regalos');
-  const [filtro, setFiltro] = useState('todos');
+  const [filtro, setFiltro] = useState(claseFija === 'retos' ? 'todos' : PLAN);
   const [buscar, setBuscar] = useState('');
   const [usarEn, setUsarEn] = useState(null); // idea elegida en la pestaña, esperando día
   const [nueva, setNueva] = useState(false);
@@ -94,14 +97,14 @@ export default function Banco({ modo = 'pestana', clase: claseFija, dias = [], d
 
   const filtros = clase === 'retos'
     ? [['todos', 'Todos'], ['sinusar', 'Sin usar'], ...Object.entries(NOMBRE_RETO)]
-    : [['todos', 'Todos'], ['sinusar', 'Sin usar'], ['gratis', 'Gratis'], ['fisico', 'Con físico'], ...CATEGORIAS.map((c) => [c, c])];
+    : [[PLAN, '★ Plan de Claude'], ['todos', 'Todos'], ['sinusar', 'Sin usar'], ['gratis', 'Gratis'], ['fisico', 'Con físico'], ...CATEGORIAS.filter((c) => c !== PLAN).map((c) => [c, c])];
 
   const contenido = (
     <>
       {!claseFija && (
         <div className="segmentado" role="tablist">
           {[['regalos', 'Regalos', Gift], ['retos', 'Retos', Puzzle]].map(([id, t, I]) => (
-            <button key={id} role="tab" aria-selected={clase === id} className={clase === id ? 'activo' : ''} onClick={() => { setClase(id); setFiltro('todos'); }}>
+            <button key={id} role="tab" aria-selected={clase === id} className={clase === id ? 'activo' : ''} onClick={() => { setClase(id); setFiltro(id === 'regalos' ? PLAN : 'todos'); }}>
               <I size={16} aria-hidden="true" /> {t} {banco && <span className="num muted">{banco[id].length}</span>}
             </button>
           ))}
@@ -127,9 +130,11 @@ export default function Banco({ modo = 'pestana', clase: claseFija, dias = [], d
               {clase === 'retos'
                 ? <span className="mini-chip">{NOMBRE_RETO[x.tipo]}</span>
                 : <><span className="mini-chip">{x.categoria}</span>{x.costo && <span className="mini-chip">{x.costo}</span>}{x.fisico && <span className="mini-chip"><Gift size={12} aria-hidden="true" /> Físico</span>}</>}
+              {x.dia && <span className="mini-chip sugerido">Sugerido: día {x.dia}{dias[x.dia - 1]?.fecha ? ` · ${fechaCorta(dias[x.dia - 1].fecha)}` : ''}</span>}
               {usos[x.id] && <span className="mini-chip ok"><Check size={12} aria-hidden="true" /> Día {usos[x.id].join(', ')}</span>}
             </div>
             <p className="idea-texto">{clase === 'retos' ? x.pregunta || 'Sin pregunta: solo rompe el sello.' : x.preparar}</p>
+            {x.escena && <p className="idea-ayuda"><Sparkles size={13} aria-hidden="true" /> {x.escena}</p>}
             {clase === 'retos' && x.opciones?.length > 0 && <p className="idea-ayuda">Opciones: {x.opciones.join(' · ')}</p>}
             {clase === 'retos' && x.ayuda && <p className="idea-ayuda">Respuesta: {x.ayuda}</p>}
             {clase === 'regalos' && x.reto && banco.retos.find((r) => r.id === x.reto) && <p className="idea-ayuda"><Sparkles size={13} aria-hidden="true" /> Reto sugerido: {banco.retos.find((r) => r.id === x.reto).titulo}</p>}
@@ -140,8 +145,8 @@ export default function Banco({ modo = 'pestana', clase: claseFija, dias = [], d
           </li>
         ))}
       </ul>
-      {usarEn && <ElegirDia idea={usarEn} dias={dias} onCerrar={() => setUsarEn(null)} onElegir={(n) => { onUsar(usarEn, clase, banco, n); setUsarEn(null); }} />}
-      {nueva && <NuevaIdea clase={clase} onCerrar={() => setNueva(false)} onCreada={(item) => { setBanco((b) => ({ ...b, [clase]: [...b[clase], item] })); setNueva(false); toast('Idea agregada al banco'); }} />}
+      {usarEn && createPortal(<ElegirDia idea={usarEn} dias={dias} onCerrar={() => setUsarEn(null)} onElegir={(n) => { onUsar(usarEn, clase, banco, n); setUsarEn(null); }} />, document.body)}
+      {nueva && createPortal(<NuevaIdea clase={clase} onCerrar={() => setNueva(false)} onCreada={(item) => { setBanco((b) => ({ ...b, [clase]: [...b[clase], item] })); setNueva(false); toast('Idea agregada al banco'); }} />, document.body)}
     </>
   );
 
@@ -181,11 +186,12 @@ function ElegirDia({ idea, dias, onCerrar, onElegir }) {
         </div>
         <div className="dias-grid">
           {dias.map((d) => {
-            const ocupado = d.origen?.regalo || d.origen?.reto;
+            const ocupado = !d.vacio;
+            const sugerido = idea.dia === d.n;
             return (
-              <button key={d.n} className={`dia-opcion ${ocupado ? 'ocupado' : ''}`} onClick={() => onElegir(d.n)} aria-label={`Día ${d.n}: ${d.titulo}`}>
+              <button key={d.n} className={`dia-opcion ${ocupado ? 'ocupado' : 'libre'} ${sugerido ? 'sugerido' : ''}`} onClick={() => onElegir(d.n)} aria-label={`Día ${d.n}: ${d.vacio ? 'vacío' : d.titulo}${sugerido ? ', sugerido' : ''}`}>
                 <span className="num">{d.n}</span>
-                <small>{d.titulo}</small>
+                <small>{sugerido ? '★ sugerido' : d.vacio ? 'vacío' : d.titulo}</small>
               </button>
             );
           })}

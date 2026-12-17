@@ -1,6 +1,6 @@
 import { ambienteDe } from '../sara/Ambiente.jsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarHeart, Activity, Settings, Lightbulb, KeyRound, LogOut, RotateCw, Check, CircleAlert, Gift, Eye, Lock, Music2, Trash2, Upload, HardDrive } from 'lucide-react';
+import { CalendarHeart, Activity, Settings, Lightbulb, KeyRound, LogOut, RotateCw, Check, CircleAlert, Gift, Eye, Lock, Music2, Trash2, Upload, HardDrive, PackageOpen, Plus, Link2, Copy, Unlink } from 'lucide-react';
 import { api, entrar, sesion } from '../api.js';
 import { BotonTema, fechaCorta, fechaHora, useTema, useToast } from '../ui.jsx';
 import Editor, { subirArchivo } from './Editor.jsx';
@@ -104,7 +104,9 @@ function ListaDias({ datos, onEditar }) {
   const [buscar, setBuscar] = useState('');
   const dias = datos.dias;
   const listos = dias.filter((d) => d.retoListo && contenidoListo(d)).length;
+  const vacios = dias.filter((d) => d.vacio).length;
   const visibles = useMemo(() => dias.filter((d) => {
+    if (filtro === 'vacios' && !d.vacio) return false;
     if (filtro === 'pendientes' && d.retoListo && contenidoListo(d)) return false;
     if (filtro === 'abiertos' && d.estado !== 'abierto') return false;
     if (filtro === 'fisicos' && !d.fisico.tiene) return false;
@@ -121,13 +123,13 @@ function ListaDias({ datos, onEditar }) {
         <a className="btn btn-borde" href="/" target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}><Eye size={17} aria-hidden="true" /> Ver como Sara</a>
       </header>
       <div className="resumen-listos">
-        <strong className="num">{listos}</strong> de 31 completos
+        <strong className="num">{listos}</strong> de 31 completos · <strong className="num">{vacios}</strong> {vacios === 1 ? 'caja vacía' : 'cajas vacías'}
         <div className="pista-barra"><span style={{ width: `${(listos / 31) * 100}%` }} /></div>
       </div>
       <div className="filtros">
         <input className="input" placeholder="Buscar por día o título" value={buscar} onChange={(e) => setBuscar(e.target.value)} aria-label="Buscar" />
         <div className="chips" role="tablist">
-          {[['todos', 'Todos'], ['pendientes', 'Por completar'], ['abiertos', 'Abiertos'], ['fisicos', 'Con físico']].map(([id, t]) => (
+          {[['todos', 'Todos'], ['vacios', 'Vacías'], ['pendientes', 'Por completar'], ['abiertos', 'Abiertos'], ['fisicos', 'Con físico']].map(([id, t]) => (
             <button key={id} role="tab" aria-selected={filtro === id} className={`chip-filtro ${filtro === id ? 'activo' : ''}`} onClick={() => setFiltro(id)}>{t}</button>
           ))}
         </div>
@@ -136,6 +138,21 @@ function ListaDias({ datos, onEditar }) {
       <ul className="lista-dias">
         {visibles.map((d) => {
           const especial = datos.config.especiales?.[d.n];
+          if (d.vacio) {
+            return (
+              <li key={d.n}>
+                <button className="fila-dia caja-vacia" onClick={() => onEditar(d.n)} aria-label={`Día ${d.n}, ${fechaCorta(d.fecha)}: caja vacía, toca para preparar`}>
+                  <span className={`sello mini vacio ${especial ? 'vino' : ''}`}>{d.n}</span>
+                  <span className="fila-texto">
+                    <span className="fila-fecha">{fechaCorta(d.fecha)}{especial ? ` · ${especial}` : ''}</span>
+                    <strong className="vacia-titulo"><PackageOpen size={16} aria-hidden="true" /> Caja vacía</strong>
+                    <span className="vacia-sub">Toca para preparar este día</span>
+                  </span>
+                  <span className="vacia-mas" aria-hidden="true"><Plus size={18} /></span>
+                </button>
+              </li>
+            );
+          }
           return (
             <li key={d.n}>
               <button className="fila-dia" onClick={() => onEditar(d.n)}>
@@ -254,6 +271,16 @@ function Ajustes({ datos, tema, setTema, onSalir, onGuardado, toast }) {
         <button className="btn btn-suave" disabled={pin.admin.length < 4} onClick={() => cambiarPin('admin')}>Cambiar mi PIN</button>
       </section>
 
+      <EnlacePlan toast={toast} />
+
+      {datos.hayRespaldo && (
+        <section className="tarjeta form-grid">
+          <h3>Lo que tenían antes los días 11–31</h3>
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Los vacié como pediste y guardé una copia. Si te hace falta, la recupero (solo en los días que sigan vacíos).</p>
+          <button className="btn btn-borde" onClick={async () => { if (!confirm('¿Recuperar lo anterior en los días que siguen vacíos?')) return; try { await api('admin', '/admin/restaurar-vaciado', { method: 'POST' }); toast('Recuperado'); onGuardado(); } catch (e) { toast(e.message); } }}>Recuperar lo anterior</button>
+        </section>
+      )}
+
       <section className="tarjeta form-grid">
         <h3>Apariencia y sistema</h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}><BotonTema modo={tema} setModo={setTema} /> <span>Tema: {tema}</span></div>
@@ -265,3 +292,39 @@ function Ajustes({ datos, tema, setTema, onSalir, onGuardado, toast }) {
   );
 }
 
+
+// Enlace privado de solo lectura para que Claude lea el plan día por día
+function EnlacePlan({ toast }) {
+  const [token, setToken] = useState(undefined);
+  useEffect(() => { api('admin', '/admin/plan-enlace').then((r) => setToken(r.token)).catch(() => setToken(null)); }, []);
+  const enlace = token ? `${location.origin}/api/plan/${token}` : '';
+  async function copiar(texto, aviso) {
+    try { await navigator.clipboard.writeText(texto); toast(aviso); } catch { prompt('Copia esto:', texto); }
+  }
+  async function crear() {
+    try { const r = await api('admin', '/admin/plan-enlace', { method: 'POST' }); setToken(r.token); copiar(`${location.origin}/api/plan/${r.token}`, 'Enlace copiado: pégalo en el chat con Claude'); } catch (e) { toast(e.message); }
+  }
+  async function quitar() {
+    if (!confirm('¿Desactivar el enlace? Claude ya no podrá leer el plan con él.')) return;
+    try { await api('admin', '/admin/plan-enlace', { method: 'DELETE' }); setToken(null); toast('Enlace desactivado'); } catch (e) { toast(e.message); }
+  }
+  async function copiarResumen() {
+    try { const r = await api('admin', '/admin/plan-texto'); copiar(r.texto, 'Resumen copiado: pégalo en el chat con Claude'); } catch (e) { toast(e.message); }
+  }
+  return (
+    <section className="tarjeta form-grid">
+      <h3><Link2 size={18} aria-hidden="true" style={{ verticalAlign: '-3px' }} /> Compartir el plan con Claude</h3>
+      <p className="muted" style={{ margin: 0, fontSize: 14 }}>Un enlace privado, solo de lectura, con lo que elegiste para cada día y lo que me pides en “Para Claude”. No muestra los códigos ni las respuestas de los retos. Pégalo una vez en el chat y desde ahí lo reviso cuando me digas.</p>
+      {token === undefined ? <div className="esqueleto" style={{ height: 44, borderRadius: 12 }} /> : token ? (
+        <>
+          <input className="input" readOnly value={enlace} onFocus={(e) => e.target.select()} aria-label="Enlace del plan" />
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button className="btn btn-primario" onClick={() => copiar(enlace, 'Enlace copiado')}><Copy size={16} aria-hidden="true" /> Copiar enlace</button>
+            <button className="btn btn-borde" onClick={quitar}><Unlink size={16} aria-hidden="true" /> Desactivar</button>
+          </div>
+        </>
+      ) : <button className="btn btn-primario" onClick={crear}><Link2 size={16} aria-hidden="true" /> Crear enlace para Claude</button>}
+      <button className="btn btn-suave" onClick={copiarResumen}><Copy size={16} aria-hidden="true" /> Copiar resumen en texto</button>
+    </section>
+  );
+}

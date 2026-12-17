@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { archivos, leer, guardar, usarEntorno, variable } from './lib/store.mjs';
 import { crearToken, leerToken, hashPin, pinCorrecto, urlArchivo, archivoValido } from './lib/seguridad.mjs';
 import {
-  TOTAL_DIAS, CONFIG_INICIAL, diasIniciales, fechaDia, momentoDesbloqueo, ahora, estadoDia,
+  TOTAL_DIAS, CONFIG_INICIAL, diasIniciales, diaVacio, estaVacio, fechaDia, momentoDesbloqueo, ahora, estadoDia,
   revisarRespuesta, retoPublico, tipoReto,
 } from './lib/calendario.mjs';
 import { RETOS, REGALOS } from './lib/banco.mjs';
@@ -101,7 +101,8 @@ async function calendario(sesion) {
   const [cfg, dias, est] = await Promise.all([cargarConfig(), cargarDias(), cargarEstado()]);
   const t = ahora();
   const lista = dias.map((d) => {
-    const estado = estadoDia(cfg, d.n, est[d.n], t);
+    let estado = estadoDia(cfg, d.n, est[d.n], t);
+    if (estado === 'disponible' && d.n >= 9 && estaVacio(d)) estado = 'preparando'; // aún no hay nada que abrir
     return {
       n: d.n,
       fecha: fechaDia(cfg, d.n),
@@ -131,6 +132,7 @@ async function verDia(sesion, n) {
   const estado = estadoDia(cfg, n, e);
   if (estado === 'bloqueado') return error('Este sobre todavía está sellado', 403, { desbloqueo: momentoDesbloqueo(cfg, n) });
   if (estado === 'abierto') return json({ estado, regalo: regaloPublico(cfg, dia, e) });
+  if (sesion.rol === 'sara' && n >= 9 && estaVacio(dia)) return error('Este sobre todavía se está preparando 💌', 423);
   if (sesion.rol === 'sara' && !e.vistoAt) {
     est[n] = { ...e, vistoAt: ahora() };
     await guardar('estado', est);
@@ -147,6 +149,7 @@ async function abrirDia(req, sesion, n) {
   const estado = estadoDia(cfg, n, e);
   if (estado === 'bloqueado') return error('Este sobre todavía está sellado', 403);
   if (estado === 'abierto') return json({ ok: true, regalo: regaloPublico(cfg, dia, e) });
+  if (n >= 9 && estaVacio(dia)) return error('Este sobre todavía se está preparando 💌', 423);
 
   const ok = revisarRespuesta(dia, respuesta);
   const texto = typeof respuesta === 'string' ? respuesta.slice(0, 2000) : String(respuesta ?? '');
@@ -191,7 +194,7 @@ function limpiarDia(n, d) {
   const g = d.regalo || {};
   return {
     n,
-    titulo: txt(d.titulo, 120) || `Día ${n}`,
+    titulo: txt(d.titulo, 120),
     tipo: txt(d.tipo, 40),
     reto: {
       tipo: ['ninguno', 'pregunta', 'opciones', 'codigo', 'escribeme'].includes(r.tipo) ? r.tipo : 'ninguno',
@@ -213,6 +216,7 @@ function limpiarDia(n, d) {
     },
     fisico: { tiene: !!d.fisico?.tiene, pista: txt(d.fisico?.pista, 500), imagen: typeof d.fisico?.imagen === 'string' ? d.fisico.imagen : null },
     nota: txt(d.nota, 2000), // solo la ve Erick
+    paraClaude: txt(d.paraClaude, 3000), // lo que Erick le pide a Claude para la escena
     ambiente: ['clasico', 'flores', 'corazones', 'carta', 'musica', 'tratamiento', 'tiempo', 'razones', 'masaje', 'playlist', 'cine', 'gracias', 'estrellas', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
     origen: { reto: txt(d.origen?.reto, 60), regalo: txt(d.origen?.regalo, 60) },
   };
@@ -241,6 +245,53 @@ function limpiarIdea(clase, i) {
   return { id, categoria: txt(i.categoria, 30) || 'Mías', titulo: txt(i.titulo, 120) || 'Mi regalo', tipo: txt(i.tipo, 40), costo: txt(i.costo, 10), fisico: !!i.fisico, preparar: txt(i.preparar, 1000), pistaFisica: txt(i.pistaFisica, 300), reto: '' };
 }
 
+// Una sola vez: los días 11–31 quedan como cajas vacías (lo anterior se guarda en un respaldo).
+async function vaciarDiasFuturos() {
+  if (await leer('migracion-vaciado-11', null)) return;
+  const dias = await cargarDias();
+  await guardar('respaldo-vaciado-11', dias.slice(10));
+  for (let n = 11; n <= TOTAL_DIAS; n++) dias[n - 1] = diaVacio(n);
+  await guardar('dias', dias);
+  await guardar('migracion-vaciado-11', { at: Date.now() });
+}
+
+// Resumen en texto del plan, para que Claude lo lea (enlace privado) o para copiarlo al chat.
+async function textoPlan() {
+  const [cfg, dias, est, b] = await Promise.all([cargarConfig(), cargarDias(), cargarEstado(), leer('banco', {})]);
+  const ideas = [...REGALOS, ...(b.regalos || [])];
+  const retos = [...RETOS, ...(b.retos || [])];
+  const t = ahora();
+  const corto = (s, max = 600) => (s && s.length > max ? `${s.slice(0, max)}…` : s);
+  const lineas = [`# Plan de "${cfg.titulo}"`, `Generado: ${new Date(t).toLocaleString('es-SV', { timeZone: 'America/El_Salvador' })}`, ''];
+  dias.forEach((d) => {
+    const fecha = new Date(`${fechaDia(cfg, d.n)}T12:00:00Z`).toLocaleDateString('es-SV', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const especial = cfg.especiales?.[d.n] ? ` · ${cfg.especiales[d.n]}` : '';
+    const sara = est[d.n]?.abiertoAt ? ' · ya lo abrió' : estadoDia(cfg, d.n, est[d.n], t) === 'bloqueado' ? '' : ' · ya disponible';
+    if (estaVacio(d)) { lineas.push(`## Día ${d.n} (${fecha}${especial}) — VACÍO${sara}`, ''); return; }
+    const idea = ideas.find((x) => x.id === d.origen?.regalo);
+    const reto = retos.find((x) => x.id === d.origen?.reto);
+    const g = d.regalo || {};
+    lineas.push(`## Día ${d.n} (${fecha}${especial}) — ${d.titulo || 'Sin título'}${sara}`);
+    if (idea) lineas.push(`- Idea elegida: ${idea.titulo}${idea.escena ? ` (escena sugerida: ${idea.escena})` : ''}`);
+    if (d.ambiente) lineas.push(`- Ambientación: ${d.ambiente}`);
+    if (d.paraClaude) lineas.push(`- PARA CLAUDE: ${d.paraClaude}`);
+    if (d.nota) lineas.push(`- Qué preparar: ${corto(d.nota, 400)}`);
+    if (tipoReto(d) !== 'ninguno') lineas.push(`- Reto (${tipoReto(d)}): ${d.reto.pregunta || reto?.titulo || ''}`);
+    if (g.mensaje) lineas.push(`- Mensaje: ${corto(g.mensaje).replace(/\n/g, ' / ')}`);
+    const extras = [g.imagenes?.length && `${g.imagenes.length} foto(s)`, g.audio && 'audio', g.video && 'video', g.enlace && `enlace ${g.enlace}`, d.fisico?.tiene && `físico${d.fisico.pista ? `: ${d.fisico.pista}` : ''}`].filter(Boolean);
+    if (extras.length) lineas.push(`- Incluye: ${extras.join(', ')}`);
+    lineas.push('');
+  });
+  return lineas.join('\n');
+}
+
+async function verPlan(token) {
+  const guardado = await leer('enlace-plan', null);
+  const ok = guardado?.token && token && token.length === guardado.token.length && crypto.timingSafeEqual(Buffer.from(token), Buffer.from(guardado.token));
+  if (!ok) return new Response('Enlace no válido', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  return new Response(await textoPlan(), { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } });
+}
+
 function conUrls(dias, cfg) {
   const urls = {};
   const agregar = (k) => k && (urls[k] = urlArchivo(k));
@@ -259,12 +310,14 @@ async function admin(req, url, partes) {
   const metodo = req.method;
 
   if (recurso === 'resumen' && metodo === 'GET') {
-    const [cfg, dias, est] = await Promise.all([cargarConfig(), cargarDias(), cargarEstado()]);
+    await vaciarDiasFuturos();
+    const [cfg, dias, est, respaldo] = await Promise.all([cargarConfig(), cargarDias(), cargarEstado(), leer('respaldo-vaciado-11', null)]);
     const t = ahora();
     return json({
       config: cfg,
       ahora: t,
-      dias: dias.map((d) => ({ ...d, fecha: fechaDia(cfg, d.n), estado: estadoDia(cfg, d.n, est[d.n], t), retoListo: tipoReto(d) !== 'ninguno' })),
+      dias: dias.map((d) => ({ ...d, fecha: fechaDia(cfg, d.n), estado: estadoDia(cfg, d.n, est[d.n], t), retoListo: tipoReto(d) !== 'ninguno', vacio: estaVacio(d) })),
+      hayRespaldo: !!respaldo,
       estado: est,
       urls: conUrls(dias, cfg),
     });
@@ -278,6 +331,37 @@ async function admin(req, url, partes) {
     await guardar('dias', dias);
     return json({ ok: true, dia: dias[n - 1] });
   }
+
+  if (recurso === 'dia' && a && b === 'vaciar' && metodo === 'POST') {
+    const n = Number(a);
+    if (!(n >= 1 && n <= TOTAL_DIAS)) return error('Día inválido');
+    const dias = await cargarDias();
+    dias[n - 1] = diaVacio(n);
+    await guardar('dias', dias);
+    return json({ ok: true, dia: dias[n - 1] });
+  }
+
+  if (recurso === 'restaurar-vaciado' && metodo === 'POST') {
+    const respaldo = await leer('respaldo-vaciado-11', null);
+    if (!respaldo) return error('No hay nada que recuperar');
+    const dias = await cargarDias();
+    respaldo.forEach((d) => { if (d?.n >= 11 && estaVacio(dias[d.n - 1])) dias[d.n - 1] = d; }); // no pisa lo que ya preparaste
+    await guardar('dias', dias);
+    await guardar('respaldo-vaciado-11', null);
+    return json({ ok: true });
+  }
+
+  if (recurso === 'plan-enlace') {
+    if (metodo === 'GET') return json({ token: (await leer('enlace-plan', null))?.token || null });
+    if (metodo === 'POST') {
+      const token = crypto.randomBytes(18).toString('base64url');
+      await guardar('enlace-plan', { token, at: Date.now() });
+      return json({ token });
+    }
+    if (metodo === 'DELETE') { await guardar('enlace-plan', null); return json({ ok: true }); }
+  }
+
+  if (recurso === 'plan-texto' && metodo === 'GET') return json({ texto: await textoPlan() });
 
   if (recurso === 'dia' && a && b === 'reiniciar' && metodo === 'POST') {
     const est = await cargarEstado();
@@ -394,6 +478,7 @@ async function rutear(req) {
   if (r0 === 'salud') return salud();
   if (r0 === 'login' && req.method === 'POST') return login(req);
   if (r0 === 'archivo' && r1 && req.method === 'GET') return servirArchivo(req, r1, url);
+  if (r0 === 'plan' && r1 && req.method === 'GET') return verPlan(r1);
 
   const sesion = leerToken(req);
   if (!sesion) return error('Sesión vencida', 401);

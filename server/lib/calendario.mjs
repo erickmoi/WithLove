@@ -13,42 +13,38 @@ export const CONFIG_INICIAL = {
   especiales: { 1: 'Nuestro aniversario', 16: 'Navidad', 23: 'Año nuevo' },
 };
 
-const BORRADORES = [
-  ['Nuestro aniversario', 'Aniversario'], ['Una carta para ti', 'Carta'], ['Nuestra canción', 'Canción'],
-  ['Un recuerdo', 'Fotografía'], ['Un vale especial', 'Experiencia'], ['Diez razones para amarte', 'Mensaje'],
-  ['Un detalle para ti', 'Físico'], ['Una noche juntos', 'Experiencia'], ['Nuestra ilustración', 'Digital'],
-  ['Flores para ti', 'Físico'], ['Nuestra playlist', 'Canción'], ['Tu dulce favorito', 'Físico'],
-  ['Una carta para nuestro futuro', 'Carta'], ['Un día para consentirte', 'Físico'], ['Nuestro próximo viaje', 'Experiencia'],
-  ['Feliz Navidad', 'Navidad'], ['Un mini álbum', 'Físico'], ['Nuestro cielo', 'Digital'],
-  ['Una sorpresa para ti', 'Físico'], ['Unas palabras bonitas', 'Carta'], ['Un plan juntos', 'Experiencia'],
-  ['Un detalle personalizado', 'Físico'], ['Feliz año nuevo', 'Año nuevo'], ['Nuestra película', 'Video'],
-  ['Una sorpresa misteriosa', 'Físico'], ['Una joyita', 'Físico'], ['Noche de películas', 'Experiencia'],
-  ['Un perfume', 'Físico'], ['Un poema', 'Carta'], ['Un picnic juntos', 'Experiencia'],
-  ['La última sorpresa', 'Gran final'],
-];
+// Títulos de relleno que traía la primera versión: no cuentan como contenido.
+const TITULOS_RELLENO = new Set([
+  'Nuestro aniversario', 'Una carta para ti', 'Nuestra canción', 'Un recuerdo', 'Un vale especial', 'Diez razones para amarte',
+  'Un detalle para ti', 'Una noche juntos', 'Nuestra ilustración', 'Flores para ti', 'Nuestra playlist', 'Tu dulce favorito',
+  'Una carta para nuestro futuro', 'Un día para consentirte', 'Nuestro próximo viaje', 'Feliz Navidad', 'Un mini álbum', 'Nuestro cielo',
+  'Una sorpresa para ti', 'Unas palabras bonitas', 'Un plan juntos', 'Un detalle personalizado', 'Feliz año nuevo', 'Nuestra película',
+  'Una sorpresa misteriosa', 'Una joyita', 'Noche de películas', 'Un perfume', 'Un poema', 'Un picnic juntos', 'La última sorpresa', 'Sorpresa por definir',
+]);
 
+// Caja vacía: sin título propio, sin idea elegida y sin nada de contenido.
 export function diaVacio(n) {
-  const [titulo, tipo] = BORRADORES[n - 1] || ['Sorpresa por definir', 'Sorpresa'];
   return {
     n,
-    titulo,
-    tipo,
+    titulo: '',
+    tipo: '',
     reto: { tipo: 'ninguno', pregunta: '', respuestas: [], opciones: [], correcta: 0, pista: '' },
-    regalo: {
-      mensaje: n === 1
-        ? 'Hoy celebramos nuestra historia. Gracias por cada momento, cada risa y todo lo que seguimos construyendo. Feliz aniversario, mi cielo. ❤️'
-        : '',
-      revelacion: '',
-      imagenes: [],
-      audio: null,
-      video: null,
-      enlace: '',
-      enlaceTexto: '',
-    },
-    fisico: { tiene: tipo === 'Físico', pista: '' },
+    regalo: { mensaje: '', revelacion: '', imagenes: [], audio: null, video: null, enlace: '', enlaceTexto: '', elegirFecha: false },
+    fisico: { tiene: false, pista: '', imagen: null },
     nota: '',
+    paraClaude: '',
+    ambiente: '',
     origen: { reto: '', regalo: '' },
   };
+}
+
+export function estaVacio(d) {
+  if (!d) return true;
+  const g = d.regalo || {};
+  const tituloPropio = d.titulo && !TITULOS_RELLENO.has(d.titulo) && !/^Día \d+$/.test(d.titulo);
+  return !tituloPropio && !d.origen?.regalo && !d.origen?.reto && !d.reto?.pregunta && !d.ambiente && !d.nota && !d.paraClaude
+    && !g.mensaje && !g.revelacion && !(g.imagenes || []).length && !g.audio && !g.video && !g.enlace
+    && !d.fisico?.pista && !d.fisico?.imagen;
 }
 
 export const diasIniciales = () => Array.from({ length: TOTAL_DIAS }, (_, i) => diaVacio(i + 1));
