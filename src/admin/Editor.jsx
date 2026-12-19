@@ -6,6 +6,7 @@ import DiaVentana from '../sara/DiaVentana.jsx';
 import { desbloquearSonido } from '../sara/sonido.js';
 import Banco, { aplicarReto, aplicarRegalo } from './Banco.jsx';
 import { AMBIENTES, ambienteDe } from '../sara/Ambiente.jsx';
+import { partirTrivia } from '../sara/Trivia.jsx';
 
 const MAX = 24 * 1024 * 1024;
 
@@ -243,6 +244,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
         <section className="tarjeta form-grid">
           <div className="seccion-cabeza"><h3>El regalo</h3><button className="btn btn-suave btn-chico" onClick={() => setBanco('regalos')}><Library size={15} aria-hidden="true" /> Elegir del banco</button></div>
           <label className="campo">Mensaje o carta{AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)] && <small style={{ color: 'var(--rosa)' }}>{AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)].texto}</small>}<textarea className="input" rows={AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)] ? 12 : 6} value={g.mensaje} onChange={(e) => set('regalo.mensaje', e.target.value)} placeholder={AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)]?.ejemplo} /></label>
+          {ambienteDe(d.n, d.ambiente) === 'trivia' && <RevisionTrivia texto={g.mensaje} />}
 
           <div className="campo">Fotos
             <div className="miniaturas">
@@ -332,6 +334,25 @@ function Archivo({ etiqueta, Icono, accept, clave, url, subiendo, onSubir, onQui
           {subiendo ? 'Subiendo…' : <><Upload size={16} aria-hidden="true" /><Icono size={16} aria-hidden="true" /> Subir</>}
           <input type="file" accept={accept} hidden onChange={(e) => e.target.files[0] && onSubir(e.target.files[0])} />
         </label>
+      )}
+    </div>
+  );
+}
+
+// Muestra cómo lee la app las preguntas mientras Erick escribe
+function RevisionTrivia({ texto }) {
+  const { preguntas, premio, meta, intro } = partirTrivia(texto || '');
+  const sinMarca = preguntas.filter((p) => !p.marcada);
+  const ok = preguntas.length > 0 && sinMarca.length === 0;
+  return (
+    <div className={`aviso ${ok ? '' : 'aviso-mal'}`} style={{ marginTop: -4 }} role="status">
+      {preguntas.length === 0 ? (
+        <><strong>No encuentro preguntas.</strong> Pon cada pregunta en su línea y debajo sus opciones empezando con “-”. Marca la correcta con “*”.</>
+      ) : (
+        <>
+          <strong>✓ {preguntas.length} {preguntas.length === 1 ? 'pregunta lista' : 'preguntas listas'}</strong> para el juego · gana con {meta} · {premio ? `premio: ${premio}` : 'sin premio (agrega “Premio: …”)'}{intro.length ? ' · con bienvenida' : ''}
+          {sinMarca.length > 0 && <><br />⚠️ Sin respuesta correcta marcada (uso la primera): {sinMarca.map((p) => `“${p.q.slice(0, 40)}”`).join(', ')}</>}
+        </>
       )}
     </div>
   );

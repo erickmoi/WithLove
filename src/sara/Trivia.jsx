@@ -15,11 +15,17 @@ import { sonidoAcierto, sonidoFallo, sonidoAplausos, sonidoTic } from './sonido.
 const FORMAS = ['◆', '●', '▲', '■'];
 const LETRAS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
+// Acepta varias formas de escribir (también lo que el iPhone cambia solo, como "---" → "—").
+const SEPARADOR = /^(?:[-_=~*]{3,}|[—–][-—–]*|-{2,}[—–]?)$/;
+const MARCA_INICIO = /^(?:\[[xX✓✔]\]|[*✓✔✅☑]|\(x\))\s*/u;
+const VINETA = /^(?:[-–—•·▪◦]|\[\s?\]|[a-fA-F][).:-]|\(\s?[a-fA-F]\s?\))\s*/u;
+const MARCA_FINAL = /\s*(?:\(\s*correct[ao]\s*\)|←.*correct[ao].*|✓|✔|✅|\*|\(x\))\s*$/iu;
+
 export function partirTrivia(texto = '') {
-  const lineas = texto.split('\n').map((l) => l.trim());
+  const lineas = String(texto).replace(/\r/g, '').split('\n').map((l) => l.trim());
   let intro = [];
   let resto = lineas;
-  const sep = lineas.findIndex((l) => /^-{3,}$/.test(l));
+  const sep = lineas.findIndex((l) => SEPARADOR.test(l));
   if (sep >= 0) { intro = lineas.slice(0, sep).filter(Boolean); resto = lineas.slice(sep + 1); }
   const preguntas = [];
   let premio = '';
@@ -28,21 +34,39 @@ export function partirTrivia(texto = '') {
   for (const l of resto) {
     if (!l) continue;
     let m;
-    if ((m = l.match(/^premio\s*:\s*(.+)$/i))) { premio = m[1]; continue; }
-    if ((m = l.match(/^meta\s*:\s*(\d+)/i))) { meta = Number(m[1]); continue; }
-    if ((m = l.match(/^([*✓✔-])\s*(.+)$/u)) && actual) {
-      actual.opciones.push({ t: m[2], ok: m[1] !== '-' });
+    if ((m = l.match(/^premio(?:\s+mayor)?\s*[:=-]\s*(.+)$/i))) { premio = m[1]; continue; }
+    if ((m = l.match(/^meta\s*[:=-]\s*(\d+)/i))) { meta = Number(m[1]); continue; }
+    if (actual && (m = l.match(/^(?:respuesta(?:\s+correcta)?|correcta)\s*[:=-]\s*(.+)$/i))) { actual.clave = m[1].trim(); continue; }
+    if (actual && (m = l.match(/^(?:>|(?:comentario|nota|erick dice)\s*:)\s*(.+)$/i))) { actual.nota = m[1]; continue; }
+    const marcadaInicio = MARCA_INICIO.test(l);
+    if (actual && (marcadaInicio || VINETA.test(l))) {
+      let t = l.replace(MARCA_INICIO, '');
+      const letra = (l.match(/^\(?\s?([a-fA-F])\s?[).:-]/) || [])[1];
+      t = t.replace(VINETA, '');
+      const marcadaFinal = MARCA_FINAL.test(t);
+      t = t.replace(MARCA_FINAL, '').trim();
+      if (t) actual.opciones.push({ t, ok: marcadaInicio || marcadaFinal, letra: letra?.toLowerCase() });
       continue;
     }
-    if ((m = l.match(/^>\s*(.+)$/)) && actual) { actual.nota = m[1]; continue; }
-    actual = { q: l.replace(/^\d+\s*[.)]\s*/, ''), opciones: [], nota: '' };
+    actual = { q: l.replace(/^(?:pregunta\s*\d*\s*[:.)-]?|p\d+\s*[:.)-]|\d+\s*[.):-])\s*/i, '').trim() || l, opciones: [], nota: '' };
     preguntas.push(actual);
   }
+  // Las "preguntas" sin opciones antes de la primera de verdad eran parte de la bienvenida
+  const primera = preguntas.findIndex((p) => p.opciones.length >= 2);
+  if (sep < 0 && primera > 0) intro = preguntas.slice(0, primera).map((p) => p.q);
   const validas = preguntas
     .filter((p) => p.opciones.length >= 2)
-    .map((p) => ({ ...p, opciones: p.opciones.slice(0, 6), correcta: Math.max(0, p.opciones.findIndex((o) => o.ok)) }));
-  if (sep < 0 && validas.length === 0) intro = lineas.filter(Boolean);
-  return { intro, preguntas: validas, premio, meta: meta || Math.ceil(validas.length * 0.7) };
+    .map((p) => {
+      const opciones = p.opciones.slice(0, 6);
+      let correcta = opciones.findIndex((o) => o.ok);
+      if (correcta < 0 && p.clave) {
+        const k = p.clave.toLowerCase().replace(/[).]/g, '').trim();
+        correcta = opciones.findIndex((o, i) => o.letra === k || 'abcdef'[i] === k || o.t.toLowerCase() === k);
+      }
+      return { q: p.q, nota: p.nota, opciones, marcada: correcta >= 0, correcta: Math.max(0, correcta) };
+    });
+  if (validas.length === 0) intro = lineas.filter(Boolean);
+  return { intro, preguntas: validas, premio, meta: Math.min(meta || Math.ceil(validas.length * 0.7), validas.length || 1) };
 }
 
 function rango(pct) {

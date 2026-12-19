@@ -39,3 +39,16 @@ createRoot(document.getElementById('root')).render(
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
 }
+
+// Si publicamos una versión nueva mientras la app estaba abierta (pasa mucho en el iPhone),
+// al volver a la app revisa y recarga para no quedarse con el código viejo.
+async function revisarVersion() {
+  try {
+    const html = await fetch('/', { cache: 'no-store' }).then((r) => r.text());
+    const nuevo = html.match(/assets\/index-[\w-]+\.js/)?.[0];
+    const actual = [...document.scripts].map((s) => s.src).find((s) => /assets\/index-/.test(s));
+    if (nuevo && actual && !actual.includes(nuevo)) location.reload();
+  } catch { /* sin conexión: seguimos con lo que hay */ }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revisarVersion(); });
+setInterval(revisarVersion, 10 * 60 * 1000);
