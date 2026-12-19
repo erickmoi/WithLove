@@ -1,8 +1,8 @@
 import { ambienteDe } from '../sara/Ambiente.jsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarHeart, Activity, Settings, Lightbulb, KeyRound, LogOut, RotateCw, Check, CircleAlert, Gift, Eye, Lock, Music2, Trash2, Upload, HardDrive, PackageOpen, Plus, Link2, Copy, Unlink } from 'lucide-react';
+import { CalendarHeart, Activity, Settings, Lightbulb, KeyRound, LogOut, RotateCw, Check, CircleAlert, Gift, Eye, Lock, Music2, Trash2, Upload, HardDrive, PackageOpen, Plus, Link2, Copy, Unlink, List, LayoutGrid } from 'lucide-react';
 import { api, entrar, sesion } from '../api.js';
-import { BotonTema, fechaCorta, fechaHora, useTema, useToast } from '../ui.jsx';
+import { BotonTema, fechaCorta, fechaHora, useTema, useToast, CampoClave, diaMes } from '../ui.jsx';
 import Editor, { subirArchivo } from './Editor.jsx';
 import Banco from './Banco.jsx';
 import './admin.css';
@@ -26,7 +26,7 @@ function EntradaAdmin({ onListo }) {
   async function enviar(e) {
     e.preventDefault();
     setError('');
-    try { await entrar('admin', pin); onListo(); } catch (err) { setError(err.message); setPin(''); }
+    try { await entrar('admin', pin.trim()); onListo(); } catch (err) { setError(err.message); setPin(''); }
   }
   return (
     <main className="entrada">
@@ -35,7 +35,7 @@ function EntradaAdmin({ onListo }) {
         <p className="eyebrow" style={{ marginTop: 18 }}>Espacio privado</p>
         <h1>Panel de Erick</h1>
         <form onSubmit={enviar}>
-          <label className="campo">PIN de administrador<input className="input" type="password" value={pin} onChange={(e) => setPin(e.target.value)} autoFocus /></label>
+          <label className="campo">PIN de administrador<CampoClave value={pin} onChange={setPin} autoFocus etiqueta="PIN" /></label>
           <button className="btn btn-primario" disabled={!pin}>Entrar al panel</button>
         </form>
         {error && <p className="error" role="alert">{error}</p>}
@@ -102,6 +102,8 @@ function contenidoListo(d) {
 function ListaDias({ datos, onEditar }) {
   const [filtro, setFiltro] = useState('todos');
   const [buscar, setBuscar] = useState('');
+  const [vista, setVista] = useState(() => localStorage.getItem('adviento-vista-admin') || 'lista');
+  const cambiarVista = (v) => { setVista(v); localStorage.setItem('adviento-vista-admin', v); };
   const dias = datos.dias;
   const listos = dias.filter((d) => d.retoListo && contenidoListo(d)).length;
   const vacios = dias.filter((d) => d.vacio).length;
@@ -126,6 +128,10 @@ function ListaDias({ datos, onEditar }) {
         <strong className="num">{listos}</strong> de 31 completos · <strong className="num">{vacios}</strong> {vacios === 1 ? 'caja vacía' : 'cajas vacías'}
         <div className="pista-barra"><span style={{ width: `${(listos / 31) * 100}%` }} /></div>
       </div>
+      <div className="vista-toggle" role="radiogroup" aria-label="Vista">
+        <button role="radio" aria-checked={vista === 'lista'} className={vista === 'lista' ? 'activo' : ''} onClick={() => cambiarVista('lista')}><List size={16} aria-hidden="true" /> Lista</button>
+        <button role="radio" aria-checked={vista === 'cuadricula'} className={vista === 'cuadricula' ? 'activo' : ''} onClick={() => cambiarVista('cuadricula')}><LayoutGrid size={16} aria-hidden="true" /> Cuadrícula</button>
+      </div>
       <div className="filtros">
         <input className="input" placeholder="Buscar por día o título" value={buscar} onChange={(e) => setBuscar(e.target.value)} aria-label="Buscar" />
         <div className="chips" role="tablist">
@@ -135,7 +141,36 @@ function ListaDias({ datos, onEditar }) {
         </div>
       </div>
       {visibles.length === 0 && <p className="vacio">No hay sobres con ese filtro.</p>}
-      <ul className="lista-dias">
+      {vista === 'cuadricula' && (
+        <ul className="cuadricula-dias">
+          {visibles.map((d) => {
+            const especial = datos.config.especiales?.[d.n];
+            const clases = ['celda-dia', d.vacio && 'vacia', d.estado, especial && 'especial'].filter(Boolean).join(' ');
+            return (
+              <li key={d.n}>
+                <button className={clases} onClick={() => onEditar(d.n)} aria-label={`Día ${d.n}, ${fechaCorta(d.fecha)}: ${d.vacio ? 'caja vacía' : d.titulo}`}>
+                  <span className="celda-cabeza">
+                    <span className={`sello mini ${especial ? 'vino' : ''} ${d.vacio ? 'vacio' : ''}`}>{d.n}</span>
+                    <span className="celda-fecha">{diaMes(d.fecha)}</span>
+                  </span>
+                  <span className="celda-titulo">{d.vacio ? 'Caja vacía' : d.titulo}</span>
+                  <span className="celda-iconos" aria-hidden="true">
+                    {d.vacio ? <PackageOpen size={14} /> : (
+                      <>
+                        <span className={d.retoListo ? 'ok' : 'falta'} title={d.retoListo ? 'Reto listo' : 'Sin reto'}>R</span>
+                        <span className={contenidoListo(d) ? 'ok' : 'falta'} title={contenidoListo(d) ? 'Contenido listo' : 'Sin contenido'}>C</span>
+                        {d.fisico.tiene && <Gift size={13} />}
+                      </>
+                    )}
+                    {d.estado === 'abierto' ? <Check size={13} className="ok" /> : d.estado === 'bloqueado' ? <Lock size={12} /> : <span className="punto-hoy" title="Disponible" />}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <ul className="lista-dias" hidden={vista === 'cuadricula'}>
         {visibles.map((d) => {
           const especial = datos.config.especiales?.[d.n];
           if (d.vacio) {

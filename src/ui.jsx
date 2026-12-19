@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Heart, Lock, Moon, Sun, MonitorSmartphone, Star, Sparkles } from 'lucide-react';
+import { Heart, Lock, Moon, Sun, MonitorSmartphone, Star, Sparkles, Eye, EyeOff } from 'lucide-react';
 
 // ---------- Fechas (zona El Salvador) ----------
 const fmtCorta = new Intl.DateTimeFormat('es-SV', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -167,6 +167,44 @@ export function SelloRompiendose({ ambiente = 'clasico' }) {
         <div className="estallido">
           {piezas.map((p) => <svg key={p.i} viewBox="0 0 24 24" style={p.estilo}>{p.svg}</svg>)}
         </div>
+      </div>
+    </div>
+  );
+}
+
+// Campo de clave: teclado numérico por defecto, con botón para cambiar a letras (se recuerda en el dispositivo)
+export function CampoClave({ value, onChange, placeholder = '••••••', autoFocus, etiqueta = 'código' }) {
+  const ref = useRef();
+  const [ver, setVer] = useState(false);
+  const [teclado, setTeclado] = useState(() => localStorage.getItem('adviento-teclado') || 'num');
+  function cambiarTeclado() {
+    const nuevo = teclado === 'num' ? 'abc' : 'num';
+    setTeclado(nuevo);
+    localStorage.setItem('adviento-teclado', nuevo);
+    // el iPhone solo cambia el teclado al volver a enfocar
+    const el = ref.current;
+    if (el) { el.blur(); setTimeout(() => el.focus(), 60); }
+  }
+  return (
+    <div className="pin-caja">
+      <input
+        ref={ref}
+        className="input pin"
+        type={ver ? 'text' : 'password'}
+        inputMode={teclado === 'num' ? 'numeric' : 'text'}
+        autoComplete="current-password"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        maxLength={40}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        autoFocus={autoFocus}
+      />
+      <div className="pin-botones">
+        <button type="button" className="ver-pin teclado-pin" onClick={cambiarTeclado} aria-label={teclado === 'num' ? 'Cambiar a teclado con letras' : 'Cambiar a teclado numérico'}>{teclado === 'num' ? 'ABC' : '123'}</button>
+        <button type="button" className="ver-pin" onClick={() => setVer(!ver)} aria-label={ver ? `Ocultar ${etiqueta}` : `Mostrar ${etiqueta}`}>{ver ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button>
       </div>
     </div>
   );

@@ -733,3 +733,9 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .mini-chip.sugerido { background: color-mix(in srgb, var(--oro, #c79a4a) 22%, transparent); color: inherit; font-weight: 700; }
 .dia-opcion.libre { border-style: dashed; }
 .dias-grid .dia-opcion.sugerido { border: 2px solid var(--rosa); background: var(--rosa-suave); animation: latido 2.4s ease-in-out infinite; }
+
+/* Campo de clave con cambio de teclado */
+.pin-caja .pin { padding-right: 96px; }
+.pin-botones { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; gap: 2px; }
+.pin-botones .ver-pin { position: static; transform: none; }
+.teclado-pin { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: .04em; color: var(--sub); }
