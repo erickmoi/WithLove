@@ -15,15 +15,16 @@ export const AMBIENTES = [
   { id: 'playlist', nombre: 'Mixtape', desc: 'Casete retro y tu playlist' },
   { id: 'cine', nombre: 'Noche de cine', desc: 'Telón, palomitas y boleto' },
   { id: 'gracias', nombre: 'Gracias', desc: 'Farolitos que suben al cielo' },
+  { id: 'trivia', nombre: '¿Cuánto me conoces?', desc: 'Concurso de TV con puntaje' },
   { id: 'estrellas', nombre: 'Noche de estrellas', desc: 'Cielo que brilla' },
   { id: 'navidad', nombre: 'Navidad', desc: 'Nieve y acebo' },
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
+const CANTIDAD = { trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
 const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
@@ -58,6 +59,18 @@ function Particula({ tipo, i }) {
         {k === 1 && <g transform={`rotate(${(i * 31) % 50 - 25} 16 16)`}><path d="M4 10 h24 v4 a2 2 0 0 0 0 4 v4 h-24 v-4 a2 2 0 0 0 0 -4z" fill="#e9c46a" /><path d="M20 10 v12" stroke="#7a1424" strokeDasharray="1.6 1.6" /><path d="M12 19c-1.8-1.4-3.2-2.6-3.2-4 0-1 .8-1.8 1.8-1.8.6 0 1.1.3 1.4.8.3-.5.8-.8 1.4-.8 1 0 1.8.8 1.8 1.8 0 1.4-1.4 2.6-3.2 4z" fill="#7a1424" /></g>}
         {k === 2 && <path d="M16 3l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#f2d17a" opacity=".85" />}
         {k === 4 && <g><rect x="5" y="12" width="22" height="14" rx="2" fill="#2b2226" /><path d="M5 12 L27 7 L27 11 L5 16Z" fill="#2b2226" /><path d="M9 11.1 l3 -0.7 l-1.6 3.6 l-3 .7z M16 9.5 l3-.7 -1.6 3.6 -3 .7z M23 7.9 l3-.7 -1.6 3.6 -3 .7z" fill="#f3e7dc" /><rect x="8" y="17" width="16" height="1.6" fill="#f3e7dc66" /></g>}
+      </svg>
+    );
+  }
+  if (tipo === 'trivia') {
+    const k = i % 5;
+    const c = ['#8c6cf0', '#ff6f61', '#34c3b5', '#f5c443'][i % 4];
+    return (
+      <svg className="particula flotar pastilla" style={s} viewBox="0 0 32 32" aria-hidden="true">
+        {(k === 0 || k === 3) && <g><circle cx="16" cy="16" r="13" fill={c} /><text x="16" y="23" textAnchor="middle" fontSize="20" fill="#fff" fontFamily="Bungee, sans-serif">?</text></g>}
+        {k === 1 && <path d="M16 3l3.6 8.4 9 .8-6.8 6 2 8.8L16 22.4 8.2 27l2-8.8-6.8-6 9-.8z" fill="#f5c443" />}
+        {k === 2 && <g><rect x="11" y="3" width="10" height="16" rx="5" fill="#3a3358" /><path d="M8 14a8 8 0 0 0 16 0M16 22v6M11 28h10" stroke="#3a3358" strokeWidth="2" fill="none" strokeLinecap="round" /><path d="M13 7h6M13 10h6" stroke="#f5c443" strokeWidth="1.2" /></g>}
+        {k === 4 && <g><circle cx="16" cy="13" r="8" fill="#fff3c4" stroke="#f5c443" strokeWidth="1.6" /><rect x="12.5" y="21" width="7" height="5" rx="1.2" fill="#a59fc0" /><path d="M16 9v5M16 16.5v.5" stroke="#d99a2b" strokeWidth="2" strokeLinecap="round" /></g>}
       </svg>
     );
   }
@@ -212,6 +225,28 @@ export function Guirnalda({ tipo }) {
             <rect width="50" height="34" fill="#2b2226" />
             {[0, 1, 2, 3, 4, 5].map((k) => <g key={k}><rect x={3 + k * 8} y="3" width="4" height="4" rx="1" fill="#f3e7dc" /><rect x={3 + k * 8} y="27" width="4" height="4" rx="1" fill="#f3e7dc" /></g>)}
             <rect x="4" y="10" width="19" height="14" fill="#e8a3ad66" /><rect x="27" y="10" width="19" height="14" fill="#e9c46a55" />
+          </g>
+        ))}
+      </svg>
+    );
+  }
+  if (tipo === 'trivia') {
+    // marco de foquitos de concurso con letrero "EN VIVO"
+    const arriba = Array.from({ length: 24 }, (_, i) => 18 + i * 14);
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 76" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <g className="nota-pentagrama" style={{ animationDelay: '.15s' }}>
+          <path d="M10 6 H350" stroke="#3a3358" strokeWidth="3" strokeLinecap="round" />
+          {arriba.map((x, i) => <circle key={i} className="foco-tv" style={{ animationDelay: `${(i % 3) * 0.25}s` }} cx={x} cy="6" r="3" fill={['#f5c443', '#ff6f61', '#34c3b5'][i % 3]} />)}
+        </g>
+        <g className="nota-pentagrama en-vivo" style={{ animationDelay: '.5s' }} transform="translate(296 18)">
+          <rect width="52" height="18" rx="9" fill="#ff3b5c" />
+          <circle className="punto-vivo" cx="10" cy="9" r="3.4" fill="#fff" />
+          <text x="31" y="13" textAnchor="middle" fontSize="9" fill="#fff" fontFamily="Bungee, sans-serif">EN VIVO</text>
+        </g>
+        {[[22, 22, '#8c6cf0', -12], [52, 30, '#f5c443', 10]].map(([x, y, c, g], j) => (
+          <g key={j} className="nota-pentagrama" style={{ animationDelay: `${0.3 + j * 0.15}s` }} transform={`translate(${x} ${y}) rotate(${g})`}>
+            <circle r="11" fill={c} /><text y="6" textAnchor="middle" fontSize="15" fill="#fff" fontFamily="Bungee, sans-serif">?</text>
           </g>
         ))}
       </svg>

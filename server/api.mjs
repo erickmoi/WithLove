@@ -40,6 +40,7 @@ function regaloPublico(cfg, dia, est = {}) {
     elegirFecha: !!g.elegirFecha,
     eleccion: est.eleccion || null,
     canje: est.canje || null,
+    puntaje: est.puntaje || null,
   };
 }
 
@@ -164,6 +165,24 @@ async function abrirDia(req, sesion, n) {
   return json({ ok: true, regalo: regaloPublico(cfg, dia, nuevo) });
 }
 
+// Sara termina la trivia: se guarda su puntaje (el primero y el mejor)
+async function puntuarDia(req, sesion, n) {
+  if (sesion.rol !== 'sara') return error('Solo Sara puede jugar', 403);
+  const { aciertos, total } = await req.json().catch(() => ({}));
+  const a = Math.max(0, Math.min(50, Number(aciertos) | 0));
+  const t = Math.max(1, Math.min(50, Number(total) | 0));
+  const [cfg, est] = await Promise.all([cargarConfig(), cargarEstado()]);
+  if (estadoDia(cfg, n, est[n]) !== 'abierto') return error('Primero abre el sobre', 403);
+  const previo = est[n].puntaje;
+  const intento = { aciertos: Math.min(a, t), total: t, at: ahora() };
+  const puntaje = previo
+    ? { ...previo, intentos: (previo.intentos || 1) + 1, mejor: Math.max(previo.mejor ?? previo.aciertos, intento.aciertos), ultimo: intento }
+    : { ...intento, intentos: 1, mejor: intento.aciertos };
+  est[n] = { ...est[n], puntaje };
+  await guardar('estado', est);
+  return json({ ok: true, puntaje });
+}
+
 // Sara cobra un vale (masaje, etc.): queda registrado con fecha y hora
 async function canjearDia(sesion, n) {
   if (sesion.rol !== 'sara') return error('Solo Sara puede cobrar el vale', 403);
@@ -218,7 +237,7 @@ function limpiarDia(n, d) {
     fisico: { tiene: !!d.fisico?.tiene, pista: txt(d.fisico?.pista, 500), imagen: typeof d.fisico?.imagen === 'string' ? d.fisico.imagen : null },
     nota: txt(d.nota, 2000), // solo la ve Erick
     paraClaude: txt(d.paraClaude, 3000), // lo que Erick le pide a Claude para la escena
-    ambiente: ['clasico', 'flores', 'corazones', 'carta', 'musica', 'tratamiento', 'tiempo', 'razones', 'masaje', 'playlist', 'cine', 'gracias', 'estrellas', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
+    ambiente: ['clasico', 'flores', 'corazones', 'carta', 'musica', 'tratamiento', 'tiempo', 'razones', 'masaje', 'playlist', 'cine', 'gracias', 'trivia', 'estrellas', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
     origen: { reto: txt(d.origen?.reto, 60), regalo: txt(d.origen?.regalo, 60) },
   };
 }
@@ -496,6 +515,7 @@ async function rutear(req) {
     if (r2 === 'abrir' && req.method === 'POST') return abrirDia(req, sesion, n);
     if (r2 === 'eleccion' && req.method === 'POST') return elegirDia(req, sesion, n);
     if (r2 === 'canje' && req.method === 'POST') return canjearDia(sesion, n);
+    if (r2 === 'puntaje' && req.method === 'POST') return puntuarDia(req, sesion, n);
   }
   return error('Ruta no encontrada', 404);
 }

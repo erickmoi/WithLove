@@ -177,7 +177,7 @@ function azar(semilla) {
 const ESCALA = [0, 2, 4, 5, 7, 9, 11];
 const PROGRESIONES = [[0, 5, 3, 4], [0, 3, 5, 4], [0, 4, 5, 3], [5, 3, 0, 4], [0, 2, 3, 4], [0, 5, 1, 4], [3, 4, 0, 5], [0, 1, 3, 4]];
 const RITMOS = [[1, 1, 1, 1], [2, 1, 1], [1, 1, 2], [1.5, 0.5, 2], [1, 0.5, 0.5, 2], [2, 2], [1, 1, 1, 0.5, 0.5], [0.5, 0.5, 1, 2]];
-const TIMBRE_AMB = { cine: 'marimba', gracias: 'cajita', playlist: 'piano', masaje: 'campana', razones: 'piano', flores: 'cajita', carta: 'piano', tratamiento: 'marimba', tiempo: 'cajita', estrellas: 'campana', navidad: 'campana', anonuevo: 'campana', corazones: 'cajita' };
+const TIMBRE_AMB = { trivia: 'marimba', cine: 'marimba', gracias: 'cajita', playlist: 'piano', masaje: 'campana', razones: 'piano', flores: 'cajita', carta: 'piano', tratamiento: 'marimba', tiempo: 'cajita', estrellas: 'campana', navidad: 'campana', anonuevo: 'campana', corazones: 'cajita' };
 // Días cuya pieza fue escrita a mano para su ambientación
 const FIRMA = { 1: 'flores', 2: 'carta', 4: 'tratamiento', 5: 'tiempo', 16: 'navidad', 23: 'anonuevo' };
 
@@ -275,4 +275,58 @@ export function sonidoRebobinar(atras = true) {
   o.connect(f); f.connect(g); g.connect(salida);
   o.start(t); o.stop(t + 1.25);
   nota(84, t + 1.2, 0.2, 'marimba', 0.5, salida); // clic al detenerse
+}
+
+// ===== Concurso (trivia) =====
+export function sonidoAcierto() {
+  if (!ctx || !salida || !sonidoActivo()) return;
+  const t = ctx.currentTime + 0.02;
+  [76, 80, 83, 88].forEach((m, i) => nota(m, t + i * 0.08, 0.45, 'marimba', 0.8, salida));
+  nota(100, t + 0.34, 0.6, 'cajita', 0.3, salida);
+}
+export function sonidoFallo() {
+  if (!ctx || !salida || !sonidoActivo()) return;
+  const t = ctx.currentTime;
+  const g = ctx.createGain();
+  const f = ctx.createBiquadFilter();
+  f.type = 'lowpass'; f.frequency.value = 900;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.08, t + 0.03);
+  g.gain.setValueAtTime(0.08, t + 0.42);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+  [110, 116.5].forEach((hz) => {
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth'; o.frequency.value = hz;
+    o.connect(f); o.start(t); o.stop(t + 0.62);
+  });
+  f.connect(g); g.connect(salida);
+}
+export function sonidoTic() {
+  if (!ctx || !salida || !sonidoActivo()) return;
+  const t = ctx.currentTime + 0.01;
+  nota(84, t, 0.18, 'cajita', 0.5, salida);
+  nota(91, t + 0.06, 0.22, 'cajita', 0.4, salida);
+}
+// Fanfarria + aplausos (ruido en ráfagas). Con pocos aciertos, una fanfarria más modesta.
+export function sonidoAplausos(pct = 1) {
+  if (!ctx || !salida || !sonidoActivo()) return;
+  const t = ctx.currentTime + 0.05;
+  const fanfarria = pct >= 0.7 ? [72, 76, 79, 84, 79, 84] : [72, 76, 79, 76];
+  fanfarria.forEach((m, i) => { nota(m, t + i * 0.13, i === fanfarria.length - 1 ? 0.9 : 0.25, 'marimba', 0.9, salida); nota(m - 12, t + i * 0.13, 0.3, 'piano', 0.4, salida); });
+  const largo = 2.4;
+  const buf = ctx.createBuffer(1, ctx.sampleRate * largo, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let k = 0; k < d.length; k++) {
+    const s = k / ctx.sampleRate;
+    const palmas = Math.max(0, Math.sin(s * 70 + Math.sin(s * 13) * 3)) ** 6; // ráfagas irregulares
+    d[k] = (Math.random() * 2 - 1) * (0.35 + palmas) * Math.min(1, s * 3) * Math.max(0, 1 - s / largo);
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const f = ctx.createBiquadFilter();
+  f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.7;
+  const g = ctx.createGain();
+  g.gain.value = pct >= 0.4 ? 0.12 : 0.06;
+  src.connect(f); f.connect(g); g.connect(salida);
+  src.start(t + 0.5);
 }

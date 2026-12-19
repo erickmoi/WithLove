@@ -52,6 +52,7 @@ function conPlantilla(d, p) {
 const AYUDA_MENSAJE = {
   razones: { texto: 'Una razón por línea. Lo que quieras fuera del frasco (saludo o descripción) va antes: numera las razones (1., 2.…) o pon una línea con --- después de la descripción.', ejemplo: 'Mi amor:\nHice este frasco para ti…\n---\n1. Tu risa…\n2. …' },
   gracias: { texto: 'Un “gracias” por línea (hasta 20): cada uno va en un farolito que ella suelta al cielo. El saludo va antes: numera los motivos (1., 2.…) o pon una línea con --- después del saludo.', ejemplo: 'Mi amor:\nHoy solo quiero darte las gracias…\n---\n1. Gracias por cuidarme cuando me enfermo\n2. Gracias por…' },
+  trivia: { texto: 'Cada pregunta en su línea; abajo sus opciones: la correcta empieza con * y las demás con -. Una línea con > es tu comentario al responder. Lo que va antes de --- es la bienvenida. Al final: “Premio:” y, si quieres, “Meta: 7” (aciertos para ganar).', ejemplo: '¡Bienvenida al concurso!\n---\n¿Cuál es mi comida favorita?\n* Pupusas revueltas\n- Pizza\n- Sushi\n> Con curtido, obvio.\n\nPremio: Una cena donde tú quieras\nMeta: 7' },
   cine: { texto: 'Las líneas “Película:”, “Fecha:”, “Hora:”, “Cine:”, “Sala:” o “Asientos:” van al boleto (si no pones película, dice “Tú eliges 🍿”). Lo demás sale como la nota de la película.', ejemplo: 'Película: (la que tú quieras)\nHora: 7:30 p. m.\nCine: Cinemark Multiplaza\nEsta noche la pantalla grande es nuestra…' },
 };
 
@@ -310,6 +311,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
           enviar={(respuesta) => api('admin', `/admin/preview/${d.n}`, { method: 'POST', body: { respuesta } })}
           elegir={async (datos) => ({ eleccion: datos })}
           canjear={async () => ({ canje: { at: Date.now() } })}
+          puntuar={async (p) => ({ puntaje: p })}
           onCerrar={() => setPreview(false)}
         />
       )}

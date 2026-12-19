@@ -1,6 +1,84 @@
 // Días con escena hecha por Claude. Si Erick todavía no escribió el contenido,
 // se usa este texto de base para que la animación nunca se vea vacía.
 export const ESCENAS_CLAUDE = {
+  11: {
+    titulo: '¿Cuánto me conoces?', tipo: 'Juego', ambiente: 'trivia',
+    mensaje: `¡Bienvenida al concurso más importante del año!
+Hoy la concursante eres tú y el tema soy yo. 10 preguntas, 10 puntos cada una.
+Si aciertas 7 o más, te llevas el premio mayor.
+---
+¿Qué día empezó oficialmente lo nuestro?
+* 10 de diciembre de 2024
+- 14 de febrero de 2025
+- 24 de diciembre de 2024
+- 1 de enero de 2025
+> El mejor día de mi vida, y lo sabes.
+
+Si me pierdes un domingo en la casa, ¿dónde me encuentras?
+* En la compu, armando alguna app
+- Dormido en el sillón
+- En la cocina buscando qué comer
+- Viendo series
+> Culpable. Esta app también salió de ahí.
+
+¿Cuál es mi comida favorita?
+* Pupusas revueltas
+- Pizza
+- Hamburguesa
+- Sushi
+> Con curtido y bastante salsa, obvio.
+
+¿Qué me pone de mal humor más rápido?
+* Tener hambre
+- Que me despierten
+- El tráfico
+- Perder un juego
+> Hangry es mi segundo nombre.
+
+¿Qué es lo primero que hago al despertar?
+* Revisar el celular
+- Ir por café
+- Quedarme 5 minutos más
+- Darte los buenos días
+> Ya sé, ya sé… mejor darte los buenos días.
+
+¿Qué fue lo primero que me gustó de ti?
+* Tu sonrisa
+- Tus ojos
+- Tu forma de hablar
+- Tu risa
+> Y sigue siendo lo primero que busco cada día.
+
+¿Cuál es mi plan perfecto de fin de semana?
+* Quedarnos en casa con película y comida
+- Ir a la playa
+- Salir a bailar
+- Un viaje sorpresa
+> Contigo cualquier plan es perfecto, pero ese gana.
+
+¿Qué canción me recuerda a ti?
+* La que te dediqué en el día 3
+- Ninguna, soy de piedra
+- Todas las de amor
+- Las de la playlist del día 8
+> Pregunta trampa: todas me recuerdan a ti.
+
+¿Qué es lo que más me da miedo?
+* Perderte
+- Las cucarachas voladoras
+- Las alturas
+- Hablar en público
+> Lo demás se arregla. Eso no.
+
+¿Qué es lo que más me gusta de nosotros?
+* Que nos reímos de todo
+- Que nunca peleamos
+- Que nos gusta lo mismo
+- Que somos iguales
+> Hasta en los días feos encontramos de qué reírnos.
+
+Premio: Una cena donde tú quieras. Yo invito, tú eliges, sin ver precios.`,
+  },
   9: {
     titulo: 'Noche de cine', tipo: 'Experiencia', ambiente: 'cine',
     mensaje: 'Película: La que tú elijas\nHora: 7:30 p. m.\nHoy la pantalla grande es nuestra. Palomitas grandes, tu bebida favorita y mi mano para cuando dé miedo (o para cuando no).\nTú eliges la película; yo solo pongo el abrazo.',

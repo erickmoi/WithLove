@@ -18,6 +18,7 @@ import '@fontsource/marcellus/400.css';
 import '@fontsource/shrikhand/400.css';
 import '@fontsource/gochi-hand/400.css';
 import '@fontsource/limelight/400.css';
+import '@fontsource/bungee/400.css';
 import '@fontsource/sacramento/400.css';
 import '@fontsource/cormorant-garamond/500-italic.css';
 import '@fontsource/cormorant-garamond/600.css';

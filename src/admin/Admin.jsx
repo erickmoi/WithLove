@@ -239,6 +239,7 @@ function ActividadVista({ datos, onRecargar }) {
               </div>
             </div>
             {e.canje && <p className="aviso" style={{ marginTop: 10 }}>{ambienteDe(d.n, d.ambiente) === 'cine' ? <>🎟️ <strong>¡Usó su boleto de cine!</strong></> : <>💆‍♀️ <strong>¡Cobró su vale!</strong></>} {fechaHora(e.canje.at)}</p>}
+            {e.puntaje && <p className="aviso" style={{ marginTop: 10 }}>🏆 <strong>Trivia: {e.puntaje.aciertos} de {e.puntaje.total}</strong>{e.puntaje.intentos > 1 ? ` · jugó ${e.puntaje.intentos} veces, su mejor: ${e.puntaje.mejor}` : ''} · {fechaHora(e.puntaje.at)}</p>}
             {e.eleccion && (
               <p className="aviso" style={{ marginTop: 10 }}>📅 <strong>Eligió su día:</strong> {fechaCorta(e.eleccion.fecha)}{e.eleccion.deseos ? ` · “${e.eleccion.deseos}”` : ''}</p>
             )}

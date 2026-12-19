@@ -739,3 +739,110 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .pin-botones { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: flex; gap: 2px; }
 .pin-botones .ver-pin { position: static; transform: none; }
 .teclado-pin { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: .04em; color: var(--sub); }
+
+/* ===== Ambientación ¿Cuánto me conoces?: concurso de TV ===== */
+.hoja.amb-trivia { --amb-tinta: #3a2d7a; --tv-oro: #f5c443; --tv-coral: #ff6f61; --tv-menta: #34c3b5; --tv-lila: #8c6cf0; --tv-noche: #221c45; --t-tv: 'Bungee', 'Shrikhand', sans-serif;
+  background: radial-gradient(120% 45% at 50% 0%, #e9e3ff 0%, #f7f3ff 45%, var(--card) 78%); }
+:root[data-theme='oscuro'] .hoja.amb-trivia { --amb-tinta: #f5c443; background: radial-gradient(120% 45% at 50% 0%, #2c2160 0%, #19152e 50%, var(--card) 82%); }
+.amb-trivia h2 { font-family: var(--t-tv); font-weight: 400; font-size: 28px; color: var(--amb-tinta); line-height: 1.15; letter-spacing: .01em; }
+.amb-trivia .chip { background: #e6dfff; color: #3a2d7a; }
+.foco-tv { animation: foco-tv .75s steps(2, jump-none) infinite; }
+@keyframes foco-tv { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.punto-vivo { animation: palpitar 1.2s ease-in-out infinite; transform-origin: 10px 9px; }
+
+.trivia { position: relative; margin: 18px -4px 4px; scroll-margin-top: 12px; }
+.escenario { position: relative; overflow: hidden; border-radius: 22px; padding: 20px 16px 16px; color: #fff;
+  background: radial-gradient(90% 70% at 50% 0%, #4a3aa8 0%, #2a2163 55%, #17123a 100%); box-shadow: inset 0 0 0 3px #f5c44355, 0 14px 30px #221c4533; }
+.foquitos { position: absolute; inset: 7px; display: flex; justify-content: space-between; pointer-events: none; }
+.foquitos i { width: 7px; height: 7px; border-radius: 50%; background: #f5c443; box-shadow: 0 0 8px #f5c443; animation: foco-tv .9s steps(2, jump-none) infinite; }
+.reflector { position: absolute; top: -40px; width: 120px; height: 260px; background: linear-gradient(#ffffff2e, transparent 75%); filter: blur(6px); pointer-events: none; transform-origin: top center; animation: reflector 6s ease-in-out infinite; }
+.reflector.izq { left: -10px; transform: rotate(-24deg); }
+.reflector.der { right: -10px; transform: rotate(24deg); animation-delay: -3s; }
+@keyframes reflector { 0%, 100% { opacity: .5; translate: 0 0; } 50% { opacity: 1; translate: 18px 0; } }
+.marquesina-trivia { position: relative; z-index: 1; text-align: center; margin-top: 4px; }
+.marq-chico { display: block; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #f5c443cc; }
+.marquesina-trivia strong { display: block; font-family: var(--t-tv); font-weight: 400; font-size: clamp(22px, 7vw, 30px); line-height: 1.1; margin-top: 4px;
+  background: linear-gradient(180deg, #fff6c9, #f5c443 60%, #e59a2a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #00000055); animation: marq-entra .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes marq-entra { from { transform: scale(.6) rotate(-4deg); opacity: 0; } }
+.tablero { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.tablero > div { background: #0e0b24; border-radius: 12px; padding: 8px 12px; box-shadow: inset 0 0 0 1px #ffffff1a; display: flex; flex-direction: column; align-items: center; }
+.tablero small { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #ffffffa0; }
+.tablero-num { font-family: var(--t-tv); font-size: 24px; color: #ffb35c; text-shadow: 0 0 10px #ff8c3a88; letter-spacing: .06em; }
+.tablero-puntos .tablero-num { color: #5ff2c4; text-shadow: 0 0 10px #34c3b588; }
+.pasos-trivia { position: relative; z-index: 1; display: flex; justify-content: center; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.pasos-trivia i { width: 10px; height: 10px; border-radius: 50%; background: #ffffff2a; transition: background .3s, transform .3s; }
+.pasos-trivia i.actual { background: #f5c443; transform: scale(1.3); box-shadow: 0 0 8px #f5c443; }
+.pasos-trivia i.bien { background: #34c3b5; }
+.pasos-trivia i.mal { background: #ff6f61; }
+
+.trivia-portada { padding: 18px 4px 4px; animation: aparecer .4s ease both; }
+.trivia-intro p { margin: 0 0 8px; font-size: 16px; line-height: 1.55; text-align: center; }
+.trivia-intro p:first-child { font-family: var(--t-tv); font-size: 17px; color: var(--amb-tinta); line-height: 1.3; }
+.concursante { display: flex; align-items: center; gap: 12px; margin: 16px 0 12px; padding: 12px 14px; border-radius: 16px; background: var(--bg2); border: 1px dashed #8c6cf077; }
+.concursante small, .meta-chip small { display: block; font-size: 11px; color: var(--sub); text-transform: uppercase; letter-spacing: .1em; }
+.concursante strong { font-family: var(--t-tv); font-weight: 400; font-size: 20px; color: var(--amb-tinta); }
+.microfono { font-size: 28px; animation: microfono 2.4s ease-in-out infinite; }
+@keyframes microfono { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+.meta-chip { margin-left: auto; text-align: right; }
+.btn-show { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 58px; margin-top: 6px; border: 0; border-radius: 18px; cursor: pointer;
+  font-family: var(--t-tv); font-size: 18px; color: #2a1d00; background: linear-gradient(180deg, #ffe07a, #f5b62b); box-shadow: 0 6px 0 #c4841a, 0 12px 20px #f5b62b55; transition: transform .12s, box-shadow .12s; animation: latido-show 1.8s ease-in-out infinite; }
+.btn-show:active { transform: translateY(5px); box-shadow: 0 1px 0 #c4841a, 0 4px 10px #f5b62b55; }
+.btn-show.chico { min-height: 50px; font-size: 15px; animation: aparecer .35s ease both; }
+@keyframes latido-show { 0%, 100% { scale: 1; } 50% { scale: 1.025; } }
+
+.trivia-ronda { position: relative; padding-top: 18px; animation: ronda-entra .45s cubic-bezier(.2, 1.2, .4, 1) both; }
+@keyframes ronda-entra { from { opacity: 0; transform: translateX(40px); } }
+.trivia-pregunta { margin: 0 0 14px; font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 22px; line-height: 1.3; text-align: center; color: var(--ink); }
+.trivia-opciones { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.trivia-opciones li { animation: opcion-entra .4s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes opcion-entra { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+.opcion-tv { position: relative; width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 0; border-radius: 14px; cursor: pointer; text-align: left;
+  color: #fff; font-size: 16px; font-weight: 700; line-height: 1.25; box-shadow: 0 4px 0 #0000002e; transition: transform .12s, box-shadow .12s, opacity .3s, filter .3s; }
+.opcion-tv:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #0000002e; }
+.opcion-tv.c0 { background: #e2445c; } .opcion-tv.c1 { background: #2f7de1; } .opcion-tv.c2 { background: #e9a21b; } .opcion-tv.c3 { background: #1fa883; }
+.opcion-tv .forma { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 9px; background: #ffffff2e; font-size: 16px; }
+.opcion-texto { flex: 1; }
+.opcion-tv .marca { font-size: 22px; font-weight: 800; }
+.opcion-tv.apagada { opacity: .35; filter: saturate(.3); }
+.opcion-tv.correcta { background: #13a86b; box-shadow: 0 0 0 3px #fff, 0 0 0 6px #13a86b, 0 0 24px #13a86b99; animation: correcta .6s ease; }
+.opcion-tv.incorrecta { background: #b8283d; animation: sacudir-tv .45s ease; }
+@keyframes correcta { 0% { transform: scale(1); } 40% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes sacudir-tv { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.opcion-tv:disabled { cursor: default; }
+.trivia-veredicto { margin-top: 14px; text-align: center; }
+.veredicto { font-family: var(--t-tv); font-size: 24px; margin: 0 0 10px; animation: veredicto .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.veredicto.bien { color: #13a86b; } .veredicto.mal { color: #d6334a; }
+@keyframes veredicto { from { transform: scale(.4); opacity: 0; } }
+.mas10 { display: inline-block; font-size: 16px; color: #2a1d00; background: #f5c443; border-radius: 99px; padding: 2px 10px; vertical-align: middle; animation: mas10 1s ease both .15s; }
+@keyframes mas10 { 0% { transform: translateY(8px); opacity: 0; } 30% { transform: translateY(-4px); opacity: 1; } 100% { transform: translateY(0); } }
+.globo-erick { position: relative; margin: 4px auto 14px; max-width: 420px; padding: 12px 16px; border-radius: 16px 16px 16px 4px; background: var(--bg2); text-align: left; font-family: 'Kalam', cursive; font-size: 17px; line-height: 1.35; animation: aparecer .4s ease both .2s; }
+.globo-erick small { display: block; font-family: 'Atkinson Hyperlegible', sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--sub); margin-bottom: 2px; }
+
+.lluvia-trivia { position: absolute; inset: -20px 0 auto; height: 0; pointer-events: none; z-index: 3; }
+.lluvia-trivia i { position: absolute; top: 0; width: 8px; height: 14px; border-radius: 2px; animation: lluvia-tv 2s cubic-bezier(.25, .6, .5, 1) both; }
+@keyframes lluvia-tv { 0% { transform: translateY(-10px) rotate(0); opacity: 1; } 100% { transform: translateY(520px) rotate(var(--giro)) rotateY(720deg); opacity: 0; } }
+
+.trivia-final { position: relative; text-align: center; padding: 20px 4px 6px; animation: aparecer .5s ease both; }
+.trofeo { width: 92px; height: 92px; margin: 0 auto 6px; display: grid; place-items: center; border-radius: 50%; color: #b07400; background: radial-gradient(circle at 35% 30%, #fff3b8, #f5c443 60%, #d99a2b); box-shadow: 0 10px 24px #f5b62b66; animation: trofeo 1s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes trofeo { from { transform: scale(0) rotate(-30deg); } }
+.puntaje-grande { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+.puntaje-grande .tablero-num { font-size: 58px; color: var(--amb-tinta); text-shadow: none; }
+.puntaje-grande small { font-size: 14px; color: var(--sub); }
+.aciertos-txt { margin: 0; font-weight: 700; }
+.estrellas-final { display: flex; justify-content: center; gap: 4px; margin: 8px 0 4px; font-size: 30px; }
+.estrellas-final span { color: #ddd6ee; animation: estrella-pop .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+.estrellas-final span.llena { color: #f5c443; text-shadow: 0 0 10px #f5c44399; }
+@keyframes estrella-pop { from { transform: scale(0); } }
+.trivia-final h3 { font-family: var(--t-tv); font-weight: 400; font-size: 22px; color: var(--amb-tinta); margin: 10px 0 4px; }
+.premio-trivia { display: flex; gap: 12px; align-items: center; text-align: left; margin: 16px 0; padding: 14px 16px; border-radius: 16px; border: 2px dashed #f5c443; background: #fff8e1; color: #4a3500; animation: aparecer .5s ease both .8s; }
+.premio-trivia.gano { background: linear-gradient(135deg, #fff3c4, #ffe0b8); box-shadow: 0 0 0 4px #f5c44333; }
+:root[data-theme='oscuro'] .premio-trivia { background: #3a2f12; color: #fbe7b0; }
+.premio-trivia small { display: block; font-size: 12px; opacity: .8; }
+.premio-trivia strong { font-size: 17px; }
+.repaso { margin: 4px 0 14px; text-align: left; }
+.repaso summary { cursor: pointer; font-weight: 700; color: var(--amb-tinta); padding: 8px 0; }
+.repaso ol { margin: 4px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.repaso li span { display: block; font-weight: 700; font-size: 14px; }
+.repaso li small { color: var(--sub); }
+.repaso li.bien small { color: #13a86b; } .repaso li.mal small { color: #d6334a; }
+@media (prefers-reduced-motion: reduce) { .trivia *, .escenario * { animation: none !important; } }

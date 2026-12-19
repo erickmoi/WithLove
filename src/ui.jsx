@@ -113,6 +113,7 @@ const ICONOS = {
   boleto: (c = '#e9c46a') => <g transform="rotate(-14 12 12)"><path d="M2 7h20v3.4a1.8 1.8 0 0 0 0 3.2V17H2v-3.4a1.8 1.8 0 0 0 0-3.2z" fill={c} /><path d="M16 7v10" stroke="#7a1424" strokeDasharray="1.4 1.4" /><path d={CORAZON} fill="#7a1424" transform="translate(5.5 8.6) scale(.28)" /></g>,
   claqueta: () => <g><rect x="2" y="9" width="20" height="13" rx="1.6" fill="#2b2226" /><path d="M2 9 L21 3.6 L22 7.4 L3 12.8z" fill="#2b2226" /><path d="M6 7.9l2.6-.7-1.3 3-2.6.7zM12 6.2l2.6-.7-1.3 3-2.6.7zM18 4.5l2.6-.7-1.3 3-2.6.7z" fill="#f3e7dc" /></g>,
   farol: (c = '#f6a85a') => <g><rect x="8" y="2" width="8" height="2.4" rx="1" fill="#9b5a2a" /><ellipse cx="12" cy="12" rx="8" ry="8.6" fill={c} /><path d="M7 6c-2.6 5-2.6 7 0 12M12 4v16M17 6c2.6 5 2.6 7 0 12" stroke="#ffffff66" strokeWidth=".9" fill="none" /><rect x="8" y="19.6" width="8" height="2.4" rx="1" fill="#9b5a2a" /></g>,
+  interroga: (c = '#8c6cf0') => <g><circle cx="12" cy="12" r="11" fill={c} /><text x="12" y="17.5" textAnchor="middle" fontSize="16" fontWeight="700" fill="#fff" fontFamily="Bungee, sans-serif">?</text></g>,
   luz: (c = '#ffd98a') => <g><circle cx="12" cy="12" r="9" fill={c} opacity=".35" /><circle cx="12" cy="12" r="4" fill={c} /></g>,
   casete: () => <g><rect x="1" y="5" width="22" height="14" rx="2.4" fill="#3c3541" /><rect x="3.5" y="7" width="17" height="6" rx="1.2" fill="#f3e6c9" /><rect x="3.5" y="7" width="17" height="1.8" fill="#e0794f" /><circle cx="8" cy="15.5" r="2" fill="#f6efe2" /><circle cx="16" cy="15.5" r="2" fill="#f6efe2" /></g>,
   disco: () => <g><circle cx="12" cy="12" r="10.5" fill="#2f2a33" /><circle cx="12" cy="12" r="7" fill="none" stroke="#4a4250" /><circle cx="12" cy="12" r="4" fill="#e0794f" /><circle cx="12" cy="12" r="1.2" fill="#2f2a33" /></g>,
@@ -137,6 +138,7 @@ const ESTALLIDOS = {
   masaje: [['hojita', '#9dbca8'], ['burbuja'], ['lavanda'], ['gota', '#e7c98f'], ['hojita', '#b4cfbe'], ['corazon', '#e8a3ad']],
   cine: [['palomita'], ['boleto'], ['claqueta'], ['estrella', '#f2d17a'], ['palomita'], ['corazon', '#b3202f']],
   gracias: [['farol', '#f6a85a'], ['luz'], ['farol', '#e9774f'], ['estrella', '#ffd98a'], ['corazon', '#e8a3ad'], ['luz', '#fff1b8']],
+  trivia: [['interroga', '#8c6cf0'], ['estrella', '#f5c443'], ['interroga', '#ff6f61'], ['destello', '#34c3b5'], ['corazon', '#ff6f61'], ['interroga', '#f5c443']],
   clasico: [['corazon', '#b7505f'], ['destello', '#e9c46a'], ['corazon', '#e8a3ad']],
 };
 
