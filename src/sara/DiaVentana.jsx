@@ -9,6 +9,7 @@ import Razones from './Razones.jsx';
 import Farolitos from './Gracias.jsx';
 import { TelonCine, Palomitas, BoletoCine, NotaCine, partirCine } from './Cine.jsx';
 import Trivia from './Trivia.jsx';
+import TicketDesayuno from './Desayuno.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
@@ -237,7 +238,8 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, vistaPrevia, n }) {
         ) : ambiente === 'cine' ? (
           <NotaCine texto={partirCine(r.mensaje).nota} />
         ) : ambiente === 'trivia' ? (
-          <Trivia texto={r.mensaje} n={n} puntaje={r.puntaje} onPuntaje={puntuar ? (x) => puntuar(x).catch(() => {}) : undefined} vistaPrevia={vistaPrevia} />
+          <Trivia texto={r.mensaje} n={n} puntaje={r.puntaje} onPuntaje={puntuar ? (x) => puntuar(x).catch(() => {}) : undefined} vistaPrevia={vistaPrevia}
+            alFinal={canjear && <TicketDesayuno fecha={r.fecha} n={n} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />} />
         ) : ambiente === 'gracias' ? (
           <Farolitos texto={r.mensaje} n={n} />
         ) : ambiente === 'razones' ? (

@@ -184,12 +184,13 @@ async function puntuarDia(req, sesion, n) {
 }
 
 // Sara cobra un vale (masaje, etc.): queda registrado con fecha y hora
-async function canjearDia(sesion, n) {
+async function canjearDia(req, sesion, n) {
   if (sesion.rol !== 'sara') return error('Solo Sara puede cobrar el vale', 403);
   const [cfg, est] = await Promise.all([cargarConfig(), cargarEstado()]);
   if (estadoDia(cfg, n, est[n]) !== 'abierto') return error('Primero abre el sobre', 403);
   if (est[n].canje) return json({ ok: true, canje: est[n].canje });
-  est[n] = { ...est[n], canje: { at: ahora() } };
+  const { pedido } = await req.json().catch(() => ({}));
+  est[n] = { ...est[n], canje: { at: ahora(), ...(pedido ? { pedido: String(pedido).slice(0, 300) } : {}) } };
   await guardar('estado', est);
   return json({ ok: true, canje: est[n].canje });
 }
@@ -514,7 +515,7 @@ async function rutear(req) {
     if (!r2 && req.method === 'GET') return verDia(sesion, n);
     if (r2 === 'abrir' && req.method === 'POST') return abrirDia(req, sesion, n);
     if (r2 === 'eleccion' && req.method === 'POST') return elegirDia(req, sesion, n);
-    if (r2 === 'canje' && req.method === 'POST') return canjearDia(sesion, n);
+    if (r2 === 'canje' && req.method === 'POST') return canjearDia(req, sesion, n);
     if (r2 === 'puntaje' && req.method === 'POST') return puntuarDia(req, sesion, n);
   }
   return error('Ruta no encontrada', 404);

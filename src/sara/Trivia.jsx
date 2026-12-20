@@ -112,7 +112,7 @@ function Lluvia({ cuantos = 34 }) {
   return <div className="lluvia-trivia" aria-hidden="true">{piezas.map((p, i) => <i key={i} style={{ left: p.left, animationDelay: p.delay, animationDuration: p.dur, background: p.color, '--giro': p.giro }} />)}</div>;
 }
 
-export default function Trivia({ texto, n, puntaje, onPuntaje, vistaPrevia }) {
+export default function Trivia({ texto, n, puntaje, onPuntaje, vistaPrevia, alFinal }) {
   const { intro, preguntas, premio, meta } = useMemo(() => partirTrivia(texto), [texto]);
   const total = preguntas.length;
   const clave = `adviento-trivia-${n}`;
@@ -260,6 +260,7 @@ export default function Trivia({ texto, n, puntaje, onPuntaje, vistaPrevia }) {
                 </div>
               </div>
             )}
+            {alFinal && <div className="trivia-al-final"><p className="eyebrow">Y además, de regalo…</p>{alFinal}</div>}
             <details className="repaso">
               <summary>Repasar respuestas</summary>
               <ol>
