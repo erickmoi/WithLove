@@ -1,6 +1,42 @@
 import { useMemo, useState } from 'react';
 import { Check, ShoppingCart } from 'lucide-react';
 import { sonidoRonroneo, sonidoMiau, sonidoTic, sonidoAcierto } from './sonido.js';
+import gato1 from './img/gato1.jpg';
+import gato2 from './img/gato2.jpg';
+import gato3 from './img/gato3.jpg';
+
+// Los michis de Sara (si Erick sube fotos al día, se usan esas)
+const FOTOS = [
+  { src: gato1, apodo: 'Ojitos azules' },
+  { src: gato2, apodo: 'La pantera' },
+  { src: gato3, apodo: 'El dormilón' },
+];
+
+export function MichisFotos({ nombres = [], imagenes = [] }) {
+  const lista = (imagenes.length ? imagenes.map((src, i) => ({ src, apodo: FOTOS[i]?.apodo || '' })) : FOTOS);
+  const [toque, setToque] = useState({});
+  function mimar(i) {
+    i % 2 ? sonidoRonroneo(1) : sonidoMiau();
+    navigator.vibrate?.(15);
+    setToque((t) => ({ ...t, [i]: (t[i] || 0) + 1 }));
+  }
+  return (
+    <div className="michis-fotos">
+      <p className="eyebrow">Para ellos</p>
+      <div className="michis-fila">
+        {lista.map((g, i) => (
+          <button key={i} className={`michi-polaroid ${toque[i] ? 'tocado' : ''}`} style={{ '--giro': `${[-5, 3, -2, 5][i % 4]}deg`, animationDelay: `${0.2 + i * 0.18}s` }} onClick={() => mimar(i)} aria-label={`Mimar a ${nombres[i] || g.apodo || 'este michi'}`}>
+            <span className="cinta" aria-hidden="true" />
+            <img key={toque[i] || 0} src={g.src} alt={nombres[i] || g.apodo || 'Michi'} loading="lazy" />
+            <span className="michi-nombre">{nombres[i] || g.apodo}</span>
+            {toque[i] > 0 && <span className="purr" key={toque[i]} aria-hidden="true"><i>♥</i><i>♥</i><i>{i % 2 ? 'prrr' : 'miau'}</i></span>}
+          </button>
+        ))}
+      </div>
+      <p className="michis-pista">Tócalos 🐾</p>
+    </div>
+  );
+}
 
 // ===== Día 14 · 23 dic · Vale por comida para los gatitos =====
 

@@ -15,7 +15,7 @@ import LineaTiempo from './Linea.jsx';
 import Voces from './Cercanos.jsx';
 import { ArbolNavidad, RegaloEnvuelto } from './Navidad.jsx';
 import AbreloCuando from './Cuando.jsx';
-import { GatoAcariciable, CuponGatitos, partirGatitos } from './Gatitos.jsx';
+import { GatoAcariciable, CuponGatitos, partirGatitos, MichisFotos } from './Gatitos.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
@@ -210,7 +210,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
       {ambiente !== 'musica' && r.audio && <MiniReproductor src={r.audio} />}
       {ambiente !== 'musica' && r.enlace && embedDe(r.enlace) && <div className="cancion-del-dia"><p className="eyebrow">{ambiente === 'playlist' ? 'Dale play a nuestra playlist' : 'Canción del día'}</p><Incrustado url={r.enlace} auto /></div>}
       {ambiente === 'estrellas' && <MapaEstelar src={r.imagenes?.[0]} />}
-      {ambiente !== 'anio' && (ambiente === 'estrellas' ? r.imagenes?.slice(1) : r.imagenes)?.length > 0 && (
+      {ambiente !== 'anio' && ambiente !== 'gatitos' && (ambiente === 'estrellas' ? r.imagenes?.slice(1) : r.imagenes)?.length > 0 && (
         <div className="galeria">{(ambiente === 'estrellas' ? r.imagenes.slice(1) : r.imagenes).map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>
       )}
       {ambiente === 'musica' && r.audio && <Tocadiscos src={r.audio} etiqueta="Para Sara" />}
@@ -260,6 +260,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
             <>
               <GatoAcariciable nombres={nombres} />
               {nota && <div className="nota-gatitos"><TextoEscrito texto={nota} className="mensaje" firma="Con amor, Erick" /></div>}
+              <MichisFotos nombres={nombres.length > 1 ? nombres : []} imagenes={r.imagenes || []} />
               {canjear && <CuponGatitos nombres={nombres} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
             </>
           );
