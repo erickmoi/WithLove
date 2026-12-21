@@ -1,6 +1,13 @@
 // Días con escena hecha por Claude. Si Erick todavía no escribió el contenido,
 // se usa este texto de base para que la animación nunca se vea vacía.
 export const ESCENAS_CLAUDE = {
+  12: {
+    titulo: 'La noche más larga del año', tipo: 'Digital', ambiente: 'estrellas',
+    mensaje: `Hoy es el solsticio: la noche más larga de todo el año.
+Y pensé en otra noche, una que para mí vale más que todas: el 10 de diciembre de 2024.
+Ese día las estrellas estaban acomodadas exactamente así, sobre nosotros, sin saber que estaban mirando el comienzo de lo más bonito que me ha pasado.
+Si alguna vez dudas de lo nuestro, mira hacia arriba. Ahí quedó escrito.`,
+  },
   11: {
     titulo: '¿Cuánto me conoces?', tipo: 'Juego', ambiente: 'trivia',
     mensaje: `¡Bienvenida al concurso más importante del año!

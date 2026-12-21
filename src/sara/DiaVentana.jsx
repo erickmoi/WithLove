@@ -10,6 +10,7 @@ import Farolitos from './Gracias.jsx';
 import { TelonCine, Palomitas, BoletoCine, NotaCine, partirCine } from './Cine.jsx';
 import Trivia from './Trivia.jsx';
 import TicketDesayuno from './Desayuno.jsx';
+import { NocheLarga, FechaEnEstrellas, MapaEstelar, EstrellasFugaces } from './Cielo.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
@@ -194,14 +195,17 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, vistaPrevia, n }) {
       {r.tipo && !r.especial && <span className="chip" style={{ marginTop: 8 }}>{r.tipo}</span>}
       <h2 style={{ marginTop: 12 }}>{r.titulo}</h2>
       {r.especial === 'Nuestro aniversario' && <ContadorJuntos desde="2024-12-10" hasta={r.fecha} />}
+      {ambiente === 'estrellas' && <EstrellasFugaces n={n} />}
+      {ambiente === 'estrellas' && String(r.fecha || '').slice(5, 10) === '12-21' && <NocheLarga />}
       {ambiente === 'tiempo' && <RelojAmor />}
       {ambiente === 'masaje' && <EscenaSpa />}
       {ambiente === 'playlist' && <Casete />}
       {ambiente === 'cine' && <><TelonCine /><Palomitas /></>}
       {ambiente !== 'musica' && r.audio && <MiniReproductor src={r.audio} />}
       {ambiente !== 'musica' && r.enlace && embedDe(r.enlace) && <div className="cancion-del-dia"><p className="eyebrow">{ambiente === 'playlist' ? 'Dale play a nuestra playlist' : 'Canción del día'}</p><Incrustado url={r.enlace} auto /></div>}
-      {r.imagenes?.length > 0 && (
-        <div className="galeria">{r.imagenes.map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>
+      {ambiente === 'estrellas' && <MapaEstelar src={r.imagenes?.[0]} />}
+      {(ambiente === 'estrellas' ? r.imagenes?.slice(1) : r.imagenes)?.length > 0 && (
+        <div className="galeria">{(ambiente === 'estrellas' ? r.imagenes.slice(1) : r.imagenes).map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>
       )}
       {ambiente === 'musica' && r.audio && <Tocadiscos src={r.audio} etiqueta="Para Sara" />}
       {ambiente === 'musica' && r.enlace && <Incrustado url={r.enlace} auto />}
@@ -244,6 +248,11 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, vistaPrevia, n }) {
           <Farolitos texto={r.mensaje} n={n} />
         ) : ambiente === 'razones' ? (
           <Razones texto={r.mensaje} n={n} />
+        ) : ambiente === 'estrellas' ? (
+          <>
+            <FechaEnEstrellas />
+            <div className="nota-cielo"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" posdata="P. D. Contigo, hasta la noche más larga se me hace corta." /></div>
+          </>
         ) : ambiente === 'tiempo' ? (
           <div className="nota-tiempo"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /></div>
         ) : <p className="mensaje">{r.mensaje}</p>)}
