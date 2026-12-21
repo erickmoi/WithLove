@@ -16,16 +16,17 @@ export const AMBIENTES = [
   { id: 'cine', nombre: 'Noche de cine', desc: 'Telón, palomitas y boleto' },
   { id: 'gracias', nombre: 'Gracias', desc: 'Farolitos que suben al cielo' },
   { id: 'trivia', nombre: '¿Cuánto me conoces?', desc: 'Concurso de TV con puntaje' },
+  { id: 'cercanos', nombre: 'Las voces que te quieren', desc: 'Buzón con videos y audios de su gente' },
   { id: 'anio', nombre: 'Nuestro año', desc: 'Línea de tiempo con fotos y cuenta a 2027' },
   { id: 'estrellas', nombre: 'Noche de estrellas', desc: 'Telescopio, mapa estelar y estrellas fugaces' },
   { id: 'navidad', nombre: 'Navidad', desc: 'Nieve y acebo' },
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 22: 'anio', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 17: 'cercanos', 22: 'anio', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
+const CANTIDAD = { cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
 const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
@@ -60,6 +61,17 @@ function Particula({ tipo, i }) {
         {k === 1 && <g transform={`rotate(${(i * 31) % 50 - 25} 16 16)`}><path d="M4 10 h24 v4 a2 2 0 0 0 0 4 v4 h-24 v-4 a2 2 0 0 0 0 -4z" fill="#e9c46a" /><path d="M20 10 v12" stroke="#7a1424" strokeDasharray="1.6 1.6" /><path d="M12 19c-1.8-1.4-3.2-2.6-3.2-4 0-1 .8-1.8 1.8-1.8.6 0 1.1.3 1.4.8.3-.5.8-.8 1.4-.8 1 0 1.8.8 1.8 1.8 0 1.4-1.4 2.6-3.2 4z" fill="#7a1424" /></g>}
         {k === 2 && <path d="M16 3l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#f2d17a" opacity=".85" />}
         {k === 4 && <g><rect x="5" y="12" width="22" height="14" rx="2" fill="#2b2226" /><path d="M5 12 L27 7 L27 11 L5 16Z" fill="#2b2226" /><path d="M9 11.1 l3 -0.7 l-1.6 3.6 l-3 .7z M16 9.5 l3-.7 -1.6 3.6 -3 .7z M23 7.9 l3-.7 -1.6 3.6 -3 .7z" fill="#f3e7dc" /><rect x="8" y="17" width="16" height="1.6" fill="#f3e7dc66" /></g>}
+      </svg>
+    );
+  }
+  if (tipo === 'cercanos') {
+    const k = i % 3;
+    const c = ['#c8553d', '#2f6f8f', '#7a5c99', '#3f8f6b', '#c08a2b'][i % 5];
+    return (
+      <svg className="particula flotar pastilla" style={s} viewBox="0 0 32 32" aria-hidden="true">
+        {k === 0 && <g><rect x="4" y="8" width="24" height="17" rx="2" fill="#fffaf0" stroke="#e2cfb4" /><path d="M5 9l11 8 11-8" fill="none" stroke="#d6bf9f" strokeWidth="1.4" /><circle cx="16" cy="18" r="2.6" fill={c} /></g>}
+        {k === 1 && <path d="M16 27C9 22 4 18 4 12.5 4 9 6.8 6.5 10 6.5c2.4 0 4.6 1.3 6 3.3 1.4-2 3.6-3.3 6-3.3 3.2 0 6 2.5 6 6 0 5.5-5 9.5-12 14.5z" fill={c} opacity=".85" />}
+        {k === 2 && <g fill="none" stroke={c} strokeWidth="2.4" strokeLinecap="round"><path d="M8 16v0M12 11v10M16 7v18M20 11v10M24 16v0" /></g>}
       </svg>
     );
   }
@@ -238,6 +250,25 @@ export function Guirnalda({ tipo }) {
             <rect width="50" height="34" fill="#2b2226" />
             {[0, 1, 2, 3, 4, 5].map((k) => <g key={k}><rect x={3 + k * 8} y="3" width="4" height="4" rx="1" fill="#f3e7dc" /><rect x={3 + k * 8} y="27" width="4" height="4" rx="1" fill="#f3e7dc" /></g>)}
             <rect x="4" y="10" width="19" height="14" fill="#e8a3ad66" /><rect x="27" y="10" width="19" height="14" fill="#e9c46a55" />
+          </g>
+        ))}
+      </svg>
+    );
+  }
+  if (tipo === 'cercanos') {
+    // cordel de foquitos cálidos con sobres colgando (después de Navidad)
+    const focos = Array.from({ length: 14 }, (_, i) => 12 + i * 26);
+    const sobres = [[46, -6, '#c8553d'], [126, 5, '#2f6f8f'], [206, -4, '#7a5c99'], [286, 6, '#3f8f6b']];
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 78" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <path className="cordel" d="M0 10 Q90 30 180 16 T360 14" fill="none" stroke="#6b4a33" strokeWidth="1.4" />
+        {focos.map((x, i) => <circle key={i} className="foco-calido" style={{ animationDelay: `${(i % 4) * 0.35}s` }} cx={x} cy={14 + Math.sin(i * 0.9) * 5} r="3.4" fill={['#ffcf6b', '#ff9a6b', '#ffe3a3'][i % 3]} />)}
+        {sobres.map(([x, g, c], i) => (
+          <g key={i} className="nota-pentagrama" style={{ animationDelay: `${0.2 + i * 0.15}s` }} transform={`translate(${x} 22) rotate(${g})`}>
+            <line x1="0" y1="-8" x2="0" y2="2" stroke="#6b4a33" strokeWidth="1" />
+            <rect x="-16" y="2" width="32" height="22" rx="2" fill="#fffaf0" stroke="#e2cfb4" />
+            <path d="M-15 3l15 11 15-11" fill="none" stroke="#d6bf9f" strokeWidth="1.3" />
+            <circle cx="0" cy="15" r="3.4" fill={c} />
           </g>
         ))}
       </svg>

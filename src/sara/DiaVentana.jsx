@@ -12,6 +12,7 @@ import Trivia from './Trivia.jsx';
 import TicketDesayuno from './Desayuno.jsx';
 import { NocheLarga, FechaEnEstrellas, MapaEstelar, EstrellasFugaces } from './Cielo.jsx';
 import LineaTiempo from './Linea.jsx';
+import Voces from './Cercanos.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
@@ -249,6 +250,8 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, vistaPrevia, n }) {
           <Farolitos texto={r.mensaje} n={n} />
         ) : ambiente === 'razones' ? (
           <Razones texto={r.mensaje} n={n} />
+        ) : ambiente === 'cercanos' ? (
+          <Voces personas={r.personas || []} mensaje={r.mensaje} n={n} vistaPrevia={vistaPrevia} />
         ) : ambiente === 'anio' ? (
           <LineaTiempo texto={r.mensaje} imagenes={r.imagenes || []} vistaPrevia={vistaPrevia} n={n} favorito={(r.canje?.pedido || '').replace(/^Favorito:\s*/, '')} onFavorito={canjear} />
         ) : ambiente === 'estrellas' ? (

@@ -1,6 +1,12 @@
 // Días con escena hecha por Claude. Si Erick todavía no escribió el contenido,
 // se usa este texto de base para que la animación nunca se vea vacía.
 export const ESCENAS_CLAUDE = {
+  17: {
+    titulo: 'Las voces que te quieren', tipo: 'Digital', ambiente: 'cercanos',
+    mensaje: `Le pedí a tu gente favorita que te dejara un mensaje.
+Todos ellos te quieren, te admiran y agradecen que existas.
+Yo también. Y este último mensaje es el mío: gracias por dejarme ser parte de tu vida.`,
+  },
   22: {
     titulo: 'Nuestro 2026', tipo: 'Digital', ambiente: 'anio',
     mensaje: `Hoy se acaba el año y quise rebobinarlo contigo.

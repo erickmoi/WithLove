@@ -41,6 +41,10 @@ function regaloPublico(cfg, dia, est = {}) {
     eleccion: est.eleccion || null,
     canje: est.canje || null,
     puntaje: est.puntaje || null,
+    personas: (g.personas || []).map((x) => ({
+      nombre: x.nombre, relacion: x.relacion, mensaje: x.mensaje,
+      foto: urlArchivo(x.foto), media: urlArchivo(x.media), tipo: x.tipo, enlace: x.enlace,
+    })),
   };
 }
 
@@ -234,11 +238,20 @@ function limpiarDia(n, d) {
       enlace: /^https?:\/\//.test(g.enlace || '') ? txt(g.enlace, 500) : '',
       enlaceTexto: txt(g.enlaceTexto, 60),
       elegirFecha: !!g.elegirFecha,
+      personas: (Array.isArray(g.personas) ? g.personas : []).slice(0, 24).map((x) => ({
+        nombre: txt(x?.nombre, 60),
+        relacion: txt(x?.relacion, 40),
+        mensaje: txt(x?.mensaje, 600),
+        foto: typeof x?.foto === 'string' ? x.foto : null,
+        media: typeof x?.media === 'string' ? x.media : null,
+        tipo: ['video', 'audio'].includes(x?.tipo) ? x.tipo : null,
+        enlace: /^https?:\/\//.test(x?.enlace || '') ? txt(x.enlace, 500) : '',
+      })).filter((x) => x.nombre || x.media || x.enlace || x.mensaje),
     },
     fisico: { tiene: !!d.fisico?.tiene, pista: txt(d.fisico?.pista, 500), imagen: typeof d.fisico?.imagen === 'string' ? d.fisico.imagen : null },
     nota: txt(d.nota, 2000), // solo la ve Erick
     paraClaude: txt(d.paraClaude, 3000), // lo que Erick le pide a Claude para la escena
-    ambiente: ['clasico', 'flores', 'corazones', 'carta', 'musica', 'tratamiento', 'tiempo', 'razones', 'masaje', 'playlist', 'cine', 'gracias', 'trivia', 'anio', 'estrellas', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
+    ambiente: ['clasico', 'flores', 'corazones', 'carta', 'musica', 'tratamiento', 'tiempo', 'razones', 'masaje', 'playlist', 'cine', 'gracias', 'trivia', 'anio', 'cercanos', 'estrellas', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
     origen: { reto: txt(d.origen?.reto, 60), regalo: txt(d.origen?.regalo, 60) },
   };
 }
@@ -321,6 +334,7 @@ function conUrls(dias, cfg) {
     agregar(d.regalo.audio);
     agregar(d.regalo.video);
     agregar(d.fisico?.imagen);
+    (d.regalo.personas || []).forEach((x) => { agregar(x.foto); agregar(x.media); });
   });
   agregar(cfg.musica);
   return urls;

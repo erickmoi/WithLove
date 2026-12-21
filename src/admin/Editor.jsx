@@ -9,6 +9,7 @@ import { AMBIENTES, ambienteDe } from '../sara/Ambiente.jsx';
 import { partirTrivia } from '../sara/Trivia.jsx';
 import { partirLinea, armarLinea, fijarFotos, FECHAS_ESPECIALES } from '../sara/Linea.jsx';
 import EditorLinea from './EditorLinea.jsx';
+import EditorPersonas from './EditorPersonas.jsx';
 
 const MAX = 24 * 1024 * 1024;
 
@@ -56,6 +57,7 @@ const AYUDA_MENSAJE = {
   razones: { texto: 'Una razón por línea. Lo que quieras fuera del frasco (saludo o descripción) va antes: numera las razones (1., 2.…) o pon una línea con --- después de la descripción.', ejemplo: 'Mi amor:\nHice este frasco para ti…\n---\n1. Tu risa…\n2. …' },
   gracias: { texto: 'Un “gracias” por línea (hasta 20): cada uno va en un farolito que ella suelta al cielo. El saludo va antes: numera los motivos (1., 2.…) o pon una línea con --- después del saludo.', ejemplo: 'Mi amor:\nHoy solo quiero darte las gracias…\n---\n1. Gracias por cuidarme cuando me enfermo\n2. Gracias por…' },
   estrellas: { texto: 'Sube el mapa estelar como PRIMERA imagen: sale dentro de un telescopio que Sara abre. Las demás imágenes van en galería. El mensaje sale como carta escrita debajo de la fecha hecha de estrellas.', ejemplo: 'Hoy es la noche más larga del año…' },
+  cercanos: { texto: 'Este es TU mensaje: sale al final, cuando Sara ya escuchó a todos. Las personas se agregan arriba, cada una con su video o audio.', ejemplo: 'Le pedí a tu gente favorita que te dejara un mensaje…' },
   anio: { texto: 'Cada recuerdo empieza con su fecha o su mes (“14 feb · San Valentín”, “Marzo · Playa”). Debajo, lo que pasó. Opcional: “Lugar: …” y “Foto: 3”. Las fotos se asignan en orden: la foto 1 al primer recuerdo, la 2 al segundo… Lo de antes de --- es la bienvenida y “Cierre: …” es el mensaje final.', ejemplo: 'Hoy se acaba el año y quise rebobinarlo contigo.\n---\nEnero · Nuestro primer viaje\nFuimos a…\nLugar: Suchitoto\n\n14 feb · San Valentín\nCena en…\n\nCierre: Gracias por este año.' },
   trivia: { texto: 'Cada pregunta en su línea; abajo sus opciones: la correcta empieza con * y las demás con -. Una línea con > es tu comentario al responder. Lo que va antes de --- es la bienvenida. Al final: “Premio:” y, si quieres, “Meta: 7” (aciertos para ganar).', ejemplo: '¡Bienvenida al concurso!\n---\n¿Cuál es mi comida favorita?\n* Pupusas revueltas\n- Pizza\n- Sushi\n> Con curtido, obvio.\n\nPremio: Una cena donde tú quieras\nMeta: 7' },
   cine: { texto: 'Las líneas “Película:”, “Fecha:”, “Hora:”, “Cine:”, “Sala:” o “Asientos:” van al boleto (si no pones película, dice “Tú eliges 🍿”). Lo demás sale como la nota de la película.', ejemplo: 'Película: (la que tú quieras)\nHora: 7:30 p. m.\nCine: Cinemark Multiplaza\nEsta noche la pantalla grande es nuestra…' },
@@ -274,6 +276,12 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
 
         <section className="tarjeta form-grid">
           <div className="seccion-cabeza"><h3>El regalo</h3><button className="btn btn-suave btn-chico" onClick={() => setBanco('regalos')}><Library size={15} aria-hidden="true" /> Elegir del banco</button></div>
+          {ambienteDe(d.n, d.ambiente) === 'cercanos' && (
+            <div className="campo">Personas que le dejan un mensaje <small>En el orden en que Sara las verá. Sube el video o audio directo desde tu teléfono.</small>
+              <EditorPersonas personas={g.personas || []} urls={urls} onCambiar={(lista) => set('regalo.personas', lista)}
+                subirArchivo={subirArchivo} registrarUrl={(k, u) => setUrls((x) => ({ ...x, [k]: u }))} toast={toast} />
+            </div>
+          )}
           {ambienteDe(d.n, d.ambiente) === 'anio' ? (
             <EditorLinea texto={g.mensaje} imagenes={g.imagenes} urls={urls} subiendo={subiendo} onCambiar={(t) => set('regalo.mensaje', t)} onSubirFoto={subirParaRecuerdo} />
           ) : (
