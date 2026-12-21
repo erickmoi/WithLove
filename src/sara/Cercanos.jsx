@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Play, Pause, Check, X, Heart, Lock, Video, Mic, ExternalLink } from 'lucide-react';
 import { sonidoTic, sonidoAcierto, sonidoPop, audioCompartido } from './sonido.js';
 import { TextoEscrito } from '../adornos.jsx';
@@ -180,7 +181,7 @@ export default function Voces({ personas = [], mensaje, n = 17, vistaPrevia }) {
         )}
       </div>
 
-      {abierta >= 0 && <Mensaje p={personas[abierta]} i={abierta} oido={oidos.includes(abierta)} onOido={() => marcar(abierta)} onCerrar={() => setAbierta(-1)} />}
+      {abierta >= 0 && createPortal(<Mensaje p={personas[abierta]} i={abierta} oido={oidos.includes(abierta)} onOido={() => marcar(abierta)} onCerrar={() => setAbierta(-1)} />, document.body)}
     </section>
   );
 }

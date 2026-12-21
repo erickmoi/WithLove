@@ -191,6 +191,7 @@ function Calendario({ tema, setTema, onSalir }) {
           elegir={(datos) => api('sara', `/dia/${abierto}/eleccion`, { method: 'POST', body: datos })}
           canjear={(cuerpo) => api('sara', `/dia/${abierto}/canje`, { method: 'POST', body: cuerpo || {} })}
           puntuar={(p) => api('sara', `/dia/${abierto}/puntaje`, { method: 'POST', body: p })}
+          abrirCarta={(emocion) => api('sara', `/dia/${abierto}/carta`, { method: 'POST', body: { emocion } })}
           onAbierto={() => cargar()}
           onCerrar={() => setAbierto(null)}
         />

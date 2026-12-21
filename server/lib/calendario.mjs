@@ -29,7 +29,7 @@ export function diaVacio(n) {
     titulo: '',
     tipo: '',
     reto: { tipo: 'ninguno', pregunta: '', respuestas: [], opciones: [], correcta: 0, pista: '' },
-    regalo: { mensaje: '', revelacion: '', imagenes: [], audio: null, video: null, enlace: '', enlaceTexto: '', elegirFecha: false, personas: [] },
+    regalo: { mensaje: '', revelacion: '', imagenes: [], audio: null, video: null, enlace: '', enlaceTexto: '', elegirFecha: false, personas: [], cartas: [] },
     fisico: { tiene: false, pista: '', imagen: null },
     nota: '',
     paraClaude: '',
@@ -43,7 +43,7 @@ export function estaVacio(d) {
   const g = d.regalo || {};
   const tituloPropio = d.titulo && !TITULOS_RELLENO.has(d.titulo) && !/^Día \d+$/.test(d.titulo);
   return !tituloPropio && !d.origen?.regalo && !d.origen?.reto && !d.reto?.pregunta && !d.ambiente && !d.nota && !d.paraClaude
-    && !g.mensaje && !g.revelacion && !(g.imagenes || []).length && !g.audio && !g.video && !g.enlace && !(g.personas || []).length
+    && !g.mensaje && !g.revelacion && !(g.imagenes || []).length && !g.audio && !g.video && !g.enlace && !(g.personas || []).length && !(g.cartas || []).length
     && !d.fisico?.pista && !d.fisico?.imagen;
 }
 

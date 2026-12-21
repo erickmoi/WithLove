@@ -14,12 +14,13 @@ import { NocheLarga, FechaEnEstrellas, MapaEstelar, EstrellasFugaces } from './C
 import LineaTiempo from './Linea.jsx';
 import Voces from './Cercanos.jsx';
 import { ArbolNavidad, RegaloEnvuelto } from './Navidad.jsx';
+import AbreloCuando from './Cuando.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
 // Ventana de un día: muestra el reto y, al resolverlo, rompe el sello y muestra el regalo.
 // La usan Sara (datos reales) y Erick (vista previa).
-export default function DiaVentana({ n, cargar, enviar, elegir, canjear, puntuar, onCerrar, onAbierto, vistaPrevia = false }) {
+export default function DiaVentana({ n, cargar, enviar, elegir, canjear, puntuar, abrirCarta, onCerrar, onAbierto, vistaPrevia = false }) {
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState('');
   const [fase, setFase] = useState('cargando'); // cargando | reto | abriendo | regalo | error
@@ -94,7 +95,7 @@ export default function DiaVentana({ n, cargar, enviar, elegir, canjear, puntuar
         {fase === 'error' && <p className="aviso aviso-mal">{error}</p>}
         {fase === 'reto' && <Reto reto={datos.reto} enviar={enviar} onAbierto={abierto} />}
         {fase === 'abriendo' && <SelloRompiendose ambiente={ambienteDe(n, datos?.ambiente)} />}
-        {fase === 'regalo' && <Regalo r={datos.regalo} ambiente={amb} elegir={elegir} canjear={canjear} puntuar={puntuar} vistaPrevia={vistaPrevia} n={n} />}
+        {fase === 'regalo' && <Regalo r={datos.regalo} ambiente={amb} elegir={elegir} canjear={canjear} puntuar={puntuar} abrirCarta={abrirCarta} vistaPrevia={vistaPrevia} n={n} />}
       </section>
     </div>
   );
@@ -191,7 +192,7 @@ function Reto({ reto: inicial, enviar, onAbierto }) {
   );
 }
 
-function Regalo({ r, ambiente, elegir, canjear, puntuar, vistaPrevia, n }) {
+function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia, n }) {
   return (
     <article className="regalo" style={{ animation: 'aparecer .45s ease both' }}>
       {ambiente === 'carta' && <SelloPostal fecha={r.fecha} />}
@@ -252,6 +253,8 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, vistaPrevia, n }) {
           <Farolitos texto={r.mensaje} n={n} />
         ) : ambiente === 'razones' ? (
           <Razones texto={r.mensaje} n={n} />
+        ) : ambiente === 'cuando' ? (
+          <AbreloCuando cartas={r.cartas || []} mensaje={r.mensaje} abiertas={r.cartasAbiertas || {}} n={n} vistaPrevia={vistaPrevia} onAbrir={abrirCarta} />
         ) : ambiente === 'navidad' ? (
           <div className="carta-navidad"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" posdata="P. D. Ya quiero que sea la próxima Navidad contigo." /></div>
         ) : ambiente === 'cercanos' ? (

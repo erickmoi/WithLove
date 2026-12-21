@@ -41,6 +41,8 @@ function regaloPublico(cfg, dia, est = {}) {
     eleccion: est.eleccion || null,
     canje: est.canje || null,
     puntaje: est.puntaje || null,
+    cartas: (g.cartas || []).map((x) => ({ emocion: x.emocion, titulo: x.titulo, texto: x.texto, cancion: x.cancion })),
+    cartasAbiertas: est.cartas || {},
     personas: (g.personas || []).map((x) => ({
       nombre: x.nombre, relacion: x.relacion, mensaje: x.mensaje,
       foto: urlArchivo(x.foto), media: urlArchivo(x.media), tipo: x.tipo, enlace: x.enlace,
@@ -187,6 +189,20 @@ async function puntuarDia(req, sesion, n) {
   return json({ ok: true, puntaje });
 }
 
+// Sara abre una carta de "Ábrelo cuando…": Erick ve cuál y cuándo
+async function abrirCarta(req, sesion, n) {
+  if (sesion.rol !== 'sara') return json({ ok: true });
+  const { emocion } = await req.json().catch(() => ({}));
+  if (!/^[a-z]{2,20}$/.test(emocion || '')) return error('Carta no válida');
+  const [cfg, est] = await Promise.all([cargarConfig(), cargarEstado()]);
+  if (estadoDia(cfg, n, est[n]) !== 'abierto') return error('Primero abre el sobre', 403);
+  const cartas = { ...(est[n].cartas || {}) };
+  cartas[emocion] = [...(cartas[emocion] || []), ahora()].slice(-20);
+  est[n] = { ...est[n], cartas };
+  await guardar('estado', est);
+  return json({ ok: true, cartas });
+}
+
 // Sara cobra un vale (masaje, etc.): queda registrado con fecha y hora
 async function canjearDia(req, sesion, n) {
   if (sesion.rol !== 'sara') return error('Solo Sara puede cobrar el vale', 403);
@@ -238,6 +254,12 @@ function limpiarDia(n, d) {
       enlace: /^https?:\/\//.test(g.enlace || '') ? txt(g.enlace, 500) : '',
       enlaceTexto: txt(g.enlaceTexto, 60),
       elegirFecha: !!g.elegirFecha,
+      cartas: (Array.isArray(g.cartas) ? g.cartas : []).slice(0, 16).map((x) => ({
+        emocion: /^[a-z]{2,20}$/.test(x?.emocion || '') ? x.emocion : 'otra',
+        titulo: txt(x?.titulo, 80),
+        texto: txt(x?.texto, 4000),
+        cancion: /^https?:\/\//.test(x?.cancion || '') ? txt(x.cancion, 500) : '',
+      })).filter((x) => x.texto.trim() || x.titulo.trim()),
       personas: (Array.isArray(g.personas) ? g.personas : []).slice(0, 24).map((x) => ({
         nombre: txt(x?.nombre, 60),
         relacion: txt(x?.relacion, 40),
@@ -251,7 +273,7 @@ function limpiarDia(n, d) {
     fisico: { tiene: !!d.fisico?.tiene, pista: txt(d.fisico?.pista, 500), imagen: typeof d.fisico?.imagen === 'string' ? d.fisico.imagen : null },
     nota: txt(d.nota, 2000), // solo la ve Erick
     paraClaude: txt(d.paraClaude, 3000), // lo que Erick le pide a Claude para la escena
-    ambiente: ['clasico', 'flores', 'corazones', 'carta', 'musica', 'tratamiento', 'tiempo', 'razones', 'masaje', 'playlist', 'cine', 'gracias', 'trivia', 'anio', 'cercanos', 'estrellas', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
+    ambiente: ['clasico', 'flores', 'corazones', 'carta', 'musica', 'tratamiento', 'tiempo', 'razones', 'masaje', 'playlist', 'cine', 'gracias', 'trivia', 'anio', 'cercanos', 'cuando', 'estrellas', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
     origen: { reto: txt(d.origen?.reto, 60), regalo: txt(d.origen?.regalo, 60) },
   };
 }
@@ -531,6 +553,7 @@ async function rutear(req) {
     if (r2 === 'eleccion' && req.method === 'POST') return elegirDia(req, sesion, n);
     if (r2 === 'canje' && req.method === 'POST') return canjearDia(req, sesion, n);
     if (r2 === 'puntaje' && req.method === 'POST') return puntuarDia(req, sesion, n);
+    if (r2 === 'carta' && req.method === 'POST') return abrirCarta(req, sesion, n);
   }
   return error('Ruta no encontrada', 404);
 }

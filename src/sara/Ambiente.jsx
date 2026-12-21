@@ -16,6 +16,7 @@ export const AMBIENTES = [
   { id: 'cine', nombre: 'Noche de cine', desc: 'Telón, palomitas y boleto' },
   { id: 'gracias', nombre: 'Gracias', desc: 'Farolitos que suben al cielo' },
   { id: 'trivia', nombre: '¿Cuánto me conoces?', desc: 'Concurso de TV con puntaje' },
+  { id: 'cuando', nombre: 'Ábrelo cuando…', desc: 'Una carta para cada emoción, con su clima' },
   { id: 'cercanos', nombre: 'Las voces que te quieren', desc: 'Buzón con videos y audios de su gente' },
   { id: 'anio', nombre: 'Nuestro año', desc: 'Línea de tiempo con fotos y cuenta a 2027' },
   { id: 'estrellas', nombre: 'Noche de estrellas', desc: 'Telescopio, mapa estelar y estrellas fugaces' },
@@ -23,10 +24,10 @@ export const AMBIENTES = [
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 17: 'cercanos', 22: 'anio', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 13: 'cuando', 17: 'cercanos', 22: 'anio', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
+const CANTIDAD = { cuando: 14, cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
 const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
@@ -63,6 +64,10 @@ function Particula({ tipo, i }) {
         {k === 4 && <g><rect x="5" y="12" width="22" height="14" rx="2" fill="#2b2226" /><path d="M5 12 L27 7 L27 11 L5 16Z" fill="#2b2226" /><path d="M9 11.1 l3 -0.7 l-1.6 3.6 l-3 .7z M16 9.5 l3-.7 -1.6 3.6 -3 .7z M23 7.9 l3-.7 -1.6 3.6 -3 .7z" fill="#f3e7dc" /><rect x="8" y="17" width="16" height="1.6" fill="#f3e7dc66" /></g>}
       </svg>
     );
+  }
+  if (tipo === 'cuando') {
+    const e = ['🌧️', '☀️', '🌙', '🍃', '✨', '💌', '⛈️'][i % 7];
+    return <span className="particula flotar emoji-particula" style={s} aria-hidden="true">{e}</span>;
   }
   if (tipo === 'cercanos') {
     const k = i % 3;
@@ -250,6 +255,23 @@ export function Guirnalda({ tipo }) {
             <rect width="50" height="34" fill="#2b2226" />
             {[0, 1, 2, 3, 4, 5].map((k) => <g key={k}><rect x={3 + k * 8} y="3" width="4" height="4" rx="1" fill="#f3e7dc" /><rect x={3 + k * 8} y="27" width="4" height="4" rx="1" fill="#f3e7dc" /></g>)}
             <rect x="4" y="10" width="19" height="14" fill="#e8a3ad66" /><rect x="27" y="10" width="19" height="14" fill="#e9c46a55" />
+          </g>
+        ))}
+      </svg>
+    );
+  }
+  if (tipo === 'cuando') {
+    // cordel con sobres de colores, uno por emoción
+    const sobres = [[30, '#5b7db1', '🌧️'], [88, '#e0a526', '☀️'], [146, '#7a5c99', '🌙'], [204, '#3f8f6b', '🍃'], [262, '#c8553d', '⛈️'], [320, '#b5487a', '🌟']];
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 78" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <path className="cordel" d="M0 8 Q90 28 180 14 T360 12" fill="none" stroke="#8a6d55" strokeWidth="1.3" />
+        {sobres.map(([x, c, em], i) => (
+          <g key={i} className="nota-pentagrama" style={{ animationDelay: `${0.15 + i * 0.12}s` }} transform={`translate(${x} ${16 + (i % 2) * 4}) rotate(${i % 2 ? 6 : -6})`}>
+            <rect x="-2" y="-7" width="4" height="9" rx="1" fill="#b58a5a" />
+            <rect x="-17" y="2" width="34" height="24" rx="2.5" fill="#fffaf0" stroke={c} strokeWidth="1.4" />
+            <path d="M-16 3l16 12 16-12" fill="none" stroke={c} strokeWidth="1.3" />
+            <text x="0" y="23" textAnchor="middle" fontSize="9">{em}</text>
           </g>
         ))}
       </svg>

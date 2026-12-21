@@ -1,6 +1,12 @@
 // Días con escena hecha por Claude. Si Erick todavía no escribió el contenido,
 // se usa este texto de base para que la animación nunca se vea vacía.
 export const ESCENAS_CLAUDE = {
+  13: {
+    titulo: 'Ábrelo cuando…', tipo: 'Cartas', ambiente: 'cuando',
+    mensaje: `No siempre voy a estar a tu lado en el momento justo.
+Por eso te dejé estas cartas, una para cada cosa que puedas sentir.
+No tienes que abrirlas hoy: guárdalas para cuando las necesites. Van a estar aquí siempre.`,
+  },
   16: {
     titulo: 'Nuestra Navidad', tipo: 'Navidad', ambiente: 'navidad',
     mensaje: `Feliz Navidad, mi amor.
