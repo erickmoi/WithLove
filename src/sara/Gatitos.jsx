@@ -7,9 +7,9 @@ import gato3 from './img/gato3.jpg';
 
 // Los michis de Sara (si Erick sube fotos al día, se usan esas)
 const FOTOS = [
-  { src: gato1, apodo: 'Ojitos azules' },
+  { src: gato1, apodo: 'El gordito' },
   { src: gato2, apodo: 'La pantera' },
-  { src: gato3, apodo: 'El dormilón' },
+  { src: gato3, apodo: 'La consentida' },
 ];
 
 export function MichisFotos({ nombres = [], imagenes = [] }) {

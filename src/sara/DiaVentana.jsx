@@ -15,7 +15,8 @@ import LineaTiempo from './Linea.jsx';
 import Voces from './Cercanos.jsx';
 import { ArbolNavidad, RegaloEnvuelto } from './Navidad.jsx';
 import AbreloCuando from './Cuando.jsx';
-import { GatoAcariciable, CuponGatitos, partirGatitos, MichisFotos } from './Gatitos.jsx';
+import { CuponGatitos, partirGatitos, MichisFotos } from './Gatitos.jsx';
+import GatosJuegan from './GatosJuegan.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
@@ -258,7 +259,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
           const { nombres, nota } = partirGatitos(r.mensaje);
           return (
             <>
-              <GatoAcariciable nombres={nombres} />
+              <GatosJuegan nombres={nombres.length > 1 ? nombres : []} />
               {nota && <div className="nota-gatitos"><TextoEscrito texto={nota} className="mensaje" firma="Con amor, Erick" /></div>}
               <MichisFotos nombres={nombres.length > 1 ? nombres : []} imagenes={r.imagenes || []} />
               {canjear && <CuponGatitos nombres={nombres} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
