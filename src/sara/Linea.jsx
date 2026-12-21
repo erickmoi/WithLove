@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MapPin, Camera, Heart, RotateCcw, X, Sparkles } from 'lucide-react';
-import { sonidoRebobinar, sonidoTic } from './sonido.js';
+import { MapPin, Camera, Heart, RotateCcw, X, Sparkles, Cake, Gem, Star } from 'lucide-react';
+import { sonidoRebobinar, sonidoTic, sonidoAcierto } from './sonido.js';
 
 // ===== Día 22 · 31 de diciembre · Nuestro año en una línea de tiempo =====
 // Formato (lo escribe Erick en el panel):
@@ -25,6 +25,24 @@ function mesDe(fecha) {
   m = f.match(/^\d{4}-(\d{2})/);
   if (m) return Number(m[1]) - 1;
   return MESES.findIndex((mm) => new RegExp(`(^|\\s)${mm.slice(0, 3)}`).test(f.replace(/^\d+\s*(de\s+)?/, ' ')));
+}
+
+function diaDe(fecha) {
+  const f = fecha.toLowerCase();
+  let m = f.match(/^(\d{4})-\d{2}-(\d{2})/);
+  if (m) return Number(m[2]);
+  m = f.match(/^(\d{1,2})\s*(?:de\s+)?[a-z]/) || f.match(/^(\d{1,2})[/.-]\d{1,2}/) || f.match(/[a-z]\.?\s+(\d{1,2})(?!\d)/);
+  return m ? Number(m[1]) : 0;
+}
+
+// Fechas de los dos
+export const FECHAS_ESPECIALES = [
+  { mes: 1, dia: 13, tipo: 'cumple', etiqueta: 'Cumpleaños' },
+  { mes: 2, dia: 29, tipo: 'cumple', etiqueta: 'Cumpleaños' },
+  { mes: 11, dia: 10, tipo: 'aniversario', etiqueta: 'Aniversario' },
+];
+function especialDe(mes, dia) {
+  return FECHAS_ESPECIALES.find((f) => f.mes === mes && f.dia === dia) || null;
 }
 
 export function partirLinea(texto = '') {
@@ -61,13 +79,18 @@ export function partirLinea(texto = '') {
       eventos = bloques.map((b) => ({ fecha: '', titulo: b[0], desc: b.slice(1), lugar: '', foto: 0 }));
     } else if (sep < 0) intro = lineas.filter(Boolean);
   } else if (sep < 0) intro = sueltas;
-  // Fotos: las que se piden con "Foto: N" y, al resto, en orden
+  eventos.forEach((e, i) => {
+    e.mes = e.fecha ? mesDe(e.fecha) : -1;
+    e.dia = e.fecha ? diaDe(e.fecha) : 0;
+    e.orden = i;
+    e.especial = especialDe(e.mes, e.dia);
+  });
+  // En orden de calendario (si todos tienen mes); si no, como los escribió
+  if (eventos.length && eventos.every((e) => e.mes >= 0)) eventos.sort((x, y) => x.mes - y.mes || (x.dia || 0) - (y.dia || 0) || x.orden - y.orden);
+  // Fotos: las que se piden con "Foto: N" y, al resto, en el orden en que se ven
   const usadas = new Set(eventos.filter((e) => e.foto).map((e) => e.foto));
   let sig = 1;
-  eventos.forEach((e) => {
-    if (!e.foto) { while (usadas.has(sig)) sig += 1; e.foto = sig; usadas.add(sig); sig += 1; }
-    e.mes = e.fecha ? mesDe(e.fecha) : -1;
-  });
+  eventos.forEach((e) => { if (!e.foto) { while (usadas.has(sig)) sig += 1; e.foto = sig; usadas.add(sig); sig += 1; } });
   return { intro, eventos, cierre };
 }
 
@@ -137,7 +160,34 @@ function CuentaAnioNuevo() {
 
 const ICONOS_VACIO = [Heart, Camera, Sparkles];
 
-export default function LineaTiempo({ texto, imagenes = [], vistaPrevia, firma = 'Con amor, Erick' }) {
+// Corazoncitos que salen volando al reaccionar
+function Corazones({ disparo }) {
+  if (!disparo) return null;
+  return <span className="corazones-vuelan" key={disparo} aria-hidden="true">{Array.from({ length: 7 }, (_, i) => <i key={i} style={{ '--x': `${(i - 3) * 14}px`, '--d': `${i * 0.05}s` }}>♥</i>)}</span>;
+}
+
+function BarraMeses({ meses, activo, onIr }) {
+  const ref = useRef();
+  useEffect(() => {
+    const el = ref.current?.querySelector('.activo');
+    el?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }, [activo]);
+  return (
+    <nav className="barra-meses" ref={ref} aria-label="Ir a un mes">
+      {meses.map((m) => (
+        <button key={m} className={m === activo ? 'activo' : ''} onClick={() => onIr(m)} aria-current={m === activo}>{MESES[m].slice(0, 3)}</button>
+      ))}
+    </nav>
+  );
+}
+
+export default function LineaTiempo({ texto, imagenes = [], vistaPrevia, firma = 'Con amor, Erick', n = 22, favorito: favInicial, onFavorito }) {
+  const claveAmor = `adviento-linea-amor-${n}`;
+  const [amor, setAmor] = useState(() => { try { return JSON.parse(localStorage.getItem(claveAmor) || '{}'); } catch { return {}; } });
+  const [disparo, setDisparo] = useState({});
+  const [favorito, setFavorito] = useState(favInicial || '');
+  const [mesActivo, setMesActivo] = useState(-1);
+  const [aviso, setAviso] = useState('');
   const { intro, eventos, cierre } = useMemo(() => partirLinea(texto), [texto]);
   const [grande, setGrande] = useState(null);
   const raiz = useRef();
@@ -146,6 +196,38 @@ export default function LineaTiempo({ texto, imagenes = [], vistaPrevia, firma =
   const sobrantes = imagenes.filter((_, i) => !usadas.has(i + 1));
   const conFoto = eventos.filter((e) => imagenes[e.foto - 1]).length;
   const meses = new Set(eventos.map((e) => e.mes).filter((m) => m >= 0)).size;
+
+  const mesesUsados = [...new Set(eventos.map((e) => e.mes).filter((m) => m >= 0))];
+  useEffect(() => {
+    const marcas = raiz.current?.querySelectorAll('[data-mes]');
+    if (!marcas?.length) return;
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) setMesActivo(Number(e.target.dataset.mes)); });
+    }, { rootMargin: '0px 0px -62% 0px' });
+    marcas.forEach((m) => io.observe(m));
+    return () => io.disconnect();
+  }, [texto]);
+
+  function irMes(m) {
+    sonidoTic();
+    setMesActivo(m);
+    raiz.current?.querySelector(`[data-mes="${m}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function reaccionar(clave) {
+    sonidoTic();
+    navigator.vibrate?.(12);
+    setAmor((a) => { const nuevo = { ...a, [clave]: (a[clave] || 0) + 1 }; try { localStorage.setItem(claveAmor, JSON.stringify(nuevo)); } catch { /* nada */ } return nuevo; });
+    setDisparo((d) => ({ ...d, [clave]: Date.now() }));
+  }
+  async function elegirFavorito(e) {
+    const nombre = `${e.fecha}${e.titulo ? ` · ${e.titulo}` : ''}`;
+    if (favorito === nombre) return;
+    sonidoAcierto();
+    setFavorito(nombre);
+    setAviso('¡Guardado! Erick ya sabe cuál es tu recuerdo favorito 💖');
+    setTimeout(() => setAviso(''), 3500);
+    if (!vistaPrevia) { try { await onFavorito?.({ pedido: `Favorito: ${nombre}`, cambiar: true }); } catch { /* sin conexión */ } }
+  }
 
   if (eventos.length === 0) {
     return <div className="linea-sin">{(intro.length ? intro : [texto]).map((l, i) => <p key={i} className="mensaje">{l}</p>)}</div>;
@@ -174,17 +256,25 @@ export default function LineaTiempo({ texto, imagenes = [], vistaPrevia, firma =
         <p className="desliza" aria-hidden="true">Desliza hacia abajo <span>↓</span></p>
       </div>
 
+      {mesesUsados.length > 2 && <BarraMeses meses={mesesUsados} activo={mesActivo} onIr={irMes} />}
+      {aviso && <div className="aviso-favorito" role="status">{aviso}</div>}
       <ol className="linea">
         {eventos.map((e, i) => {
           const src = imagenes[e.foto - 1];
           const Vacio = ICONOS_VACIO[i % ICONOS_VACIO.length];
           const nuevoMes = e.mes >= 0 && (i === 0 || eventos[i - 1].mes !== e.mes);
+          const clave = `${e.fecha}|${e.titulo}`;
+          const nombre = `${e.fecha}${e.titulo ? ` · ${e.titulo}` : ''}`;
+          const esFav = favorito === nombre;
+          const Esp = e.especial?.tipo === 'cumple' ? Cake : Gem;
           return (
-            <li key={i} className={`hito ${i % 2 ? 'der' : 'izq'}`}>
-              {nuevoMes && <Aparece className="mes-marca"><span>{MESES[e.mes]}</span></Aparece>}
+            <li key={i} className={`hito ${i % 2 ? 'der' : 'izq'} ${e.especial ? `especial ${e.especial.tipo}` : ''}`}>
+              {nuevoMes && <div data-mes={e.mes}><Aparece className="mes-marca"><span>{MESES[e.mes]}</span></Aparece></div>}
               <Aparece className="hito-cuerpo">
-                <span className="hito-punto" aria-hidden="true"><i /></span>
-                {e.fecha && <p className="hito-fecha">{e.fecha}</p>}
+                <span className="hito-punto" aria-hidden="true">{e.especial ? <Esp size={11} /> : <i />}</span>
+                {e.especial && <span className="insignia-especial"><Esp size={14} aria-hidden="true" /> {e.especial.etiqueta}</span>}
+                {e.especial && <span className="chispas-especial" aria-hidden="true">{Array.from({ length: 10 }, (_, k) => <i key={k} style={{ '--a': `${k * 36}deg`, '--c': ['#f5c443', '#ff7aa2', '#7fd3ff', '#b69bff', '#7ff0b4'][k % 5] }} />)}</span>}
+                {e.fecha && /\d/.test(e.fecha) && <p className="hito-fecha">{e.fecha}</p>}
                 {src ? (
                   <button className="polaroid" style={{ '--giro': `${((i * 7) % 9) - 4}deg` }} onClick={() => { sonidoTic(); setGrande(src); }} aria-label={`Ver foto: ${e.titulo || e.fecha}`}>
                     <span className="cinta" aria-hidden="true" />
@@ -201,6 +291,16 @@ export default function LineaTiempo({ texto, imagenes = [], vistaPrevia, firma =
                 {e.titulo && <h3 className="hito-titulo">{e.titulo}</h3>}
                 {e.desc.length > 0 && <div className="hito-desc">{e.desc.map((d, k) => <p key={k}>{d}</p>)}</div>}
                 {e.lugar && <p className="hito-lugar"><MapPin size={14} aria-hidden="true" /> {e.lugar}</p>}
+                <div className="hito-acciones">
+                  <button className={`btn-amor ${amor[clave] ? 'con' : ''}`} onClick={() => reaccionar(clave)} aria-label={`Mandar amor a este recuerdo${amor[clave] ? `, llevas ${amor[clave]}` : ''}`}>
+                    <Heart size={16} fill={amor[clave] ? 'currentColor' : 'none'} aria-hidden="true" />
+                    {amor[clave] ? <span className="num">{amor[clave]}</span> : 'Me encanta'}
+                    <Corazones disparo={disparo[clave]} />
+                  </button>
+                  <button className={`btn-fav ${esFav ? 'elegido' : ''}`} onClick={() => elegirFavorito(e)} aria-pressed={esFav}>
+                    <Star size={15} fill={esFav ? 'currentColor' : 'none'} aria-hidden="true" /> {esFav ? 'Mi favorito' : 'Elegir favorito'}
+                  </button>
+                </div>
               </Aparece>
             </li>
           );
@@ -225,6 +325,7 @@ export default function LineaTiempo({ texto, imagenes = [], vistaPrevia, firma =
         <p className="eyebrow">Gracias por este año</p>
         {(cierre || 'Gracias por cada salida, cada risa y cada día normal que contigo se volvió especial. Lo mejor todavía no lo hemos vivido.').split('\n').map((l, i) => <p key={i} className="cierre-texto">{l}</p>)}
         <p className="cierre-firma">{firma}</p>
+        {favorito && <p className="fav-cierre"><Star size={14} fill="currentColor" aria-hidden="true" /> Tu recuerdo favorito: <strong>{favorito}</strong></p>}
         <CuentaAnioNuevo />
         <button className="btn btn-borde rebobinar-anio" onClick={rebobinar}><RotateCcw size={16} aria-hidden="true" /> Rebobinar el año</button>
       </Aparece>

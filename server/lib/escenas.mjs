@@ -6,13 +6,47 @@ export const ESCENAS_CLAUDE = {
     mensaje: `Hoy se acaba el año y quise rebobinarlo contigo.
 ---
 Enero · Empezamos el año juntos
-Cuéntale aquí cómo fue.
+Qué hicimos para recibir el año.
+
+13 feb · ¡Cumpleaños!
+Cómo lo celebramos.
 
 14 feb · San Valentín
-Lugar: …
+Nuestra cita de ese día.
+
+29 mar · ¡Cumpleaños!
+Cómo lo celebramos.
+
+Abril · Título del recuerdo
+Qué pasó este mes.
+
+Mayo · Título del recuerdo
+Qué pasó este mes.
+
+Junio · Título del recuerdo
+Qué pasó este mes.
+
+Julio · Título del recuerdo
+Qué pasó este mes.
+
+Agosto · Título del recuerdo
+Qué pasó este mes.
+
+Septiembre · Título del recuerdo
+Qué pasó este mes.
+
+Octubre · Título del recuerdo
+Qué pasó este mes.
+
+Noviembre · Título del recuerdo
+Qué pasó este mes.
+
+10 dic · Nuestro aniversario
+Dos años juntos, y este calendario empezó.
 
 Cierre: Gracias por este año. Lo mejor todavía no lo hemos vivido.`,
   },
+
   12: {
     titulo: 'La noche más larga del año', tipo: 'Digital', ambiente: 'estrellas',
     mensaje: `Hoy es el solsticio: la noche más larga de todo el año.

@@ -188,8 +188,8 @@ async function canjearDia(req, sesion, n) {
   if (sesion.rol !== 'sara') return error('Solo Sara puede cobrar el vale', 403);
   const [cfg, est] = await Promise.all([cargarConfig(), cargarEstado()]);
   if (estadoDia(cfg, n, est[n]) !== 'abierto') return error('Primero abre el sobre', 403);
-  if (est[n].canje) return json({ ok: true, canje: est[n].canje });
-  const { pedido } = await req.json().catch(() => ({}));
+  const { pedido, cambiar } = await req.json().catch(() => ({}));
+  if (est[n].canje && !(cambiar && pedido)) return json({ ok: true, canje: est[n].canje });
   est[n] = { ...est[n], canje: { at: ahora(), ...(pedido ? { pedido: String(pedido).slice(0, 300) } : {}) } };
   await guardar('estado', est);
   return json({ ok: true, canje: est[n].canje });

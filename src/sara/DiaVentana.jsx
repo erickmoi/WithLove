@@ -250,7 +250,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, vistaPrevia, n }) {
         ) : ambiente === 'razones' ? (
           <Razones texto={r.mensaje} n={n} />
         ) : ambiente === 'anio' ? (
-          <LineaTiempo texto={r.mensaje} imagenes={r.imagenes || []} vistaPrevia={vistaPrevia} />
+          <LineaTiempo texto={r.mensaje} imagenes={r.imagenes || []} vistaPrevia={vistaPrevia} n={n} favorito={(r.canje?.pedido || '').replace(/^Favorito:\s*/, '')} onFavorito={canjear} />
         ) : ambiente === 'estrellas' ? (
           <>
             <FechaEnEstrellas />

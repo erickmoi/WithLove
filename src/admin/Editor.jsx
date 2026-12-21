@@ -7,7 +7,7 @@ import { desbloquearSonido } from '../sara/sonido.js';
 import Banco, { aplicarReto, aplicarRegalo } from './Banco.jsx';
 import { AMBIENTES, ambienteDe } from '../sara/Ambiente.jsx';
 import { partirTrivia } from '../sara/Trivia.jsx';
-import { partirLinea } from '../sara/Linea.jsx';
+import { partirLinea, FECHAS_ESPECIALES } from '../sara/Linea.jsx';
 
 const MAX = 24 * 1024 * 1024;
 
@@ -248,7 +248,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
           <div className="seccion-cabeza"><h3>El regalo</h3><button className="btn btn-suave btn-chico" onClick={() => setBanco('regalos')}><Library size={15} aria-hidden="true" /> Elegir del banco</button></div>
           <label className="campo">Mensaje o carta{AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)] && <small style={{ color: 'var(--rosa)' }}>{AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)].texto}</small>}<textarea className="input" rows={AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)] ? 12 : 6} value={g.mensaje} onChange={(e) => set('regalo.mensaje', e.target.value)} placeholder={AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)]?.ejemplo} /></label>
           {ambienteDe(d.n, d.ambiente) === 'trivia' && <RevisionTrivia texto={g.mensaje} />}
-          {ambienteDe(d.n, d.ambiente) === 'anio' && <RevisionLinea texto={g.mensaje} fotos={g.imagenes?.length || 0} />}
+          {ambienteDe(d.n, d.ambiente) === 'anio' && <RevisionLinea texto={g.mensaje} fotos={g.imagenes?.length || 0} onCambiar={(t) => set('regalo.mensaje', t)} />}
 
           <div className="campo">Fotos
             <div className="miniaturas">
@@ -363,9 +363,37 @@ function RevisionTrivia({ texto }) {
 }
 
 // Cómo lee la app la línea de tiempo y qué foto le toca a cada recuerdo
-function RevisionLinea({ texto, fotos }) {
+const MESES_LARGOS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const ABREV = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const PLANTILLA_ESPECIAL = { cumple: '¡Cumpleaños!\nCuéntale cómo lo celebraron.', aniversario: 'Nuestro aniversario\nDos años juntos y este calendario empezó.' };
+
+function agregarBloques(texto, bloques) {
+  const t = (texto || '').replace(/\s+$/, '');
+  const conSep = /^(?:[-_=~*]{3,}|[—–][-—–]*)$/m.test(t);
+  const m = t.match(/\n?\s*(?:cierre|final|para terminar)\s*:[\s\S]*$/i);
+  const cuerpo = m ? t.slice(0, m.index) : t;
+  const cierre = m ? `\n\n${m[0].trim()}` : '';
+  const base = cuerpo.trim() ? `${cuerpo.trim()}${conSep ? '' : '\n---'}` : 'Hoy se acaba el año y quise rebobinarlo contigo.\n---';
+  return `${base}\n\n${bloques.join('\n\n')}${cierre || '\n\nCierre: Gracias por este año. Lo mejor todavía no lo hemos vivido.'}`;
+}
+
+function RevisionLinea({ texto, fotos, onCambiar }) {
   const { eventos, cierre, intro } = partirLinea(texto || '');
   const faltan = eventos.filter((e) => e.foto > fotos);
+  const [mesNuevo, setMesNuevo] = useState(new Date().getMonth());
+  const mesesConEvento = new Set(eventos.map((e) => e.mes));
+  const mesesFaltan = MESES_LARGOS.map((_, i) => i).filter((i) => !mesesConEvento.has(i));
+  const especialesFaltan = FECHAS_ESPECIALES.filter((f) => !eventos.some((e) => e.mes === f.mes && e.dia === f.dia));
+  function completar() {
+    const bloques = [
+      ...especialesFaltan.map((f) => `${f.dia} ${ABREV[f.mes]} · ${PLANTILLA_ESPECIAL[f.tipo]}`),
+      ...mesesFaltan.filter((m) => !especialesFaltan.some((f) => f.mes === m)).map((m) => `${MESES_LARGOS[m]} · Título del recuerdo\nQué pasó ese mes.`),
+    ];
+    if (bloques.length) onCambiar(agregarBloques(texto, bloques));
+  }
+  function agregarUno() {
+    onCambiar(agregarBloques(texto, [`${MESES_LARGOS[mesNuevo]} · Nuevo recuerdo\nQué pasó.\nLugar: `]));
+  }
   return (
     <div className={`aviso ${eventos.length && !faltan.length ? '' : 'aviso-mal'}`} style={{ marginTop: -4 }} role="status">
       {eventos.length === 0 ? (
@@ -383,6 +411,21 @@ function RevisionLinea({ texto, fotos }) {
           {fotos > eventos.length && <p style={{ margin: '6px 0 0', fontSize: 13 }}>Las fotos de más salen al final, en “Y muchos momentos más”.</p>}
         </>
       )}
+      {(mesesFaltan.length > 0 || especialesFaltan.length > 0) && (
+        <p style={{ margin: '8px 0 0', fontSize: 13 }}>
+          {mesesFaltan.length > 0 && <>Meses sin recuerdo: {mesesFaltan.map((m) => MESES_LARGOS[m]).join(', ')}. </>}
+          {especialesFaltan.length > 0 && <>Faltan: {especialesFaltan.map((f) => `${f.etiqueta.toLowerCase()} ${f.dia} ${ABREV[f.mes]}`).join(', ')}.</>}
+        </p>
+      )}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+        {(mesesFaltan.length > 0 || especialesFaltan.length > 0) && <button type="button" className="btn btn-chico" onClick={completar}><Plus size={15} aria-hidden="true" /> Completar meses y fechas especiales</button>}
+        <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+          <select className="input" style={{ width: 'auto', minHeight: 40, padding: '0 8px' }} value={mesNuevo} onChange={(e) => setMesNuevo(Number(e.target.value))} aria-label="Mes del nuevo recuerdo">
+            {MESES_LARGOS.map((m, i) => <option key={m} value={i}>{m}</option>)}
+          </select>
+          <button type="button" className="btn btn-chico btn-borde" onClick={agregarUno}><Plus size={15} aria-hidden="true" /> Agregar recuerdo</button>
+        </span>
+      </div>
     </div>
   );
 }
