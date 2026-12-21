@@ -268,7 +268,7 @@ function limpiarDia(n, d) {
         media: typeof x?.media === 'string' ? x.media : null,
         tipo: ['video', 'audio'].includes(x?.tipo) ? x.tipo : null,
         enlace: /^https?:\/\//.test(x?.enlace || '') ? txt(x.enlace, 500) : '',
-      })).filter((x) => x.nombre || x.media || x.enlace || x.mensaje),
+      })).filter((x) => x.nombre || x.media || x.enlace || x.mensaje || x.foto),
     },
     fisico: { tiene: !!d.fisico?.tiene, pista: txt(d.fisico?.pista, 500), imagen: typeof d.fisico?.imagen === 'string' ? d.fisico.imagen : null },
     nota: txt(d.nota, 2000), // solo la ve Erick

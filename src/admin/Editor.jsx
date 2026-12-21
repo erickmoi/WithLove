@@ -11,6 +11,7 @@ import { partirLinea, armarLinea, fijarFotos, FECHAS_ESPECIALES } from '../sara/
 import EditorLinea from './EditorLinea.jsx';
 import EditorPersonas from './EditorPersonas.jsx';
 import EditorCartas from './EditorCartas.jsx';
+import EditorMichis from './EditorMichis.jsx';
 
 const MAX = 24 * 1024 * 1024;
 
@@ -58,7 +59,7 @@ const AYUDA_MENSAJE = {
   razones: { texto: 'Una razón por línea. Lo que quieras fuera del frasco (saludo o descripción) va antes: numera las razones (1., 2.…) o pon una línea con --- después de la descripción.', ejemplo: 'Mi amor:\nHice este frasco para ti…\n---\n1. Tu risa…\n2. …' },
   gracias: { texto: 'Un “gracias” por línea (hasta 20): cada uno va en un farolito que ella suelta al cielo. El saludo va antes: numera los motivos (1., 2.…) o pon una línea con --- después del saludo.', ejemplo: 'Mi amor:\nHoy solo quiero darte las gracias…\n---\n1. Gracias por cuidarme cuando me enfermo\n2. Gracias por…' },
   estrellas: { texto: 'Sube el mapa estelar como PRIMERA imagen: sale dentro de un telescopio que Sara abre. Las demás imágenes van en galería. El mensaje sale como carta escrita debajo de la fecha hecha de estrellas.', ejemplo: 'Hoy es la noche más larga del año…' },
-  gatitos: { texto: 'Este texto es tu nota. Los michis, sus fotos y el cupón ya están listos (sin nombres). Si subes fotos aquí, se usan en lugar de las que ya puse.', ejemplo: 'Esta vez la comida de nuestros michis va por mi cuenta…' },
+  gatitos: { texto: 'Este texto es tu nota. Los michis y el cupón ya están listos; las fotos de las polaroids se cambian abajo.', ejemplo: 'Esta vez la comida de nuestros michis va por mi cuenta…' },
   cuando: { texto: 'Esta es la introducción que sale arriba de las cartas. Las cartas se escriben abajo, una por emoción.', ejemplo: 'No siempre voy a estar a tu lado en el momento justo…' },
   cercanos: { texto: 'Este es TU mensaje: sale al final, cuando Sara ya escuchó a todos. Las personas se agregan arriba, cada una con su video o audio.', ejemplo: 'Le pedí a tu gente favorita que te dejara un mensaje…' },
   anio: { texto: 'Cada recuerdo empieza con su fecha o su mes (“14 feb · San Valentín”, “Marzo · Playa”). Debajo, lo que pasó. Opcional: “Lugar: …” y “Foto: 3”. Las fotos se asignan en orden: la foto 1 al primer recuerdo, la 2 al segundo… Lo de antes de --- es la bienvenida y “Cierre: …” es el mensaje final.', ejemplo: 'Hoy se acaba el año y quise rebobinarlo contigo.\n---\nEnero · Nuestro primer viaje\nFuimos a…\nLugar: Suchitoto\n\n14 feb · San Valentín\nCena en…\n\nCierre: Gracias por este año.' },
@@ -279,6 +280,12 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
 
         <section className="tarjeta form-grid">
           <div className="seccion-cabeza"><h3>El regalo</h3><button className="btn btn-suave btn-chico" onClick={() => setBanco('regalos')}><Library size={15} aria-hidden="true" /> Elegir del banco</button></div>
+          {ambienteDe(d.n, d.ambiente) === 'gatitos' && (
+            <div className="campo">Fotos de las polaroids <small>Una por michi, en este orden: Draco, Niebla y Neca. Cambia la foto o el pie cuando quieras.</small>
+              <EditorMichis personas={g.personas || []} urls={urls} onCambiar={(lista) => set('regalo.personas', lista)}
+                subirArchivo={subirArchivo} registrarUrl={(k, u) => setUrls((x) => ({ ...x, [k]: u }))} toast={toast} />
+            </div>
+          )}
           {ambienteDe(d.n, d.ambiente) === 'cuando' && (
             <div className="campo">Cartas “Ábrelo cuando…” <small>Una para cada emoción. Ya trae cartas sugeridas: cámbialas por tus palabras.</small>
               <EditorCartas cartas={g.cartas || []} onCambiar={(lista) => set('regalo.cartas', lista)} />
@@ -297,6 +304,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
           )}
           {ambienteDe(d.n, d.ambiente) === 'trivia' && <RevisionTrivia texto={g.mensaje} />}
 
+          {ambienteDe(d.n, d.ambiente) !== 'gatitos' && (
           <div className="campo">{ambienteDe(d.n, d.ambiente) === 'anio' ? <>Todas las fotos subidas <small>Asígnalas en cada recuerdo con “Elegir”. Las que no uses salen al final.</small></> : 'Fotos'}
             <div className="miniaturas">
               {g.imagenes.map((k) => (
@@ -311,6 +319,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
               </label>
             </div>
           </div>
+          )}
 
           <Archivo etiqueta="Audio: canción o nota de voz (suena sola al abrir el sobre)" Icono={Mic} accept="audio/*" clave={g.audio} url={urls[g.audio]} subiendo={subiendo === 'audio'} onSubir={(f) => subir([f], 'audio')} onQuitar={() => quitar('audio', g.audio)} tipo="audio" />
           <Archivo etiqueta="Video (máx. 24 MB)" Icono={Film} accept="video/*" clave={g.video} url={urls[g.video]} subiendo={subiendo === 'video'} onSubir={(f) => subir([f], 'video')} onQuitar={() => quitar('video', g.video)} tipo="video" />

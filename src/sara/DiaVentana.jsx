@@ -261,7 +261,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
             <>
               <GatosJuegan nombres={nombres.length > 1 ? nombres : []} />
               {nota && <div className="nota-gatitos"><TextoEscrito texto={nota} className="mensaje" firma="Con amor, Erick" /></div>}
-              <MichisFotos nombres={nombres.length > 1 ? nombres : []} imagenes={r.imagenes || []} />
+              <MichisFotos personas={r.personas || []} />
               {canjear && <CuponGatitos nombres={nombres} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
             </>
           );

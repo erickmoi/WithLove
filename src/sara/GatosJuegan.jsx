@@ -63,7 +63,7 @@ const FRASES = {
   siamesa: ['♥ prrr ♥', 'miau 💕', '*se frota contigo*', 'más mimos, porfa', 'te quiero 🐾', 'no te vayas…'],
 };
 const frase = (id) => FRASES[id][Math.floor(Math.random() * FRASES[id].length)];
-const MAX_X = 70; // % del ancho: el gato mide ~110 px, así no se sale por la derecha
+const MAX_X = 66; // % del ancho: el gato mide ~110 px, así no se sale por la derecha
 const limitar = (x) => Math.max(1, Math.min(MAX_X, x));
 
 export default function GatosJuegan({ nombres = [] }) {

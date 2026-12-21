@@ -186,3 +186,12 @@ label.btn { cursor: pointer; }
 .tc-emoji { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--color) 16%, var(--card)); font-size: 24px; }
 .tc-emocion { gap: 3px; font-size: 13px; }
 .cartas-agregar { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Fotos de los michis (día 14) */
+.editor-michis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+.em-polaroid { display: grid; gap: 6px; padding: 6px 6px 8px; border-radius: 4px; background: #fffdf7; box-shadow: 0 6px 14px #0000001a; }
+.em-polaroid img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 2px; }
+.em-pie { min-height: 36px; padding: 0 8px; font-family: 'Gochi Hand', 'Kalam', cursive; font-size: 16px; text-align: center; }
+.em-botones { display: grid; gap: 4px; }
+.em-botones .btn { min-height: 34px; padding: 0 6px; font-size: 12px; justify-content: center; }
+@media (max-width: 420px) { .editor-michis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
