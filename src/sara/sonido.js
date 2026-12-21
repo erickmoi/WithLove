@@ -330,3 +330,30 @@ export function sonidoAplausos(pct = 1) {
   src.connect(f); f.connect(g); g.connect(salida);
   src.start(t + 0.5);
 }
+
+// ===== Navidad =====
+export function sonidoCampanas() {
+  if (!ctx || !salida || !sonidoActivo()) return;
+  const t = ctx.currentTime + 0.02;
+  [88, 91, 95, 100, 95, 100, 103].forEach((m, i) => nota(m, t + i * 0.11, 0.9, 'campana', 0.55, salida));
+}
+// Papel de regalo que se rasga: ráfaga de ruido corta y filtrada
+export function sonidoPapel() {
+  if (!ctx || !salida || !sonidoActivo()) return;
+  const t = ctx.currentTime;
+  const largo = 0.32;
+  const buf = ctx.createBuffer(1, ctx.sampleRate * largo, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let k = 0; k < d.length; k++) {
+    const s = k / ctx.sampleRate;
+    d[k] = (Math.random() * 2 - 1) * (Math.random() < 0.3 ? 1 : 0.25) * Math.max(0, 1 - s / largo);
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const f = ctx.createBiquadFilter();
+  f.type = 'highpass'; f.frequency.value = 1400;
+  const g = ctx.createGain();
+  g.gain.value = 0.16;
+  src.connect(f); f.connect(g); g.connect(salida);
+  src.start(t);
+}

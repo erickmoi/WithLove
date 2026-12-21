@@ -1,6 +1,13 @@
 // Días con escena hecha por Claude. Si Erick todavía no escribió el contenido,
 // se usa este texto de base para que la animación nunca se vea vacía.
 export const ESCENAS_CLAUDE = {
+  16: {
+    titulo: 'Nuestra Navidad', tipo: 'Navidad', ambiente: 'navidad',
+    mensaje: `Feliz Navidad, mi amor.
+Si estás leyendo esto, ya es 25 y acabamos de darnos el abrazo de las doce.
+De todos los regalos de este año, el mejor fuiste tú.
+Gracias por llenar mi Navidad de luz, de risas y de ganas de que siempre sea así: juntos.`,
+  },
   17: {
     titulo: 'Las voces que te quieren', tipo: 'Digital', ambiente: 'cercanos',
     mensaje: `Le pedí a tu gente favorita que te dejara un mensaje.

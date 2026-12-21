@@ -1206,3 +1206,68 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .carta-erick .eyebrow { color: #c8553d !important; text-align: center; }
 .carta-erick .mensaje { font-family: 'Fraunces', Georgia, serif; font-size: 17px; line-height: 1.65; }
 @media (prefers-reduced-motion: reduce) { .voces *, .buzon-escena * { animation: none !important; } .sobre-vuela { display: none; } }
+
+/* ===== Nuestra Navidad (día 16 · 25 dic) ===== */
+.hoja.amb-navidad h2 { font-family: 'Parisienne', cursive; font-weight: 400; font-size: 42px; color: #a3242f; line-height: 1.1; }
+:root[data-theme='oscuro'] .hoja.amb-navidad h2 { color: #ff8f8f; }
+.arbol-escena { margin: 8px 0 18px; text-align: center; }
+.arbol-boton { display: block; width: min(76%, 260px); margin: 0 auto; padding: 0; border: 0; background: none; cursor: pointer; }
+.arbol-boton svg { display: block; width: 100%; height: auto; overflow: visible; }
+.luz-arbol { opacity: .22; transition: opacity .3s; }
+.encendido .luz-arbol { opacity: 1; filter: drop-shadow(0 0 4px var(--c)); animation: luz-prende .35s ease both calc(var(--i) * .09s), luz-titila 1.6s ease-in-out infinite calc(1.5s + var(--i) * .17s); }
+@keyframes luz-prende { from { opacity: .2; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes luz-titila { 50% { opacity: .55; } }
+.luz-arbol { transform-box: fill-box; transform-origin: center; }
+.guirnalda-arbol { stroke-dasharray: 220; stroke-dashoffset: 220; opacity: .4; }
+.encendido .guirnalda-arbol { animation: trazar-guirnalda 1.6s ease forwards .3s; opacity: 1; }
+@keyframes trazar-guirnalda { to { stroke-dashoffset: 0; } }
+.estrella-arbol { cursor: pointer; }
+.estrella-arbol path { transform-box: fill-box; transform-origin: center; animation: estrella-llama 1.6s ease-in-out infinite; }
+@keyframes estrella-llama { 50% { transform: scale(1.12) rotate(8deg); } }
+.halo-estrella { opacity: .25; transform-box: fill-box; transform-origin: center; animation: halo 1.6s ease-in-out infinite; }
+.encendido .halo-estrella { opacity: .55; }
+@keyframes halo { 50% { transform: scale(1.35); opacity: .1; } }
+.encendido .estrella-arbol path { animation: none; filter: drop-shadow(0 0 8px #ffd96a); }
+.arbol-pista { margin: 8px 0 0; font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 16px; color: #2f5a3b; animation: aparecer .4s ease both; }
+:root[data-theme='oscuro'] .arbol-pista { color: #9fd6ae; }
+
+.regalo-navidad { margin: 22px 0 10px; text-align: center; }
+.caja-regalo { position: relative; display: block; width: 210px; height: 190px; margin: 0 auto; padding: 0; border: 0; background: none; cursor: pointer; animation: caja-espera 2.6s ease-in-out infinite; }
+@keyframes caja-espera { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-4deg); } 82% { transform: rotate(4deg); } 89% { transform: rotate(-2deg); } }
+.caja-regalo:active { transform: scale(.97); }
+.caja-base { position: absolute; left: 14px; right: 14px; bottom: 0; height: 128px; border-radius: 6px; background: #f3e7dc; box-shadow: inset 0 -10px 0 #0000000d, 0 14px 24px #a3242f33; }
+.caja-tapa { position: absolute; left: 4px; right: 4px; top: 50px; height: 30px; border-radius: 6px; background: #e9dccf; z-index: 3; transition: transform .7s cubic-bezier(.3, 1.4, .4, 1); }
+.papel { position: absolute; bottom: 0; height: 128px; width: calc((100% - 28px) / 3); background: repeating-linear-gradient(45deg, #b8323c 0 14px, #a3242f 14px 28px); z-index: 2; transition: transform .6s cubic-bezier(.5, 0, .7, .4), opacity .6s; }
+.papel::after { content: '✦'; position: absolute; inset: 0; display: grid; place-items: center; color: #ffcf4d55; font-size: 22px; }
+.papel-0 { left: 14px; border-radius: 6px 0 0 6px; } .papel-1 { left: calc(14px + (100% - 28px) / 3); } .papel-2 { left: calc(14px + 2 * (100% - 28px) / 3); border-radius: 0 6px 6px 0; }
+.papel-0.roto { transform: translate(-90px, 40px) rotate(-40deg); opacity: 0; }
+.papel-1.roto { transform: translate(10px, 120px) rotate(25deg); opacity: 0; }
+.papel-2.roto { transform: translate(90px, 40px) rotate(40deg); opacity: 0; }
+.paso-0 .caja-tapa, .paso-1 .caja-tapa, .paso-2 .caja-tapa, .paso-3 .caja-tapa, .paso-4 .caja-tapa { background: repeating-linear-gradient(45deg, #b8323c 0 14px, #a3242f 14px 28px); }
+.paso-4 .caja-tapa { background: #e9dccf; animation: tapa-salta .5s ease-in-out infinite alternate; }
+@keyframes tapa-salta { to { transform: translateY(-6px) rotate(-2deg); } }
+.liston-v, .liston-h { position: absolute; background: linear-gradient(90deg, #d9a63a, #ffd77a, #d9a63a); z-index: 4; transition: transform .5s ease, opacity .5s; }
+.liston-v { left: calc(50% - 9px); width: 18px; top: 50px; bottom: 0; }
+.liston-h { left: 4px; right: 4px; top: 58px; height: 14px; }
+.mono { position: absolute; left: 50%; top: 18px; width: 0; z-index: 5; transition: transform .6s cubic-bezier(.3, 1.4, .4, 1), opacity .5s; }
+.mono i { position: absolute; top: 0; width: 46px; height: 34px; border: 9px solid #e9b54a; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
+.mono i:first-child { right: 4px; transform: rotate(-18deg); } .mono i:nth-child(2) { left: 4px; transform: rotate(18deg); }
+.mono b { position: absolute; left: -10px; top: 18px; width: 20px; height: 20px; border-radius: 6px; background: #d9a63a; }
+.paso-1 .mono, .paso-2 .mono, .paso-3 .mono, .paso-4 .mono { transform: translate(60px, -40px) rotate(60deg); opacity: 0; }
+.paso-1 .liston-v, .paso-2 .liston-v, .paso-3 .liston-v, .paso-4 .liston-v { transform: scaleY(0); opacity: 0; }
+.paso-1 .liston-h, .paso-2 .liston-h, .paso-3 .liston-h, .paso-4 .liston-h { transform: scaleX(0); opacity: 0; }
+.regalo-pista { margin: 12px 0 0; font-weight: 700; color: #a3242f; animation: aparecer .35s ease both; }
+:root[data-theme='oscuro'] .regalo-pista { color: #ff9a9a; }
+.regalo-sorpresa { position: relative; padding: 20px 16px 16px; border-radius: 20px; background: linear-gradient(160deg, #fff6e6, #ffe6e6); color: #4a1f1f; box-shadow: 0 14px 30px #a3242f26; animation: sorpresa-sale .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+:root[data-theme='oscuro'] .regalo-sorpresa { background: linear-gradient(160deg, #3c2a1a, #3d1f24); color: #ffe9d6; }
+@keyframes sorpresa-sale { from { transform: scale(.4) translateY(40px); opacity: 0; } }
+.regalo-sorpresa .eyebrow { color: #a3242f !important; }
+.destellos-regalo { position: absolute; left: 50%; top: 30px; pointer-events: none; }
+.destellos-regalo i { position: absolute; width: 8px; height: 8px; border-radius: 2px; background: var(--c); opacity: 0; animation: chispa-sale 1.2s cubic-bezier(.2, .8, .3, 1) forwards .1s; }
+.regalo-foto { display: block; width: min(100%, 300px); margin: 10px auto 12px; border-radius: 14px; box-shadow: 0 10px 24px #0003; animation: aparecer .6s ease both .3s; }
+.regalo-texto { display: flex; gap: 8px; align-items: flex-start; justify-content: center; margin: 6px 0 14px; font-family: 'Fraunces', Georgia, serif; font-size: 18px; line-height: 1.5; text-align: left; }
+.regalo-texto svg { flex: none; margin-top: 4px; color: #a3242f; }
+.carta-navidad { position: relative; margin: 10px 0; padding: 22px 18px 16px; border-radius: 14px; background: #fffaf3; color: #3a2a22; border: 1px solid #ecd9c2; box-shadow: 0 12px 26px #2f5a3b1f; }
+.carta-navidad::before { content: ''; position: absolute; top: -14px; left: 50%; width: 46px; height: 28px; translate: -50% 0; background: radial-gradient(circle at 30% 60%, #b8323c 5px, transparent 6px), radial-gradient(circle at 60% 50%, #a3242f 5px, transparent 6px), radial-gradient(ellipse at 20% 40%, #3f6b4a 9px, transparent 10px), radial-gradient(ellipse at 80% 40%, #2f5a3b 9px, transparent 10px); }
+.carta-navidad .mensaje { font-family: 'Fraunces', Georgia, serif; font-size: 17px; line-height: 1.65; }
+@media (prefers-reduced-motion: reduce) { .arbol-escena *, .regalo-navidad * { animation: none !important; transition: none !important; } }

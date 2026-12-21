@@ -13,6 +13,7 @@ import TicketDesayuno from './Desayuno.jsx';
 import { NocheLarga, FechaEnEstrellas, MapaEstelar, EstrellasFugaces } from './Cielo.jsx';
 import LineaTiempo from './Linea.jsx';
 import Voces from './Cercanos.jsx';
+import { ArbolNavidad, RegaloEnvuelto } from './Navidad.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
@@ -198,6 +199,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, vistaPrevia, n }) {
       <h2 style={{ marginTop: 12 }}>{r.titulo}</h2>
       {r.especial === 'Nuestro aniversario' && <ContadorJuntos desde="2024-12-10" hasta={r.fecha} />}
       {ambiente === 'estrellas' && <EstrellasFugaces n={n} />}
+      {ambiente === 'navidad' && <ArbolNavidad n={n} />}
       {ambiente === 'estrellas' && String(r.fecha || '').slice(5, 10) === '12-21' && <NocheLarga />}
       {ambiente === 'tiempo' && <RelojAmor />}
       {ambiente === 'masaje' && <EscenaSpa />}
@@ -250,6 +252,8 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, vistaPrevia, n }) {
           <Farolitos texto={r.mensaje} n={n} />
         ) : ambiente === 'razones' ? (
           <Razones texto={r.mensaje} n={n} />
+        ) : ambiente === 'navidad' ? (
+          <div className="carta-navidad"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" posdata="P. D. Ya quiero que sea la próxima Navidad contigo." /></div>
         ) : ambiente === 'cercanos' ? (
           <Voces personas={r.personas || []} mensaje={r.mensaje} n={n} vistaPrevia={vistaPrevia} />
         ) : ambiente === 'anio' ? (
@@ -272,7 +276,8 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, vistaPrevia, n }) {
         </a>
       )}
       {r.revelacion && <div className="revelacion"><Sparkles size={18} aria-hidden="true" /><span>{r.revelacion}</span></div>}
-      {r.fisico && (
+      {ambiente === 'navidad' && <RegaloEnvuelto fisico={r.fisico} n={n} />}
+      {r.fisico && ambiente !== 'navidad' && (
         <div className="fisico">
           <div className="fisico-fila">
             <Gift size={22} aria-hidden="true" />
@@ -289,7 +294,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, vistaPrevia, n }) {
         </div>
       )}
       {ambiente === 'flores' && <AlVerse><PilaPetalos /></AlVerse>}
-      {!r.mensaje && !r.imagenes?.length && !r.audio && !r.video && !r.enlace && !r.revelacion && !r.fisico && (
+      {ambiente !== 'navidad' && !r.mensaje && !r.imagenes?.length && !r.audio && !r.video && !r.enlace && !r.revelacion && !r.fisico && (
         <p className="aviso">Este regalo aún no tiene contenido. (Solo tú ves este aviso en la vista previa.)</p>
       )}
     </article>
