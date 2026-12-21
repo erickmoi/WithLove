@@ -138,6 +138,7 @@ const ESTALLIDOS = {
   masaje: [['hojita', '#9dbca8'], ['burbuja'], ['lavanda'], ['gota', '#e7c98f'], ['hojita', '#b4cfbe'], ['corazon', '#e8a3ad']],
   cine: [['palomita'], ['boleto'], ['claqueta'], ['estrella', '#f2d17a'], ['palomita'], ['corazon', '#b3202f']],
   gracias: [['farol', '#f6a85a'], ['luz'], ['farol', '#e9774f'], ['estrella', '#ffd98a'], ['corazon', '#e8a3ad'], ['luz', '#fff1b8']],
+  anio: [['corazon', '#ff7aa2'], ['estrella', '#f5c443'], ['destello', '#7fd3ff'], ['corazon', '#b69bff'], ['estrella', '#ff7aa2'], ['destello', '#f5c443']],
   trivia: [['interroga', '#8c6cf0'], ['estrella', '#f5c443'], ['interroga', '#ff6f61'], ['destello', '#34c3b5'], ['corazon', '#ff6f61'], ['interroga', '#f5c443']],
   clasico: [['corazon', '#b7505f'], ['destello', '#e9c46a'], ['corazon', '#e8a3ad']],
 };

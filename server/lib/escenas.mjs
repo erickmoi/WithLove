@@ -1,6 +1,18 @@
 // Días con escena hecha por Claude. Si Erick todavía no escribió el contenido,
 // se usa este texto de base para que la animación nunca se vea vacía.
 export const ESCENAS_CLAUDE = {
+  22: {
+    titulo: 'Nuestro 2026', tipo: 'Digital', ambiente: 'anio',
+    mensaje: `Hoy se acaba el año y quise rebobinarlo contigo.
+---
+Enero · Empezamos el año juntos
+Cuéntale aquí cómo fue.
+
+14 feb · San Valentín
+Lugar: …
+
+Cierre: Gracias por este año. Lo mejor todavía no lo hemos vivido.`,
+  },
   12: {
     titulo: 'La noche más larga del año', tipo: 'Digital', ambiente: 'estrellas',
     mensaje: `Hoy es el solsticio: la noche más larga de todo el año.

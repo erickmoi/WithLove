@@ -11,6 +11,7 @@ import { TelonCine, Palomitas, BoletoCine, NotaCine, partirCine } from './Cine.j
 import Trivia from './Trivia.jsx';
 import TicketDesayuno from './Desayuno.jsx';
 import { NocheLarga, FechaEnEstrellas, MapaEstelar, EstrellasFugaces } from './Cielo.jsx';
+import LineaTiempo from './Linea.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
@@ -204,7 +205,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, vistaPrevia, n }) {
       {ambiente !== 'musica' && r.audio && <MiniReproductor src={r.audio} />}
       {ambiente !== 'musica' && r.enlace && embedDe(r.enlace) && <div className="cancion-del-dia"><p className="eyebrow">{ambiente === 'playlist' ? 'Dale play a nuestra playlist' : 'Canción del día'}</p><Incrustado url={r.enlace} auto /></div>}
       {ambiente === 'estrellas' && <MapaEstelar src={r.imagenes?.[0]} />}
-      {(ambiente === 'estrellas' ? r.imagenes?.slice(1) : r.imagenes)?.length > 0 && (
+      {ambiente !== 'anio' && (ambiente === 'estrellas' ? r.imagenes?.slice(1) : r.imagenes)?.length > 0 && (
         <div className="galeria">{(ambiente === 'estrellas' ? r.imagenes.slice(1) : r.imagenes).map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>
       )}
       {ambiente === 'musica' && r.audio && <Tocadiscos src={r.audio} etiqueta="Para Sara" />}
@@ -248,6 +249,8 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, vistaPrevia, n }) {
           <Farolitos texto={r.mensaje} n={n} />
         ) : ambiente === 'razones' ? (
           <Razones texto={r.mensaje} n={n} />
+        ) : ambiente === 'anio' ? (
+          <LineaTiempo texto={r.mensaje} imagenes={r.imagenes || []} vistaPrevia={vistaPrevia} />
         ) : ambiente === 'estrellas' ? (
           <>
             <FechaEnEstrellas />
