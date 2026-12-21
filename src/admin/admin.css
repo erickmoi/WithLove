@@ -117,3 +117,36 @@ label.btn { cursor: pointer; }
 .celda-iconos .ok { color: var(--ok); }
 .celda-iconos .falta { color: var(--mal); }
 .punto-hoy { width: 8px; height: 8px; border-radius: 50%; background: var(--rosa); animation: palpitar 1.6s ease-in-out infinite; }
+
+/* Editor por tarjetas de "Nuestro año" */
+.editor-linea { display: grid; gap: 12px; }
+.linea-resumen { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--bg2); font-size: 13.5px; color: var(--sub); }
+.linea-resumen strong { color: var(--ink); }
+.tarjetas-recuerdo { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.tarjeta-recuerdo { display: grid; grid-template-columns: 112px 1fr; gap: 12px; padding: 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); animation: aparecer .25s ease both; }
+.tarjeta-recuerdo.especial { border-color: #e85d8a66; background: linear-gradient(150deg, #fff7ea, #fff0f5); }
+:root[data-theme='oscuro'] .tarjeta-recuerdo.especial { background: linear-gradient(150deg, #33291c, #3a2230); }
+.tr-foto { display: grid; gap: 6px; align-content: start; }
+.tr-foto > img, .tr-sin-foto { width: 112px; aspect-ratio: 4 / 5; border-radius: 6px; object-fit: cover; box-shadow: 0 4px 10px #0000001a; }
+.tr-sin-foto { display: grid; place-content: center; justify-items: center; gap: 4px; border: 2px dashed var(--line); box-shadow: none; color: var(--sub); }
+.tr-sin-foto small { font-size: 11px; }
+.tr-foto-botones { display: flex; flex-wrap: wrap; gap: 4px; }
+.tr-foto-botones .btn { min-height: 34px; padding: 0 8px; font-size: 12.5px; flex: 1; justify-content: center; }
+.tr-galeria { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; padding: 8px; border-radius: 12px; background: var(--bg2); animation: aparecer .2s ease both; }
+.tr-mini { position: relative; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: none; cursor: pointer; aspect-ratio: 1; transition: transform .15s, border-color .2s; }
+.tr-mini:active { transform: scale(.94); }
+.tr-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tr-mini .num { position: absolute; left: 3px; top: 3px; min-width: 18px; padding: 0 4px; border-radius: 6px; background: #000a; color: #fff; font-size: 11px; }
+.tr-mini.elegida { border-color: var(--rosa); }
+.tr-mini.usada { opacity: .45; }
+.tr-check { position: absolute; right: 3px; bottom: 3px; padding: 2px; border-radius: 50%; background: var(--rosa); color: #fff; }
+.tr-campos { display: grid; gap: 8px; min-width: 0; }
+.tr-campos .campo { gap: 4px; font-size: 13px; }
+.tr-fila { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
+.tr-lugar span { display: inline-flex; align-items: center; gap: 4px; }
+.tr-insignia { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; background: #e85d8a; color: #fff; font-size: 12px; font-weight: 700; }
+.tr-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.btn-peligro { background: var(--mal); color: #fff; border: 0; }
+.linea-agregar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.linea-agregar select { width: auto; min-height: 40px; padding: 0 8px; }
+@media (max-width: 420px) { .tarjeta-recuerdo { grid-template-columns: 1fr; } .tr-foto { grid-template-columns: 112px 1fr; align-items: start; } .tr-fila { grid-template-columns: 1fr; } }

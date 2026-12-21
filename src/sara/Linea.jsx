@@ -45,6 +45,26 @@ function especialDe(mes, dia) {
   return FECHAS_ESPECIALES.find((f) => f.mes === mes && f.dia === dia) || null;
 }
 
+// Vuelve a escribir el texto a partir de los recuerdos (lo usa el editor por tarjetas)
+// Para el editor: un recuerdo con foto automática que todavía no existe queda "sin foto"
+export function fijarFotos(datos, total) {
+  return { ...datos, eventos: datos.eventos.map((e) => ({ ...e, foto: e.auto && e.foto > total ? -1 : e.foto, auto: false })) };
+}
+
+export function armarLinea({ intro = [], eventos = [], cierre = '' }) {
+  const partes = [];
+  partes.push((intro.length ? intro.join('\n') : 'Hoy se acaba el año y quise rebobinarlo contigo.') + '\n---');
+  eventos.forEach((e) => {
+    const l = [`${(e.fecha || '').trim() || 'Enero'}${e.titulo?.trim() ? ` · ${e.titulo.trim()}` : ''}`];
+    (Array.isArray(e.desc) ? e.desc : String(e.desc || '').split('\n')).map((x) => x.trim()).filter(Boolean).forEach((x) => l.push(x));
+    if (e.lugar?.trim()) l.push(`Lugar: ${e.lugar.trim()}`);
+    l.push(e.foto > 0 ? `Foto: ${e.foto}` : 'Foto: no');
+    partes.push(l.join('\n'));
+  });
+  if (cierre?.trim()) partes.push(`Cierre: ${cierre.trim()}`);
+  return partes.join('\n\n');
+}
+
 export function partirLinea(texto = '') {
   const lineas = String(texto).replace(/\r/g, '').split('\n').map((l) => l.trim());
   let intro = [];
@@ -60,6 +80,7 @@ export function partirLinea(texto = '') {
     let m;
     if ((m = l.match(/^(?:cierre|final|para terminar)\s*:\s*(.+)$/i))) { cierre = cierre ? `${cierre}\n${m[1]}` : m[1]; actual = null; continue; }
     if (actual && (m = l.match(/^(?:lugar|d[oó]nde)\s*:\s*(.+)$/i))) { actual.lugar = m[1]; continue; }
+    if (actual && (m = l.match(/^fotos?\s*:\s*(no|ninguna|sin foto|0)\s*$/i))) { actual.foto = -1; continue; }
     if (actual && (m = l.match(/^fotos?\s*:\s*(\d+)/i))) { actual.foto = Number(m[1]); continue; }
     if ((m = l.match(FECHA_RE)) && m[1].length <= 30) {
       actual = { fecha: m[1].trim(), titulo: (m[2] || '').trim(), desc: [], lugar: '', foto: 0 };
@@ -88,9 +109,9 @@ export function partirLinea(texto = '') {
   // En orden de calendario (si todos tienen mes); si no, como los escribió
   if (eventos.length && eventos.every((e) => e.mes >= 0)) eventos.sort((x, y) => x.mes - y.mes || (x.dia || 0) - (y.dia || 0) || x.orden - y.orden);
   // Fotos: las que se piden con "Foto: N" y, al resto, en el orden en que se ven
-  const usadas = new Set(eventos.filter((e) => e.foto).map((e) => e.foto));
+  const usadas = new Set(eventos.filter((e) => e.foto > 0).map((e) => e.foto));
   let sig = 1;
-  eventos.forEach((e) => { if (!e.foto) { while (usadas.has(sig)) sig += 1; e.foto = sig; usadas.add(sig); sig += 1; } });
+  eventos.forEach((e) => { if (!e.foto) { while (usadas.has(sig)) sig += 1; e.foto = sig; e.auto = true; usadas.add(sig); sig += 1; } });
   return { intro, eventos, cierre };
 }
 

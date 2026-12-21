@@ -7,7 +7,8 @@ import { desbloquearSonido } from '../sara/sonido.js';
 import Banco, { aplicarReto, aplicarRegalo } from './Banco.jsx';
 import { AMBIENTES, ambienteDe } from '../sara/Ambiente.jsx';
 import { partirTrivia } from '../sara/Trivia.jsx';
-import { partirLinea, FECHAS_ESPECIALES } from '../sara/Linea.jsx';
+import { partirLinea, armarLinea, fijarFotos, FECHAS_ESPECIALES } from '../sara/Linea.jsx';
+import EditorLinea from './EditorLinea.jsx';
 
 const MAX = 24 * 1024 * 1024;
 
@@ -125,9 +126,36 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
     setSubiendo('');
   }
 
+  // Sube una foto y la pone directo en el recuerdo i de la línea de tiempo
+  async function subirParaRecuerdo(f, i, etiqueta) {
+    setSubiendo(etiqueta);
+    try {
+      const r = await subirArchivo(f);
+      setUrls((u) => ({ ...u, [r.clave]: r.url }));
+      setD((p) => {
+        const imagenes = [...p.regalo.imagenes, r.clave];
+        const datos = fijarFotos(partirLinea(p.regalo.mensaje || ''), p.regalo.imagenes.length);
+        const eventos = datos.eventos.map((e, k) => ({ ...e, foto: k === i ? imagenes.length : e.foto }));
+        return { ...p, regalo: { ...p.regalo, imagenes, mensaje: armarLinea({ ...datos, eventos }) } };
+      });
+    } catch (e) {
+      toast(e.message);
+    }
+    setSubiendo('');
+  }
+
   function quitar(destino, clave) {
     const antes = clonar(d);
-    if (destino === 'imagenes') set('regalo.imagenes', d.regalo.imagenes.filter((k) => k !== clave));
+    if (destino === 'imagenes') {
+      const n = d.regalo.imagenes.indexOf(clave) + 1;
+      const imagenes = d.regalo.imagenes.filter((k) => k !== clave);
+      if (ambienteDe(d.n, d.ambiente) === 'anio' && n > 0) {
+        // los recuerdos siguen apuntando a su misma foto aunque cambie el número
+        const datos = fijarFotos(partirLinea(d.regalo.mensaje || ''), d.regalo.imagenes.length);
+        const eventos = datos.eventos.map((e) => ({ ...e, foto: e.foto === n ? -1 : e.foto > n ? e.foto - 1 : e.foto }));
+        setD((p) => ({ ...p, regalo: { ...p.regalo, imagenes, mensaje: armarLinea({ ...datos, eventos }) } }));
+      } else set('regalo.imagenes', imagenes);
+    }
     else if (destino === 'fisico') set('fisico.imagen', null);
     else set(`regalo.${destino}`, null);
     toast('Archivo quitado', { texto: 'Deshacer', fn: () => setD(antes) });
@@ -246,11 +274,14 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
 
         <section className="tarjeta form-grid">
           <div className="seccion-cabeza"><h3>El regalo</h3><button className="btn btn-suave btn-chico" onClick={() => setBanco('regalos')}><Library size={15} aria-hidden="true" /> Elegir del banco</button></div>
-          <label className="campo">Mensaje o carta{AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)] && <small style={{ color: 'var(--rosa)' }}>{AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)].texto}</small>}<textarea className="input" rows={AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)] ? 12 : 6} value={g.mensaje} onChange={(e) => set('regalo.mensaje', e.target.value)} placeholder={AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)]?.ejemplo} /></label>
+          {ambienteDe(d.n, d.ambiente) === 'anio' ? (
+            <EditorLinea texto={g.mensaje} imagenes={g.imagenes} urls={urls} subiendo={subiendo} onCambiar={(t) => set('regalo.mensaje', t)} onSubirFoto={subirParaRecuerdo} />
+          ) : (
+                      <label className="campo">Mensaje o carta{AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)] && <small style={{ color: 'var(--rosa)' }}>{AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)].texto}</small>}<textarea className="input" rows={AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)] ? 12 : 6} value={g.mensaje} onChange={(e) => set('regalo.mensaje', e.target.value)} placeholder={AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)]?.ejemplo} /></label>
+          )}
           {ambienteDe(d.n, d.ambiente) === 'trivia' && <RevisionTrivia texto={g.mensaje} />}
-          {ambienteDe(d.n, d.ambiente) === 'anio' && <RevisionLinea texto={g.mensaje} fotos={g.imagenes?.length || 0} onCambiar={(t) => set('regalo.mensaje', t)} />}
 
-          <div className="campo">Fotos
+          <div className="campo">{ambienteDe(d.n, d.ambiente) === 'anio' ? <>Todas las fotos subidas <small>Asígnalas en cada recuerdo con “Elegir”. Las que no uses salen al final.</small></> : 'Fotos'}
             <div className="miniaturas">
               {g.imagenes.map((k) => (
                 <div key={k} className="miniatura">
