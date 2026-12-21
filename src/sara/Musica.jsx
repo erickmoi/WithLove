@@ -57,7 +57,7 @@ export function Tocadiscos({ src, etiqueta = 'Para ti' }) {
           onChange={(e) => { audio.current.currentTime = Number(e.target.value); setT(Number(e.target.value)); }} />
         <span className="num">{mmss(dur)}</span>
       </div>
-      <audio ref={audio} src={src} preload="metadata" playsInline
+      <audio ref={audio} src={src} preload="metadata" playsInline loop
         onPlay={() => setSonando(true)} onPause={() => setSonando(false)} onEnded={() => setSonando(false)}
         onTimeUpdate={(e) => setT(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setDur(e.currentTarget.duration)} />
     </div>
@@ -69,7 +69,7 @@ export function embedDe(url = '') {
   let m = url.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/);
   if (m) return { src: `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator`, alto: m[1] === 'track' || m[1] === 'episode' ? 152 : 352, tipo: 'spotify' };
   m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([A-Za-z0-9_-]{6,})/);
-  if (m) return { src: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1`, proporcion: '16 / 9', tipo: 'youtube' };
+  if (m) return { src: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1&loop=1&playlist=${m[1]}`, proporcion: '16 / 9', tipo: 'youtube' };
   m = url.match(/music\.apple\.com\/(.+)/);
   if (m) return { src: `https://embed.music.apple.com/${m[1]}`, alto: /[?&]i=/.test(url) ? 175 : 450, tipo: 'apple' };
   return null;
@@ -83,6 +83,7 @@ export function MiniReproductor({ src }) {
   useEffect(() => {
     const a = audioCompartido();
     delete a.dataset.silencio;
+    a.loop = true; // las canciones se repiten mientras el sobre esté abierto
     a.src = src;
     a.currentTime = 0;
     const on = () => setSonando(true);
@@ -140,6 +141,14 @@ function SpotifyAuto({ url, alto }) {
       if (!vivo || !ref.current) return;
       api.createController(ref.current, { uri: `spotify:${m[1]}:${m[2]}`, width: '100%', height: alto }, (c) => {
         ctrl = c;
+        // Spotify no trae repetición en el reproductor incrustado: al terminar, vuelve a empezar
+        let ultima = { pos: 0, dur: 0 };
+        c.addListener('playback_update', (e) => {
+          const { position = 0, duration = 0, isPaused } = e.data || {};
+          const termino = duration > 0 && isPaused && ultima.dur > 0 && ultima.pos >= ultima.dur - 1500 && position < 1500;
+          if (termino && vivo) { try { c.seek(0); c.resume(); } catch { /* nada */ } }
+          ultima = { pos: position, dur: duration };
+        });
         c.addListener('ready', () => {
           if (!sonidoActivo()) return;
           window.dispatchEvent(new Event('musica-regalo'));
