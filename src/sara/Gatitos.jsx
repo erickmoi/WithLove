@@ -25,10 +25,10 @@ export function MichisFotos({ nombres = [], imagenes = [] }) {
       <p className="eyebrow">Para ellos</p>
       <div className="michis-fila">
         {lista.map((g, i) => (
-          <button key={i} className={`michi-polaroid ${toque[i] ? 'tocado' : ''}`} style={{ '--giro': `${[-5, 3, -2, 5][i % 4]}deg`, animationDelay: `${0.2 + i * 0.18}s` }} onClick={() => mimar(i)} aria-label={`Mimar a ${nombres[i] || g.apodo || 'este michi'}`}>
+          <button key={i} className={`michi-polaroid ${toque[i] ? 'tocado' : ''}`} style={{ '--giro': `${[-5, 3, -2, 5][i % 4]}deg`, animationDelay: `${0.2 + i * 0.18}s` }} onClick={() => mimar(i)} aria-label="Mimar a este michi">
             <span className="cinta" aria-hidden="true" />
-            <img key={toque[i] || 0} src={g.src} alt={nombres[i] || g.apodo || 'Michi'} loading="lazy" />
-            <span className="michi-nombre">{nombres[i] || g.apodo}</span>
+            <img key={toque[i] || 0} src={g.src} alt="Uno de tus michis" loading="lazy" />
+            <span className="michi-nombre">{toque[i] ? ['prrr…', '¡mrrp!', 'miau 💕'][i % 3] : '♥'}</span>
             {toque[i] > 0 && <span className="purr" key={toque[i]} aria-hidden="true"><i>♥</i><i>♥</i><i>{i % 2 ? 'prrr' : 'miau'}</i></span>}
           </button>
         ))}
@@ -90,7 +90,7 @@ export function GatoAcariciable({ nombres = [] }) {
         </svg>
         {ronronea && <span className="purr" key={caricias} aria-hidden="true"><i>♥</i><i>♥</i><i>prrr</i></span>}
       </button>
-      <p className="gato-pista">{caricias === 0 ? 'Acarícialo (tócalo) 🐾' : `${caricias} ${caricias === 1 ? 'caricia' : 'caricias'} · ${nombres.length ? `${juntar(nombres)} te mandan prrrs` : 'está feliz'}`}</p>
+      <p className="gato-pista">{caricias === 0 ? 'Acarícialo (tócalo) 🐾' : `${caricias} ${caricias === 1 ? 'caricia' : 'caricias'} · está feliz`}</p>
     </div>
   );
 }
@@ -114,7 +114,7 @@ export function CuponGatitos({ nombres = [], canje: inicial, onCanjear, vistaPre
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
   const barras = useMemo(() => Array.from({ length: 34 }, (_, i) => 1 + ((i * 7 + 3) % 4)), []);
-  const para = nombres.length ? juntar(nombres) : 'nuestros gatitos';
+  const para = 'los michis';
 
   function alternar(id) {
     if (canje) return;

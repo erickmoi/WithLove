@@ -56,6 +56,13 @@ function Gato({ g, estado }) {
 }
 
 const azar = (a, b) => a + Math.random() * (b - a);
+// Lo que "dicen" al tocarlos (sin nombres): frases y sus sonidos
+const FRASES = {
+  gris: ['prrrrr…', '¿comida? 👀', 'zzz… cinco minutos más', '*bosteza*', 'mrrr 💤', 'aquí estoy bien, gracias'],
+  negra: ['¡mrrp! 💨', '¡miau!', '¡a que no me alcanzas!', '*brinca*', '¡otra vez, otra vez!', '¡ñam, la bolita!'],
+  siamesa: ['♥ prrr ♥', 'miau 💕', '*se frota contigo*', 'más mimos, porfa', 'te quiero 🐾', 'no te vayas…'],
+};
+const frase = (id) => FRASES[id][Math.floor(Math.random() * FRASES[id].length)];
 const MAX_X = 70; // % del ancho: el gato mide ~110 px, así no se sale por la derecha
 const limitar = (x) => Math.max(1, Math.min(MAX_X, x));
 
@@ -137,23 +144,22 @@ export default function GatosJuegan({ nombres = [] }) {
     const s = sim.current[i];
     const g = GATOS[i];
     navigator.vibrate?.(15);
-    const nombre = nombres[i] || g.apodo;
     if (g.id === 'gris') {
       sonidoRonroneo(2);
       s.tx = s.x; s.ty = s.y;
-      if (s.estado === 'dormir') { mostrar(i, `${nombre}: …¿eh? prrr`); s.estado = 'echado'; setEstados((x) => x.map((v, k) => (k === i ? 'echado' : v))); }
-      else mostrar(i, `${nombre}: prrrrr 💤`);
+      if (s.estado === 'dormir') { mostrar(i, '…¿eh? prrr'); s.estado = 'echado'; setEstados((x) => x.map((v, k) => (k === i ? 'echado' : v))); }
+      else mostrar(i, frase('gris'));
       s.espera = 3;
     } else if (g.id === 'negra') {
       sonidoMiau();
-      mostrar(i, `${nombre}: ¡mrrp! 💨`);
+      mostrar(i, frase('negra'));
       s.salto = 1;
       s.tx = s.x > 40 ? azar(2, 16) : azar(56, MAX_X); s.ty = azar(0, 30);
       s.estado = 'correr'; setEstados((x) => x.map((v, k) => (k === i ? 'correr' : v)));
       s.espera = 0;
     } else {
       sonidoRonroneo(1.6);
-      mostrar(i, `${nombre}: ♥ prrr ♥`);
+      mostrar(i, frase('siamesa'));
       s.tx = s.x; s.ty = s.y;
       s.estado = 'mimos'; setEstados((x) => x.map((v, k) => (k === i ? 'mimos' : v)));
       s.espera = 2.4;
@@ -172,7 +178,7 @@ export default function GatosJuegan({ nombres = [] }) {
     setEstados((v) => v.map((s, k) => (k === 1 ? 'correr' : s)));
     const siam = sim.current[2];
     siam.tx = limitar(x - 24); siam.ty = y; siam.estado = 'caminar'; siam.espera = 0;
-    setTimeout(() => { mostrar(1, `${nombres[1] || GATOS[1].apodo}: ¡la tengo!`); setBola((b) => (b ? { ...b, rueda: true } : b)); }, 900);
+    setTimeout(() => { mostrar(1, '¡la tengo! 🧶'); setBola((b) => (b ? { ...b, rueda: true } : b)); }, 900);
   }
 
   return (
@@ -183,7 +189,7 @@ export default function GatosJuegan({ nombres = [] }) {
         <span className="cama-gato" aria-hidden="true" />
         {bola && <span key={bola.k} ref={bolaRef} className={`bolita ${bola.rueda ? 'rueda' : ''}`} style={{ left: `${bola.x + 4}%`, bottom: `${30 - bola.y}%` }} aria-hidden="true">🧶</span>}
         {GATOS.map((g, i) => (
-          <button key={g.id} ref={(el) => (refs.current[i] = el)} className={`gato-libre gato-${g.id} est-${estados[i]}`} onClick={(e) => tocarGato(i, e)} aria-label={`${nombres[i] || g.apodo}${g.id === 'gris' ? ', el gordito' : g.id === 'negra' ? ', la inquieta' : ', la cariñosa'}`}>
+          <button key={g.id} ref={(el) => (refs.current[i] = el)} className={`gato-libre gato-${g.id} est-${estados[i]}`} onClick={(e) => tocarGato(i, e)} aria-label={g.id === 'gris' ? 'El michi gris, gordito' : g.id === 'negra' ? 'La michi negra, inquieta' : 'La michi siamesa, cariñosa'}>
             <Gato g={g} estado={estados[i]} />
             {estados[i] === 'dormir' && <span className="zzz" aria-hidden="true">z<i>z</i><b>z</b></span>}
             {estados[i] === 'mimos' && <span className="purr" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span>}

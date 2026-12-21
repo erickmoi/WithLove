@@ -3,8 +3,7 @@
 export const ESCENAS_CLAUDE = {
   14: {
     titulo: 'Vale para los michis', tipo: 'Vale', ambiente: 'gatitos',
-    mensaje: `Gatitos: tus tres michis
-Hoy el regalo no es para ti… bueno, sí, pero indirecto.
+    mensaje: `Hoy el regalo no es para ti… bueno, sí, pero indirecto.
 Sé cuánto los quieres, así que esta vez la comida de nuestros michis va por mi cuenta.
 Elige lo que les hace falta y en la próxima ida al súper lo llevamos juntos.`,
   },
