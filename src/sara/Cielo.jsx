@@ -95,11 +95,10 @@ export function FechaEnEstrellas() {
 export function MapaEstelar({ src }) {
   const [abierto, setAbierto] = useState(false);
   const [grande, setGrande] = useState(false);
-  if (!src) return null;
   return (
     <div className="mapa-estelar">
       <p className="eyebrow">Nuestro cielo</p>
-      <div className={`telescopio ${abierto ? 'abierto' : ''}`}>
+      {src && <div className={`telescopio ${abierto ? 'abierto' : ''}`}>
         <img src={src} alt="Mapa de las estrellas sobre San Salvador la noche del 10 de diciembre de 2024" loading="lazy" onClick={() => abierto && setGrande(true)} />
         <div className="iris" aria-hidden="true" />
         {!abierto && (
@@ -107,8 +106,17 @@ export function MapaEstelar({ src }) {
             <Telescope size={20} aria-hidden="true" /> Mirar por el telescopio
           </button>
         )}
+      </div>}
+      {src && abierto && <p className="muted pie-mapa">Tócalo para verlo completo.</p>}
+      <div className="placa-cielo">
+        <p className="placa-titulo">La noche que empezó lo nuestro</p>
+        <p className="placa-fecha">10 · 12 · 2024</p>
+        <div className="placa-linea" aria-hidden="true"><span /><svg viewBox="0 0 24 24" width="14"><path d="M12 21.6C6.6 17.5 2 13.6 2 8.6 2 5.4 4.5 3 7.4 3c1.9 0 3.6 1 4.6 2.6C13 4 14.7 3 16.6 3 19.5 3 22 5.4 22 8.6c0 5-4.6 8.9-10 13z" fill="currentColor" /></svg><span /></div>
+        <p className="placa-lugar">San Salvador · 9:00 p. m.</p>
+        <p className="placa-coord">13.69° N · 89.22° O</p>
+        <p className="placa-frase">Así estaba el cielo la primera noche de nosotros.</p>
+        <p className="placa-firma">Erick &amp; Sara</p>
       </div>
-      {abierto && <p className="muted pie-mapa">Así estaba el cielo la noche del 10 de diciembre de 2024. Tócalo para verlo completo.</p>}
       {grande && (
         <div className="visor-cielo" role="dialog" aria-label="Mapa estelar completo" onClick={() => setGrande(false)}>
           <button className="cerrar-visor" aria-label="Cerrar"><X size={22} /></button>

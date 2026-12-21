@@ -975,3 +975,15 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .hoja.amb-estrellas, :root[data-theme='oscuro'] .hoja.amb-estrellas { background: radial-gradient(120% 40% at 50% 0%, #232a66 0%, transparent 70%), linear-gradient(180deg, #0e1330 0%, #161a3d 50%, #120f2c 100%); color: #f3e7dc; }
 .hoja.amb-estrellas .muted, .hoja.amb-estrellas .fisico, .hoja.amb-estrellas .revelacion { color: #f3e7dccc; }
 .hoja.amb-estrellas .nota-cielo { color: var(--ink); }
+.placa-cielo { margin: 22px auto 0; max-width: 360px; text-align: center; color: #f3e7dc; animation: aparecer .6s ease both; }
+.placa-cielo p { margin: 0; }
+.placa-titulo { font-family: 'Pinyon Script', cursive; font-size: 34px; line-height: 1.15; color: var(--cielo-oro); text-shadow: 0 0 14px #e8c98c44; }
+.placa-fecha { margin-top: 6px !important; font-family: 'Gloock', serif; font-size: 30px; letter-spacing: .06em; color: #fff; }
+.placa-linea { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0; color: var(--cielo-oro); }
+.placa-linea span { width: 90px; height: 1px; background: #e8c98caa; }
+.placa-lugar { font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #f3e7dcd0; }
+.placa-coord { margin-top: 4px !important; font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: .1em; color: #f3e7dc88; }
+.placa-frase { margin-top: 16px !important; font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 16px; color: #f3e7dcee; }
+.placa-firma { margin-top: 10px !important; font-family: 'Pinyon Script', cursive; font-size: 30px; color: var(--cielo-oro); }
+.amb-estrellas .fecha-estrellas { margin-top: 44px; }
+.amb-estrellas .nota-cielo { margin-top: 34px; }
