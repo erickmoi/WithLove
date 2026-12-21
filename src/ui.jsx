@@ -138,6 +138,7 @@ const ESTALLIDOS = {
   masaje: [['hojita', '#9dbca8'], ['burbuja'], ['lavanda'], ['gota', '#e7c98f'], ['hojita', '#b4cfbe'], ['corazon', '#e8a3ad']],
   cine: [['palomita'], ['boleto'], ['claqueta'], ['estrella', '#f2d17a'], ['palomita'], ['corazon', '#b3202f']],
   gracias: [['farol', '#f6a85a'], ['luz'], ['farol', '#e9774f'], ['estrella', '#ffd98a'], ['corazon', '#e8a3ad'], ['luz', '#fff1b8']],
+  gatitos: [['corazon', '#f0a45d'], ['destello', '#f5c443'], ['corazon', '#e57a8a'], ['estrella', '#c97a3a'], ['corazon', '#f0a45d'], ['destello', '#7fd3ff']],
   cuando: [['corazon', '#5b7db1'], ['estrella', '#e0a526'], ['corazon', '#7a5c99'], ['destello', '#3f8f6b'], ['corazon', '#b5487a'], ['estrella', '#c8553d']],
   cercanos: [['corazon', '#c8553d'], ['destello', '#f5c443'], ['corazon', '#7a5c99'], ['estrella', '#2f6f8f'], ['corazon', '#3f8f6b'], ['destello', '#e06a4f']],
   anio: [['corazon', '#ff7aa2'], ['estrella', '#f5c443'], ['destello', '#7fd3ff'], ['corazon', '#b69bff'], ['estrella', '#ff7aa2'], ['destello', '#f5c443']],

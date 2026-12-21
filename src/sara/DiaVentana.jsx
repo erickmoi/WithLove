@@ -15,6 +15,7 @@ import LineaTiempo from './Linea.jsx';
 import Voces from './Cercanos.jsx';
 import { ArbolNavidad, RegaloEnvuelto } from './Navidad.jsx';
 import AbreloCuando from './Cuando.jsx';
+import { GatoAcariciable, CuponGatitos, partirGatitos } from './Gatitos.jsx';
 
 const FALLOS = ['Mmm, esa no es. Piensa en nosotros 💭', 'Casi… inténtalo otra vez', 'No es esa, pero me encanta que lo intentes', 'Respira y recuerda ese momento ❤️'];
 
@@ -253,7 +254,16 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
           <Farolitos texto={r.mensaje} n={n} />
         ) : ambiente === 'razones' ? (
           <Razones texto={r.mensaje} n={n} />
-        ) : ambiente === 'cuando' ? (
+        ) : ambiente === 'gatitos' ? (() => {
+          const { nombres, nota } = partirGatitos(r.mensaje);
+          return (
+            <>
+              <GatoAcariciable nombres={nombres} />
+              {nota && <div className="nota-gatitos"><TextoEscrito texto={nota} className="mensaje" firma="Con amor, Erick" /></div>}
+              {canjear && <CuponGatitos nombres={nombres} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
+            </>
+          );
+        })() : ambiente === 'cuando' ? (
           <AbreloCuando cartas={r.cartas || []} mensaje={r.mensaje} abiertas={r.cartasAbiertas || {}} n={n} vistaPrevia={vistaPrevia} onAbrir={abrirCarta} />
         ) : ambiente === 'navidad' ? (
           <div className="carta-navidad"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" posdata="P. D. Ya quiero que sea la próxima Navidad contigo." /></div>

@@ -1374,3 +1374,55 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .carta-cuando-fondo, .carta-voz-fondo { z-index: 1000; }
 .carta-cuando-fondo .clima { z-index: 0; }
 .arcoiris { top: auto; bottom: 4%; width: min(92vw, 420px); }
+
+/* ===== Gatitos (día 14 · 23 dic) ===== */
+.hoja.amb-gatitos { background: radial-gradient(120% 35% at 50% 0%, #ffeedd 0%, #fff8f0 50%, var(--card) 85%); }
+:root[data-theme='oscuro'] .hoja.amb-gatitos { background: radial-gradient(120% 35% at 50% 0%, #3f2c1e 0%, #2a2018 55%, var(--card) 90%); }
+.amb-gatitos h2 { font-family: 'Gochi Hand', 'Kalam', cursive; font-weight: 400; font-size: 36px; color: #b5651d; }
+:root[data-theme='oscuro'] .amb-gatitos h2 { color: #ffc48a; }
+.huella-camina { opacity: 0; animation: huella 3.2s ease-in-out infinite; }
+@keyframes huella { 0%, 10% { opacity: 0; } 20%, 70% { opacity: .55; } 90%, 100% { opacity: 0; } }
+.gato-asoma { animation: gato-asoma 5s ease-in-out infinite; }
+@keyframes gato-asoma { 0%, 30%, 100% { transform: translate(320px, 80px); } 45%, 80% { transform: translate(320px, 48px); } }
+.gato-escena { margin: 4px 0 14px; text-align: center; }
+.gato-boton { position: relative; display: block; width: min(80%, 280px); margin: 0 auto; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gato-boton svg { display: block; width: 100%; height: auto; }
+.gato-cola { transform-origin: 162px 120px; animation: cola 2.2s ease-in-out infinite; }
+@keyframes cola { 50% { transform: rotate(-10deg); } }
+.gato-cabeza { transform-origin: 110px 100px; transition: transform .3s; }
+.ojos-cerrados { opacity: 0; } .ojos-abiertos { animation: parpadeo 4s infinite; transform-origin: 110px 66px; }
+@keyframes parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+.ronronea .ojos-abiertos { opacity: 0; } .ronronea .ojos-cerrados { opacity: 1; }
+.ronronea .cachete { opacity: .8; transition: opacity .3s; }
+.ronronea .gato-cabeza { animation: cabeza-frota .5s ease-in-out infinite alternate; }
+@keyframes cabeza-frota { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.ronronea svg { animation: vibra .06s linear infinite alternate; }
+@keyframes vibra { to { transform: translateX(.8px); } }
+.purr { position: absolute; left: 50%; top: 10%; pointer-events: none; }
+.purr i { position: absolute; font-style: normal; color: #e57a8a; font-size: 20px; font-weight: 700; animation: corazon-vuela 1.3s ease-out forwards; }
+.purr i:nth-child(1) { --x: -50px; } .purr i:nth-child(2) { --x: 40px; animation-delay: .15s; } .purr i:nth-child(3) { --x: 0px; color: #b5651d; font-family: 'Gochi Hand', cursive; animation-delay: .3s; }
+.gato-pista { margin: 6px 0 0; font-weight: 700; color: #b5651d; }
+:root[data-theme='oscuro'] .gato-pista { color: #ffc48a; }
+.nota-gatitos { margin: 8px 0 16px; padding: 16px 18px; border-radius: 16px; background: #fffaf3; color: #3a2a22; border: 1px solid #f0d9bf; }
+.nota-gatitos .mensaje { font-family: 'Fraunces', Georgia, serif; font-size: 17px; line-height: 1.6; }
+.cupon-gatitos { position: relative; max-width: 380px; margin: 10px auto 4px; border-radius: 16px; overflow: hidden; background: #fffdf7; color: #3a2a22; box-shadow: 0 14px 30px #b5651d33; border: 2px dashed #f0a45d; font-family: 'IBM Plex Mono', monospace; animation: ticket-sale .9s cubic-bezier(.2, 1, .3, 1) both .2s; }
+.cupon-cabeza { position: relative; padding: 18px 16px 14px; text-align: center; background: repeating-linear-gradient(-45deg, #f0a45d 0 14px, #f4b77a 14px 28px); color: #fff; }
+.cupon-tijera { position: absolute; left: 10px; top: 6px; font-size: 18px; opacity: .85; }
+.cupon-marca { margin: 0; font-family: 'Shrikhand', serif; font-size: 24px; text-shadow: 0 2px 0 #b5651d; }
+.cupon-vale { margin: 6px 0 0; font-size: 12px; letter-spacing: .3em; }
+.cupon-titulo { margin: 0; font-family: 'Young Serif', Georgia, serif; font-size: 22px; line-height: 1.2; text-shadow: 0 1px 0 #b5651d; }
+.cupon-valido { margin: 8px 0 0; font-size: 12.5px; }
+.cupon-cuerpo { padding: 14px 16px 18px; }
+.cupon-seccion { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #b5651d; font-weight: 500; }
+.chip-gato.activo { background: #b5651d; border-color: #b5651d; color: #fff; }
+.chip-gato:disabled { opacity: .35; }
+.cupon-totales { display: grid; gap: 3px; margin-top: 14px; padding-top: 8px; border-top: 1px solid #3a2a2233; font-size: 13px; }
+.cupon-totales div { display: flex; justify-content: space-between; }
+.cupon-totales .total { font-weight: 600; font-size: 15px; padding-top: 4px; border-top: 2px solid #3a2a22; }
+.cupon-totales .total span:last-child { color: #b5651d; }
+.btn-gato { background: #b5651d; color: #fff; border: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Atkinson Hyperlegible', sans-serif; box-shadow: 0 4px 0 #7e4513; transition: transform .12s, box-shadow .12s; }
+.btn-gato:active { transform: translateY(3px); box-shadow: 0 1px 0 #7e4513; }
+.btn-gato.ancho { width: 100%; min-height: 52px; font-size: 16px; }
+.sello-gato { top: auto; bottom: 120px; right: 16px; display: inline-flex; align-items: center; gap: 4px; border-color: #3f8f6bdd; color: #3f8f6bdd; background: #fffdf7cc; font-size: 15px; }
+.huellitas-cupon { position: absolute; right: 10px; bottom: 6px; font-size: 18px; opacity: .25; transform: rotate(-20deg); }
+@media (prefers-reduced-motion: reduce) { .gato-escena *, .cupon-gatitos { animation: none !important; } }

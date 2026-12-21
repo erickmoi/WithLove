@@ -16,6 +16,7 @@ export const AMBIENTES = [
   { id: 'cine', nombre: 'Noche de cine', desc: 'Telón, palomitas y boleto' },
   { id: 'gracias', nombre: 'Gracias', desc: 'Farolitos que suben al cielo' },
   { id: 'trivia', nombre: '¿Cuánto me conoces?', desc: 'Concurso de TV con puntaje' },
+  { id: 'gatitos', nombre: 'Gatitos', desc: 'Gato que ronronea y cupón del súper' },
   { id: 'cuando', nombre: 'Ábrelo cuando…', desc: 'Una carta para cada emoción, con su clima' },
   { id: 'cercanos', nombre: 'Las voces que te quieren', desc: 'Buzón con videos y audios de su gente' },
   { id: 'anio', nombre: 'Nuestro año', desc: 'Línea de tiempo con fotos y cuenta a 2027' },
@@ -24,10 +25,10 @@ export const AMBIENTES = [
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 13: 'cuando', 17: 'cercanos', 22: 'anio', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 13: 'cuando', 14: 'gatitos', 17: 'cercanos', 22: 'anio', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { cuando: 14, cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
+const CANTIDAD = { gatitos: 16, cuando: 14, cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
 const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
@@ -64,6 +65,10 @@ function Particula({ tipo, i }) {
         {k === 4 && <g><rect x="5" y="12" width="22" height="14" rx="2" fill="#2b2226" /><path d="M5 12 L27 7 L27 11 L5 16Z" fill="#2b2226" /><path d="M9 11.1 l3 -0.7 l-1.6 3.6 l-3 .7z M16 9.5 l3-.7 -1.6 3.6 -3 .7z M23 7.9 l3-.7 -1.6 3.6 -3 .7z" fill="#f3e7dc" /><rect x="8" y="17" width="16" height="1.6" fill="#f3e7dc66" /></g>}
       </svg>
     );
+  }
+  if (tipo === 'gatitos') {
+    const e = ['🐾', '🐟', '🧶', '🐾', '♥'][i % 5];
+    return <span className="particula flotar emoji-particula" style={s} aria-hidden="true">{e}</span>;
   }
   if (tipo === 'cuando') {
     const e = ['🌧️', '☀️', '🌙', '🍃', '✨', '💌', '⛈️'][i % 7];
@@ -257,6 +262,25 @@ export function Guirnalda({ tipo }) {
             <rect x="4" y="10" width="19" height="14" fill="#e8a3ad66" /><rect x="27" y="10" width="19" height="14" fill="#e9c46a55" />
           </g>
         ))}
+      </svg>
+    );
+  }
+  if (tipo === 'gatitos') {
+    // huellitas que caminan y un gatito asomándose por la orilla
+    const huellas = Array.from({ length: 10 }, (_, i) => [16 + i * 34, 22 + (i % 2) * 14]);
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 80" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        {huellas.map(([x, y], i) => (
+          <g key={i} className="huella-camina" style={{ animationDelay: `${i * 0.25}s` }} transform={`translate(${x} ${y}) rotate(80)`} fill="#c97a3a" opacity=".55">
+            <ellipse cx="0" cy="3" rx="5" ry="4" /><circle cx="-5" cy="-3" r="2" /><circle cx="-1.5" cy="-5.5" r="2" /><circle cx="2.5" cy="-5.5" r="2" /><circle cx="6" cy="-3" r="2" />
+          </g>
+        ))}
+        <g className="gato-asoma" transform="translate(320 48)">
+          <path d="M-18 4 L-14 -16 L-4 -6 Z M4 -6 L14 -16 L18 4 Z" fill="#555" />
+          <ellipse cx="0" cy="8" rx="20" ry="16" fill="#555" />
+          <ellipse cx="-7" cy="6" rx="3" ry="4" fill="#ffe27a" /><ellipse cx="7" cy="6" rx="3" ry="4" fill="#ffe27a" />
+          <ellipse cx="-7" cy="6" rx="1.2" ry="3" fill="#222" /><ellipse cx="7" cy="6" rx="1.2" ry="3" fill="#222" />
+        </g>
       </svg>
     );
   }

@@ -1,6 +1,13 @@
 // Días con escena hecha por Claude. Si Erick todavía no escribió el contenido,
 // se usa este texto de base para que la animación nunca se vea vacía.
 export const ESCENAS_CLAUDE = {
+  14: {
+    titulo: 'Vale para los michis', tipo: 'Vale', ambiente: 'gatitos',
+    mensaje: `Gatitos: los gatitos
+Hoy el regalo no es para ti… bueno, sí, pero indirecto.
+Sé cuánto los quieres, así que esta vez la comida de nuestros michis va por mi cuenta.
+Elige lo que les hace falta y en la próxima ida al súper lo llevamos juntos.`,
+  },
   13: {
     titulo: 'Ábrelo cuando…', tipo: 'Cartas', ambiente: 'cuando',
     mensaje: `No siempre voy a estar a tu lado en el momento justo.

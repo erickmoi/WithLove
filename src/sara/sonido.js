@@ -177,7 +177,7 @@ function azar(semilla) {
 const ESCALA = [0, 2, 4, 5, 7, 9, 11];
 const PROGRESIONES = [[0, 5, 3, 4], [0, 3, 5, 4], [0, 4, 5, 3], [5, 3, 0, 4], [0, 2, 3, 4], [0, 5, 1, 4], [3, 4, 0, 5], [0, 1, 3, 4]];
 const RITMOS = [[1, 1, 1, 1], [2, 1, 1], [1, 1, 2], [1.5, 0.5, 2], [1, 0.5, 0.5, 2], [2, 2], [1, 1, 1, 0.5, 0.5], [0.5, 0.5, 1, 2]];
-const TIMBRE_AMB = { cuando: 'piano', cercanos: 'cajita', anio: 'piano', trivia: 'marimba', cine: 'marimba', gracias: 'cajita', playlist: 'piano', masaje: 'campana', razones: 'piano', flores: 'cajita', carta: 'piano', tratamiento: 'marimba', tiempo: 'cajita', estrellas: 'campana', navidad: 'campana', anonuevo: 'campana', corazones: 'cajita' };
+const TIMBRE_AMB = { gatitos: 'marimba', cuando: 'piano', cercanos: 'cajita', anio: 'piano', trivia: 'marimba', cine: 'marimba', gracias: 'cajita', playlist: 'piano', masaje: 'campana', razones: 'piano', flores: 'cajita', carta: 'piano', tratamiento: 'marimba', tiempo: 'cajita', estrellas: 'campana', navidad: 'campana', anonuevo: 'campana', corazones: 'cajita' };
 // Días cuya pieza fue escrita a mano para su ambientación
 const FIRMA = { 1: 'flores', 2: 'carta', 4: 'tratamiento', 5: 'tiempo', 16: 'navidad', 23: 'anonuevo' };
 
@@ -356,4 +356,46 @@ export function sonidoPapel() {
   g.gain.value = 0.16;
   src.connect(f); f.connect(g); g.connect(salida);
   src.start(t);
+}
+
+// ===== Gatitos: ronroneo (ruido grave que pulsa ~24 veces por segundo) y miau =====
+export function sonidoRonroneo(segundos = 1.6) {
+  if (!ctx || !salida || !sonidoActivo()) return;
+  const t = ctx.currentTime;
+  const buf = ctx.createBuffer(1, ctx.sampleRate * segundos, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let k = 0; k < d.length; k++) {
+    const s = k / ctx.sampleRate;
+    const pulso = 0.5 + 0.5 * Math.sin(2 * Math.PI * 24 * s);
+    const envol = Math.min(1, s * 4) * Math.min(1, (segundos - s) * 3);
+    d[k] = (Math.random() * 2 - 1) * pulso ** 2 * envol;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const f = ctx.createBiquadFilter();
+  f.type = 'lowpass'; f.frequency.value = 260;
+  const g = ctx.createGain();
+  g.gain.value = 0.5;
+  src.connect(f); f.connect(g); g.connect(salida);
+  src.start(t);
+}
+export function sonidoMiau() {
+  if (!ctx || !salida || !sonidoActivo()) return;
+  const t = ctx.currentTime;
+  const o = ctx.createOscillator();
+  const f = ctx.createBiquadFilter();
+  const g = ctx.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(520, t);
+  o.frequency.linearRampToValueAtTime(820, t + 0.18);
+  o.frequency.linearRampToValueAtTime(480, t + 0.55);
+  f.type = 'bandpass'; f.Q.value = 3;
+  f.frequency.setValueAtTime(900, t);
+  f.frequency.linearRampToValueAtTime(1600, t + 0.2);
+  f.frequency.linearRampToValueAtTime(700, t + 0.55);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.12, t + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+  o.connect(f); f.connect(g); g.connect(salida);
+  o.start(t); o.stop(t + 0.62);
 }
