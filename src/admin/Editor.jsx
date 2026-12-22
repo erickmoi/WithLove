@@ -59,6 +59,7 @@ const AYUDA_MENSAJE = {
   razones: { texto: 'Una razón por línea. Lo que quieras fuera del frasco (saludo o descripción) va antes: numera las razones (1., 2.…) o pon una línea con --- después de la descripción.', ejemplo: 'Mi amor:\nHice este frasco para ti…\n---\n1. Tu risa…\n2. …' },
   gracias: { texto: 'Un “gracias” por línea (hasta 20): cada uno va en un farolito que ella suelta al cielo. El saludo va antes: numera los motivos (1., 2.…) o pon una línea con --- después del saludo.', ejemplo: 'Mi amor:\nHoy solo quiero darte las gracias…\n---\n1. Gracias por cuidarme cuando me enfermo\n2. Gracias por…' },
   estrellas: { texto: 'Sube el mapa estelar como PRIMERA imagen: sale dentro de un telescopio que Sara abre. Las demás imágenes van en galería. El mensaje sale como carta escrita debajo de la fecha hecha de estrellas.', ejemplo: 'Hoy es la noche más larga del año…' },
+  nochebuena: { texto: 'Cada línea que empiece con "Sorpresa:" sale del calcetín (una por toque). El resto es tu carta de Nochebuena. Arriba sale la cuenta regresiva a medianoche, abajo el deseo de Navidad (te llega a Actividad) y al final la etiqueta del regalo físico con tu pista y foto (sección Regalo físico).', ejemplo: 'Sorpresa: Un abrazo largo apenas te vea\nSorpresa: Un baile lento contigo\n\nMi amor, esta es nuestra Nochebuena…' },
   cafe: { texto: 'Tu nota de la tarde. Abajo sale el vale: Sara elige el café (The Coffee Cup, Bobaluba, Starbucks, Juan Valdez Café, Viva Espresso o Ben\'s Coffee), cómo la quiere y una nota; te llega a Actividad.', ejemplo: 'Hoy la tarde es para ti…' },
   gatitos: { texto: 'Este texto es tu nota. Los michis y el cupón ya están listos; las fotos de las polaroids se cambian abajo.', ejemplo: 'Esta vez la comida de nuestros michis va por mi cuenta…' },
   cuando: { texto: 'Esta es la introducción que sale arriba de las cartas. Las cartas se escriben abajo, una por emoción.', ejemplo: 'No siempre voy a estar a tu lado en el momento justo…' },
@@ -323,10 +324,16 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
           </div>
           )}
 
+          {ambienteDe(d.n, d.ambiente) !== 'gatitos' && ambienteDe(d.n, d.ambiente) !== 'anio' && (
+            <Posicion etiqueta="Fotos" valor={g.fotosPos || (d.n >= 18 ? 'final' : 'inicio')} onCambiar={(v) => set('regalo.fotosPos', v)} />
+          )}
           <Archivo etiqueta="Audio: canción o nota de voz (suena sola al abrir el sobre)" Icono={Mic} accept="audio/*" clave={g.audio} url={urls[g.audio]} subiendo={subiendo === 'audio'} onSubir={(f) => subir([f], 'audio')} onQuitar={() => quitar('audio', g.audio)} tipo="audio" />
           <Archivo etiqueta="Video (máx. 95 MB)" Icono={Film} accept="video/*" clave={g.video} url={urls[g.video]} subiendo={subiendo === 'video'} onSubir={(f) => subir([f], 'video')} onQuitar={() => quitar('video', g.video)} tipo="video" />
 
           <label className="campo">Enlace (Spotify o YouTube muestran el reproductor dentro del regalo; otros, un botón)<input className="input" type="url" inputMode="url" value={g.enlace} onChange={(e) => set('regalo.enlace', e.target.value)} placeholder="https://" /></label>
+          {!['musica', 'cuando'].includes(ambienteDe(d.n, d.ambiente)) && (
+            <Posicion etiqueta="Canción (audio o Spotify/YouTube)" valor={g.musicaPos || 'inicio'} onCambiar={(v) => set('regalo.musicaPos', v)} />
+          )}
           {g.enlace && <label className="campo">Texto del botón<input className="input" value={g.enlaceTexto} onChange={(e) => set('regalo.enlaceTexto', e.target.value)} placeholder="Escuchar nuestra canción" /></label>}
           <label className="interruptor"><input type="checkbox" checked={!!g.elegirFecha} onChange={(e) => set('regalo.elegirFecha', e.target.checked)} /> Que Sara elija una fecha (vale por un día; en "Un día para ti" ya viene incluido)</label>
           <label className="campo">Frase final (revelación)<textarea className="input" rows={2} value={g.revelacion} onChange={(e) => set('regalo.revelacion', e.target.value)} /></label>
@@ -484,6 +491,20 @@ function RevisionLinea({ texto, fotos, onCambiar }) {
           </select>
           <button type="button" className="btn btn-chico btn-borde" onClick={agregarUno}><Plus size={15} aria-hidden="true" /> Agregar recuerdo</button>
         </span>
+      </div>
+    </div>
+  );
+}
+
+// Selector inicio / final para fotos y canción
+function Posicion({ etiqueta, valor, onCambiar }) {
+  return (
+    <div className="campo posicion">
+      <span>{etiqueta}: ¿dónde salen?</span>
+      <div className="segmento" role="radiogroup" aria-label={`${etiqueta}: posición`}>
+        {[['inicio', 'Al inicio'], ['final', 'Al final']].map(([v, t]) => (
+          <button type="button" key={v} role="radio" aria-checked={valor === v} className={valor === v ? 'activo' : ''} onClick={() => onCambiar(v)}>{t}</button>
+        ))}
       </div>
     </div>
   );

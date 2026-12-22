@@ -1,6 +1,18 @@
 // Días con escena hecha por Claude. Si Erick todavía no escribió el contenido,
 // se usa este texto de base para que la animación nunca se vea vacía.
 export const ESCENAS_CLAUDE = {
+  15: {
+    titulo: 'Nochebuena contigo', tipo: 'Regalo', ambiente: 'nochebuena',
+    mensaje: `Sorpresa: Un abrazo largo apenas te vea esta noche.
+Sorpresa: Un baile lento contigo, aunque sea en la sala.
+Sorpresa: Te amo más que a todas las luces de Navidad juntas.
+Sorpresa: Mi deseo de este año ya se cumplió: eres tú.
+Sorpresa: Un vale por un chocolate caliente hecho por mí.
+
+Mi amor, esta es nuestra Nochebuena.
+Gracias por llenar este diciembre de luz.
+Debajo del árbol hay algo esperándote… voltea la etiqueta.`,
+  },
   18: {
     titulo: 'Café de la tarde', tipo: 'Vale', ambiente: 'cafe',
     mensaje: `Hoy la tarde es para ti.

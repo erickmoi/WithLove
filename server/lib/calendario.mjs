@@ -29,7 +29,7 @@ export function diaVacio(n) {
     titulo: '',
     tipo: '',
     reto: { tipo: 'ninguno', pregunta: '', respuestas: [], opciones: [], correcta: 0, pista: '' },
-    regalo: { mensaje: '', revelacion: '', imagenes: [], audio: null, video: null, enlace: '', enlaceTexto: '', elegirFecha: false, personas: [], cartas: [] },
+    regalo: { mensaje: '', revelacion: '', imagenes: [], audio: null, video: null, enlace: '', enlaceTexto: '', elegirFecha: false, fotosPos: '', musicaPos: '', personas: [], cartas: [] },
     fisico: { tiene: false, pista: '', imagen: null },
     nota: '',
     paraClaude: '',

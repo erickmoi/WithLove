@@ -16,6 +16,7 @@ import Voces from './Cercanos.jsx';
 import { ArbolNavidad, RegaloEnvuelto } from './Navidad.jsx';
 import AbreloCuando from './Cuando.jsx';
 import { TazaLatte, ValeBebida } from './Cafe.jsx';
+import { CuentaMedianoche, ChimeneaCalcetin, DeseoNavidad, EtiquetaRegalo, partirNochebuena } from './Nochebuena.jsx';
 import { CuponGatitos, partirGatitos, MichisFotos } from './Gatitos.jsx';
 import GatosJuegan from './GatosJuegan.jsx';
 
@@ -196,11 +197,18 @@ function Reto({ reto: inicial, enviar, onAbierto }) {
 }
 
 function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia, n }) {
-  // Desde el sobre 18 (27 dic) las fotos van al final, después del contenido del día
-  const fotosAlFinal = n >= 18;
+  // Fotos y canción: al inicio o al final, según el admin (sin elegir: fotos al final desde el sobre 18)
+  const fotosAlFinal = r.fotosPos ? r.fotosPos === 'final' : n >= 18;
+  const musicaAlFinal = r.musicaPos === 'final';
   const fotosGaleria = ambiente === 'anio' || ambiente === 'gatitos' ? [] : (ambiente === 'estrellas' ? r.imagenes?.slice(1) : r.imagenes) || [];
   const galeria = fotosGaleria.length > 0 ? (
     <div className="galeria">{fotosGaleria.map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>
+  ) : null;
+  const musica = ambiente !== 'musica' && ambiente !== 'cuando' && (r.audio || (r.enlace && embedDe(r.enlace))) ? (
+    <>
+      {r.audio && <MiniReproductor src={r.audio} />}
+      {r.enlace && embedDe(r.enlace) && <div className="cancion-del-dia"><p className="eyebrow">{ambiente === 'playlist' ? 'Dale play a nuestra playlist' : 'Canción del día'}</p><Incrustado url={r.enlace} auto /></div>}
+    </>
   ) : null;
   return (
     <article className="regalo" style={{ animation: 'aparecer .45s ease both' }}>
@@ -210,14 +218,14 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
       {r.especial === 'Nuestro aniversario' && <ContadorJuntos desde="2024-12-10" hasta={r.fecha} />}
       {ambiente === 'estrellas' && <EstrellasFugaces n={n} />}
       {ambiente === 'navidad' && <ArbolNavidad n={n} />}
+      {ambiente === 'nochebuena' && <CuentaMedianoche n={n} />}
       {ambiente === 'estrellas' && String(r.fecha || '').slice(5, 10) === '12-21' && <NocheLarga />}
       {ambiente === 'tiempo' && <RelojAmor />}
       {ambiente === 'masaje' && <EscenaSpa />}
       {ambiente === 'playlist' && <Casete />}
       {ambiente === 'cine' && <><TelonCine /><Palomitas /></>}
       {ambiente === 'cuando' && (r.audio || (r.enlace && embedDe(r.enlace))) && <MusicaDiscreta src={r.audio} enlace={r.enlace} />}
-      {ambiente !== 'musica' && ambiente !== 'cuando' && r.audio && <MiniReproductor src={r.audio} />}
-      {ambiente !== 'musica' && ambiente !== 'cuando' && r.enlace && embedDe(r.enlace) && <div className="cancion-del-dia"><p className="eyebrow">{ambiente === 'playlist' ? 'Dale play a nuestra playlist' : 'Canción del día'}</p><Incrustado url={r.enlace} auto /></div>}
+      {!musicaAlFinal && musica}
       {ambiente === 'estrellas' && <MapaEstelar src={r.imagenes?.[0]} />}
       {!fotosAlFinal && galeria}
       {ambiente === 'musica' && r.audio && <Tocadiscos src={r.audio} etiqueta="Para Sara" />}
@@ -261,7 +269,15 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
           <Farolitos texto={r.mensaje} n={n} />
         ) : ambiente === 'razones' ? (
           <Razones texto={r.mensaje} n={n} />
-        ) : ambiente === 'cafe' ? (
+        ) : ambiente === 'nochebuena' ? (() => {
+          const { sorpresas, nota } = partirNochebuena(r.mensaje);
+          return (
+            <>
+              <ChimeneaCalcetin sorpresas={sorpresas} n={n} />
+              {nota && <div className="carta-navidad carta-noche"><TextoEscrito texto={nota} className="mensaje" firma="Con amor, Erick" posdata="P. D. Mi regalo favorito siempre vas a ser tú." /></div>}
+            </>
+          );
+        })() : ambiente === 'cafe' ? (
           <>
             <TazaLatte />
             {r.mensaje && <div className="nota-cafe"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /></div>}
@@ -293,6 +309,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
         ) : ambiente === 'tiempo' ? (
           <div className="nota-tiempo"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /></div>
         ) : <p className="mensaje">{r.mensaje}</p>)}
+      {ambiente === 'nochebuena' && canjear && <DeseoNavidad canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
       {ambiente === 'masaje' && canjear && <ValeMasaje canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
       {ambiente === 'cine' && canjear && <BoletoCine datos={partirCine(r.mensaje || '').datos} fecha={r.fecha} n={n} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
       {(ambiente === 'tiempo' || r.elegirFecha) && elegir && <ValeDia eleccion={r.eleccion} onReservar={elegir} vistaPrevia={vistaPrevia} />}
@@ -304,7 +321,8 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
       )}
       {r.revelacion && <div className="revelacion"><Sparkles size={18} aria-hidden="true" /><span>{r.revelacion}</span></div>}
       {ambiente === 'navidad' && <RegaloEnvuelto fisico={r.fisico} n={n} />}
-      {r.fisico && ambiente !== 'navidad' && (
+      {ambiente === 'nochebuena' && <EtiquetaRegalo fisico={r.fisico} n={n} />}
+      {r.fisico && ambiente !== 'navidad' && ambiente !== 'nochebuena' && (
         <div className="fisico">
           <div className="fisico-fila">
             <Gift size={22} aria-hidden="true" />
@@ -321,8 +339,9 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
         </div>
       )}
       {ambiente === 'flores' && <AlVerse><PilaPetalos /></AlVerse>}
+      {musicaAlFinal && musica}
       {fotosAlFinal && galeria && <section className="fotos-final"><p className="eyebrow">Nuestras fotos</p>{galeria}</section>}
-      {ambiente !== 'navidad' && !r.mensaje && !r.imagenes?.length && !r.audio && !r.video && !r.enlace && !r.revelacion && !r.fisico && (
+      {ambiente !== 'navidad' && ambiente !== 'nochebuena' && !r.mensaje && !r.imagenes?.length && !r.audio && !r.video && !r.enlace && !r.revelacion && !r.fisico && (
         <p className="aviso">Este regalo aún no tiene contenido. (Solo tú ves este aviso en la vista previa.)</p>
       )}
     </article>

@@ -38,6 +38,8 @@ function regaloPublico(cfg, dia, est = {}) {
     fisico: dia.fisico?.tiene ? { pista: dia.fisico.pista || '', imagen: urlArchivo(dia.fisico.imagen) } : null,
     ambiente: dia.ambiente || '',
     elegirFecha: !!g.elegirFecha,
+    fotosPos: g.fotosPos || '',
+    musicaPos: g.musicaPos || '',
     eleccion: est.eleccion || null,
     canje: est.canje || null,
     puntaje: est.puntaje || null,
@@ -286,6 +288,8 @@ function limpiarDia(n, d) {
       enlace: /^https?:\/\//.test(g.enlace || '') ? txt(g.enlace, 500) : '',
       enlaceTexto: txt(g.enlaceTexto, 60),
       elegirFecha: !!g.elegirFecha,
+      fotosPos: ['inicio', 'final'].includes(g.fotosPos) ? g.fotosPos : '',
+      musicaPos: ['inicio', 'final'].includes(g.musicaPos) ? g.musicaPos : '',
       cartas: (Array.isArray(g.cartas) ? g.cartas : []).slice(0, 16).map((x) => ({
         emocion: /^[a-z]{2,20}$/.test(x?.emocion || '') ? x.emocion : 'otra',
         titulo: txt(x?.titulo, 80),
@@ -307,7 +311,7 @@ function limpiarDia(n, d) {
     fisico: { tiene: !!d.fisico?.tiene, pista: txt(d.fisico?.pista, 500), imagen: typeof d.fisico?.imagen === 'string' ? d.fisico.imagen : null },
     nota: txt(d.nota, 2000), // solo la ve Erick
     paraClaude: txt(d.paraClaude, 3000), // lo que Erick le pide a Claude para la escena
-    ambiente: ['clasico', 'flores', 'corazones', 'carta', 'musica', 'tratamiento', 'tiempo', 'razones', 'masaje', 'playlist', 'cine', 'gracias', 'trivia', 'anio', 'cercanos', 'cuando', 'gatitos', 'cafe', 'estrellas', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
+    ambiente: ['clasico', 'flores', 'corazones', 'carta', 'musica', 'tratamiento', 'tiempo', 'razones', 'masaje', 'playlist', 'cine', 'gracias', 'trivia', 'anio', 'cercanos', 'cuando', 'gatitos', 'cafe', 'estrellas', 'nochebuena', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
     origen: { reto: txt(d.origen?.reto, 60), regalo: txt(d.origen?.regalo, 60) },
   };
 }

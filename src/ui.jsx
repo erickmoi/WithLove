@@ -131,6 +131,7 @@ const ESTALLIDOS = {
   tratamiento: [['capsula', '#8fbfb0', '#f2d17a'], ['tableta'], ['capsula', '#e8a3ad', '#fffaf5'], ['corazon', '#e8a3ad'], ['capsula', '#9aa8d6', '#ffffff']],
   tiempo: [['reloj'], ['arena'], ['corazon', '#b7505f'], ['estrella', '#e9c46a'], ['reloj', '#b7505f']],
   estrellas: [['estrella', '#e9c46a'], ['destello', '#fff3c4'], ['estrella', '#f6d98b']],
+  nochebuena: [['estrella', '#ffcf4d'], ['copo', '#ffffff'], ['corazon', '#ff5d6c'], ['destello', '#6fd3ff'], ['estrella', '#9dff8a']],
   navidad: [['copo', '#cfe3f2'], ['estrella', '#e9c46a'], ['copo', '#ffffff'], ['corazon', '#a3242f']],
   anonuevo: [['confeti', '#e9c46a'], ['confeti', '#b7797c'], ['estrella', '#e9c46a'], ['confeti', '#7a1f2b'], ['destello', '#fff3c4']],
   razones: [['notita', '#fbe3b8'], ['corazon', '#b7505f'], ['notita', '#f6d0d4'], ['notita', '#d9ecdf'], ['corazon', '#e8a3ad'], ['notita', '#e3dcf3']],
