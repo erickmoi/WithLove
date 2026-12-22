@@ -288,7 +288,8 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
           )}
           {ambienteDe(d.n, d.ambiente) === 'cuando' && (
             <div className="campo">Cartas “Ábrelo cuando…” <small>Una para cada emoción. Ya trae cartas sugeridas: cámbialas por tus palabras.</small>
-              <EditorCartas cartas={g.cartas || []} onCambiar={(lista) => set('regalo.cartas', lista)} />
+              <EditorCartas cartas={g.cartas || []} onCambiar={(lista) => set('regalo.cartas', lista)} urls={urls}
+                subirArchivo={subirArchivo} registrarUrl={(k, u) => setUrls((x) => ({ ...x, [k]: u }))} toast={toast} />
             </div>
           )}
           {ambienteDe(d.n, d.ambiente) === 'cercanos' && (

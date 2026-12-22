@@ -1,12 +1,28 @@
 import { useState } from 'react';
-import { Plus, Trash2, ChevronUp, ChevronDown, Music2, Wand2 } from 'lucide-react';
+import { Plus, Trash2, ChevronUp, ChevronDown, Music2, Wand2, Upload, RotateCcw, Eye } from 'lucide-react';
+import gato1 from '../sara/img/gato1.jpg';
+import gato2 from '../sara/img/gato2.jpg';
+import gato3 from '../sara/img/gato3.jpg';
+
+const GATOS_PLUS = [gato1, gato2, gato3];
 import { EMOCIONES, emocionDe } from '../sara/emociones.js';
 
 // ===== Editor de "Ábrelo cuando…" (día 13) =====
 // Una carta por emoción: título (opcional), el texto y, si quieres, una canción.
 
-export default function EditorCartas({ cartas = [], onCambiar }) {
+export default function EditorCartas({ cartas = [], onCambiar, urls = {}, subirArchivo, registrarUrl, toast }) {
   const [borrar, setBorrar] = useState(-1);
+  const [subiendo, setSubiendo] = useState(-1);
+  async function subirFoto(i, f) {
+    if (!f || !subirArchivo) return;
+    setSubiendo(i);
+    try {
+      const r = await subirArchivo(f);
+      registrarUrl(r.clave, r.url);
+      onCambiar(cartas.map((c, k) => (k === i ? { ...c, foto: r.clave } : c)));
+    } catch (e) { toast?.(e.message); }
+    setSubiendo(-1);
+  }
   const usadas = new Set(cartas.map((c) => c.emocion));
   const faltan = EMOCIONES.filter((e) => e.id !== 'otra' && !usadas.has(e.id));
 
@@ -56,6 +72,18 @@ export default function EditorCartas({ cartas = [], onCambiar }) {
               <label className="campo">La carta
                 <textarea className="input" rows={6} value={c.texto} onChange={(ev) => cambiar(i, 'texto', ev.target.value)} placeholder="Escríbele lo que necesita leer en ese momento…" />
               </label>
+              <div className="campo">
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Eye size={13} aria-hidden="true" /> Foto del “Plus: Ver” <small>(sale al final de la carta)</small></span>
+                <div className="tc-plus">
+                  <img src={c.foto ? urls[c.foto] : GATOS_PLUS[i % GATOS_PLUS.length]} alt="" />
+                  <div className="em-botones">
+                    <label className="btn btn-chico"><Upload size={14} aria-hidden="true" /> {subiendo === i ? 'Subiendo…' : 'Cambiar foto'}
+                      <input type="file" accept="image/*" hidden onChange={(ev) => { const f = ev.target.files?.[0]; ev.target.value = ''; subirFoto(i, f); }} />
+                    </label>
+                    {c.foto && <button type="button" className="btn btn-chico btn-borde" onClick={() => cambiar(i, 'foto', null)}><RotateCcw size={14} aria-hidden="true" /> Original</button>}
+                  </div>
+                </div>
+              </div>
               <label className="campo"><span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Music2 size={13} aria-hidden="true" /> Una canción para ese momento <small>(opcional: enlace de Spotify o YouTube)</small></span>
                 <input className="input" type="url" value={c.cancion} onChange={(ev) => cambiar(i, 'cancion', ev.target.value)} placeholder="https://open.spotify.com/track/…" />
               </label>

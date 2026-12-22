@@ -41,7 +41,7 @@ function regaloPublico(cfg, dia, est = {}) {
     eleccion: est.eleccion || null,
     canje: est.canje || null,
     puntaje: est.puntaje || null,
-    cartas: (g.cartas || []).map((x) => ({ emocion: x.emocion, titulo: x.titulo, texto: x.texto, cancion: x.cancion })),
+    cartas: (g.cartas || []).map((x) => ({ emocion: x.emocion, titulo: x.titulo, texto: x.texto, cancion: x.cancion, foto: urlArchivo(x.foto) })),
     cartasAbiertas: est.cartas || {},
     personas: (g.personas || []).map((x) => ({
       nombre: x.nombre, relacion: x.relacion, mensaje: x.mensaje,
@@ -259,6 +259,7 @@ function limpiarDia(n, d) {
         titulo: txt(x?.titulo, 80),
         texto: txt(x?.texto, 4000),
         cancion: /^https?:\/\//.test(x?.cancion || '') ? txt(x.cancion, 500) : '',
+        foto: typeof x?.foto === 'string' ? x.foto : null,
       })).filter((x) => x.texto.trim() || x.titulo.trim()),
       personas: (Array.isArray(g.personas) ? g.personas : []).slice(0, 24).map((x) => ({
         nombre: txt(x?.nombre, 60),
@@ -357,6 +358,7 @@ function conUrls(dias, cfg) {
     agregar(d.regalo.video);
     agregar(d.fisico?.imagen);
     (d.regalo.personas || []).forEach((x) => { agregar(x.foto); agregar(x.media); });
+    (d.regalo.cartas || []).forEach((x) => agregar(x.foto));
   });
   agregar(cfg.musica);
   return urls;

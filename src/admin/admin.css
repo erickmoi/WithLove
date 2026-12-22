@@ -195,3 +195,6 @@ label.btn { cursor: pointer; }
 .em-botones { display: grid; gap: 4px; }
 .em-botones .btn { min-height: 34px; padding: 0 6px; font-size: 12px; justify-content: center; }
 @media (max-width: 420px) { .editor-michis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tc-plus { display: flex; gap: 10px; align-items: center; }
+.tc-plus img { width: 76px; height: 76px; object-fit: cover; border-radius: 10px; box-shadow: 0 3px 8px #0002; }
+.tc-plus .em-botones { flex: 1; }

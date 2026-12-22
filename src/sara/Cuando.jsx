@@ -1,6 +1,43 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Check, Heart } from 'lucide-react';
+import { X, Check, Heart, Eye } from 'lucide-react';
+import gato1 from './img/gato1.jpg';
+import gato2 from './img/gato2.jpg';
+import gato3 from './img/gato3.jpg';
+
+const GATOS_PLUS = [gato1, gato2, gato3];
+
+// Confeti a pantalla completa: lluvia desde arriba + dos cañones desde abajo
+function ConfetiGrande({ disparo }) {
+  const piezas = useMemo(() => Array.from({ length: 90 }, (_, i) => {
+    const canon = i % 3; // 0 lluvia, 1 cañón izquierdo, 2 cañón derecho
+    return {
+      canon, x: canon === 0 ? (i * 53) % 100 : canon === 1 ? 4 : 96,
+      dx: canon === 1 ? 20 + (i * 17) % 60 : canon === 2 ? -(20 + (i * 17) % 60) : ((i * 13) % 20) - 10,
+      alto: 40 + (i * 29) % 45, d: (i % 12) * 0.04, dur: 2.2 + (i % 5) * 0.35,
+      c: ['#ffcf4d', '#ff7aa2', '#7fd3ff', '#9dff8a', '#b69bff', '#ff9a4d'][i % 6], forma: i % 4, giro: (i * 47) % 720,
+    };
+  }), [disparo]);
+  if (!disparo) return null;
+  return createPortal(
+    <div className="confeti-grande" key={disparo} aria-hidden="true">
+      {piezas.map((p, i) => <i key={i} className={`cg cg-${p.canon} forma-${p.forma}`} style={{ '--x': `${p.x}vw`, '--dx': `${p.dx}vw`, '--alto': `${p.alto}vh`, '--giro': `${p.giro}deg`, background: p.c, animationDelay: `${p.d}s`, animationDuration: `${p.dur}s` }} />)}
+    </div>, document.body);
+}
+
+// Abrazo: dos corazones llegan desde los lados, se juntan en uno grande que late y suelta ondas
+function AbrazoAnim({ disparo }) {
+  if (!disparo) return null;
+  return createPortal(
+    <div className="abrazo-anim" key={disparo} aria-hidden="true">
+      <span className="ab-corazon ab-izq">♥</span>
+      <span className="ab-corazon ab-der">♥</span>
+      <span className="ab-grande">💞</span>
+      <span className="ab-onda" /><span className="ab-onda o2" /><span className="ab-onda o3" />
+      <span className="ab-texto">Abrazo enviado</span>
+      {Array.from({ length: 14 }, (_, i) => <i key={i} className="ab-chispa" style={{ '--a': `${i * 25.7}deg` }}>♥</i>)}
+    </div>, document.body);
+}
 import { TextoEscrito } from '../adornos.jsx';
 import { Incrustado } from './Musica.jsx';
 import { emocionDe } from './emociones.js';
@@ -86,13 +123,39 @@ function Accion({ e, onCalma }) {
     );
   }
   if (e.clima === 'brillo') {
-    const palabras = ['valiente', 'inteligente', 'hermosa', 'capaz', 'fuerte', 'única', 'suficiente'];
+    // "Lo que yo veo": una estrella al centro y las palabras girando alrededor, como una constelación
+    const palabras = ['valiente', 'inteligente', 'hermosa', 'capaz', 'fuerte', 'única', 'suficiente', 'luz'];
     return (
-      <div className="espejo">
-        {estado ? <div className="espejo-marco">{palabras.map((p, i) => <span key={p} style={{ animationDelay: `${i * 0.45}s` }}>{p}</span>)}</div> : (
-          <button className="accion-carta" onClick={() => { sonidoAcierto(); setEstado(1); onCalma(); }}>🪞 {e.accion}</button>
+      <div className="constelacion-ti">
+        {estado ? (
+          <div className="orbita" role="list" aria-label="Lo que yo veo en ti">
+            <span className="estrella-centro" aria-hidden="true">★<small>tú</small></span>
+            <div className="anillo">
+              {palabras.map((p, i) => (
+                <span key={p} role="listitem" className="palabra-orbita" style={{ '--a': `${(360 / palabras.length) * i}deg`, '--dl': `${0.3 + i * 0.25}s` }}><b>{p}</b></span>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <button className="accion-carta" onClick={() => { sonidoAcierto(); setEstado(1); onCalma(); }}>🌟 {e.accion}</button>
         )}
       </div>
+    );
+  }
+  if (e.clima === 'sol') {
+    return (
+      <>
+        <button className="accion-carta" onClick={() => { sonidoAcierto(); navigator.vibrate?.([20, 30, 20]); setEstado((x) => x + 1); onCalma(); }}>🎉 {estado ? '¡Otra vez!' : e.accion}</button>
+        <ConfetiGrande disparo={estado} />
+      </>
+    );
+  }
+  if (e.clima === 'luna') {
+    return (
+      <>
+        <button className="accion-carta" onClick={() => { sonidoAcierto(); navigator.vibrate?.([30, 60, 30]); setEstado((x) => x + 1); onCalma(); }}>🤗 {estado ? `Otro abrazo (${estado})` : e.accion}</button>
+        <AbrazoAnim disparo={estado} />
+      </>
     );
   }
   // lluvia, sol, luna, corazones: un toque
@@ -104,7 +167,25 @@ function Accion({ e, onCalma }) {
   );
 }
 
-function CartaAbierta({ c, onCerrar }) {
+function PlusGatito({ src }) {
+  const [ver, setVer] = useState(false);
+  return (
+    <div className="plus-gatito">
+      {!ver ? (
+        <button className="btn-plus" onClick={() => { sonidoPop?.(); setVer(true); }}>
+          <span>Plus:</span> Ver <Eye size={18} aria-hidden="true" />
+        </button>
+      ) : (
+        <figure className="plus-foto">
+          <img src={src} alt="Un gatito para ti" />
+          <figcaption>Un michi para alegrarte 🐾</figcaption>
+        </figure>
+      )}
+    </div>
+  );
+}
+
+function CartaAbierta({ c, i = 0, onCerrar }) {
   const e = emocionDe(c.emocion);
   const [calma, setCalma] = useState(false);
   const titulo = c.emocion === 'otra' ? (c.titulo || e.cuando) : e.cuando;
@@ -117,6 +198,7 @@ function CartaAbierta({ c, onCerrar }) {
         <div className="papel-cuando">
           <p className="eyebrow">Ábrelo {titulo}</p>
           <TextoEscrito texto={c.texto} className="mensaje" firma="Con amor, Erick" />
+          <PlusGatito src={c.foto || GATOS_PLUS[i % GATOS_PLUS.length]} />
           {c.cancion && <div className="cancion-cuando"><Incrustado url={c.cancion} /></div>}
           <Accion e={e} onCalma={() => setCalma(true)} />
         </div>
@@ -159,7 +241,7 @@ export default function AbreloCuando({ cartas = [], mensaje, abiertas = {}, n = 
         })}
       </ul>
       <p className="nota-cuando"><Heart size={14} fill="currentColor" aria-hidden="true" /> Estas cartas se quedan aquí para siempre. Vuelve cuando las necesites.</p>
-      {abierta >= 0 && createPortal(<CartaAbierta c={cartas[abierta]} onCerrar={() => setAbierta(-1)} />, document.body)}
+      {abierta >= 0 && createPortal(<CartaAbierta c={cartas[abierta]} i={abierta} onCerrar={() => setAbierta(-1)} />, document.body)}
     </section>
   );
 }
