@@ -110,7 +110,7 @@ export function CuponGatitos({ nombres = [], canje: inicial, onCanjear, vistaPre
   function alternar(id) {
     if (canje) return;
     sonidoTic();
-    setCarrito((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+    setCarrito((c) => (c.includes(id) ? [] : [id])); // solo un producto
   }
   async function usar() {
     setEnviando(true); setError('');
@@ -134,7 +134,7 @@ export function CuponGatitos({ nombres = [], canje: inicial, onCanjear, vistaPre
         <p className="cupon-valido">Válido en: <strong>la próxima ida al súper</strong> 🛒</p>
       </div>
       <div className="cupon-cuerpo">
-        <p className="cupon-seccion">{canje ? 'En la lista del súper:' : '¿Qué les llevamos? (elige lo que quieras)'}</p>
+        <p className="cupon-seccion">{canje ? 'En la lista del súper:' : '¿Qué les llevamos? (elige uno)'}</p>
         <div className="menu-chips">
           {PRODUCTOS.map((p) => (
             <button key={p.id} className={`menu-chip chip-gato ${carrito.includes(p.id) ? 'activo' : ''}`} onClick={() => alternar(p.id)} aria-pressed={carrito.includes(p.id)} disabled={!!canje && !carrito.includes(p.id)}>
@@ -159,7 +159,7 @@ export function CuponGatitos({ nombres = [], canje: inicial, onCanjear, vistaPre
             </div>
           </div>
         ) : (
-          <button className="btn btn-gato ancho" onClick={() => { sonidoTic(); setConfirmando(true); }}><ShoppingCart size={18} aria-hidden="true" /> Usar en el súper</button>
+          <button className="btn btn-gato ancho" disabled={!carrito.length} onClick={() => { sonidoTic(); setConfirmando(true); }}><ShoppingCart size={18} aria-hidden="true" /> {carrito.length ? 'Usar en el súper' : 'Elige un producto'}</button>
         )}
         {error && <p className="error">{error}</p>}
         {vistaPrevia && !canje && <p className="muted" style={{ fontSize: 12, margin: '6px 0 0', textAlign: 'center' }}>Vista previa: no se guarda.</p>}
