@@ -1629,3 +1629,11 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .seguimiento .seg-pedido { padding: 0 6px; }
 .sello-cafe { top: auto; bottom: 4px; right: 10px; rotate: -10deg; }
 .seguimiento .ticket-hecho { padding-right: 80px; text-align: left; }
+
+/* Fotos al final del día (desde el 27 dic) */
+.fotos-final { margin: 18px 0 6px; text-align: center; }
+.fotos-final .eyebrow { margin: 0 0 10px; }
+.fotos-final .galeria img { animation: foto-entra .6s cubic-bezier(.2, 1.2, .4, 1) both; }
+.fotos-final .galeria img:nth-child(2) { animation-delay: .1s; } .fotos-final .galeria img:nth-child(3) { animation-delay: .2s; } .fotos-final .galeria img:nth-child(n+4) { animation-delay: .3s; }
+@keyframes foto-entra { from { opacity: 0; transform: translateY(14px) rotate(-2deg) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .fotos-final .galeria img { animation: none; } }

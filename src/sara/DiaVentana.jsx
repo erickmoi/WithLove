@@ -196,6 +196,12 @@ function Reto({ reto: inicial, enviar, onAbierto }) {
 }
 
 function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia, n }) {
+  // Desde el sobre 18 (27 dic) las fotos van al final, después del contenido del día
+  const fotosAlFinal = n >= 18;
+  const fotosGaleria = ambiente === 'anio' || ambiente === 'gatitos' ? [] : (ambiente === 'estrellas' ? r.imagenes?.slice(1) : r.imagenes) || [];
+  const galeria = fotosGaleria.length > 0 ? (
+    <div className="galeria">{fotosGaleria.map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>
+  ) : null;
   return (
     <article className="regalo" style={{ animation: 'aparecer .45s ease both' }}>
       {ambiente === 'carta' && <SelloPostal fecha={r.fecha} />}
@@ -213,9 +219,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
       {ambiente !== 'musica' && ambiente !== 'cuando' && r.audio && <MiniReproductor src={r.audio} />}
       {ambiente !== 'musica' && ambiente !== 'cuando' && r.enlace && embedDe(r.enlace) && <div className="cancion-del-dia"><p className="eyebrow">{ambiente === 'playlist' ? 'Dale play a nuestra playlist' : 'Canción del día'}</p><Incrustado url={r.enlace} auto /></div>}
       {ambiente === 'estrellas' && <MapaEstelar src={r.imagenes?.[0]} />}
-      {ambiente !== 'anio' && ambiente !== 'gatitos' && (ambiente === 'estrellas' ? r.imagenes?.slice(1) : r.imagenes)?.length > 0 && (
-        <div className="galeria">{(ambiente === 'estrellas' ? r.imagenes.slice(1) : r.imagenes).map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>
-      )}
+      {!fotosAlFinal && galeria}
       {ambiente === 'musica' && r.audio && <Tocadiscos src={r.audio} etiqueta="Para Sara" />}
       {ambiente === 'musica' && r.enlace && <Incrustado url={r.enlace} auto />}
       {r.mensaje && (ambiente === 'carta' ? (
@@ -317,6 +321,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
         </div>
       )}
       {ambiente === 'flores' && <AlVerse><PilaPetalos /></AlVerse>}
+      {fotosAlFinal && galeria && <section className="fotos-final"><p className="eyebrow">Nuestras fotos</p>{galeria}</section>}
       {ambiente !== 'navidad' && !r.mensaje && !r.imagenes?.length && !r.audio && !r.video && !r.enlace && !r.revelacion && !r.fisico && (
         <p className="aviso">Este regalo aún no tiene contenido. (Solo tú ves este aviso en la vista previa.)</p>
       )}
