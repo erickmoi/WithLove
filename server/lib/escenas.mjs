@@ -1,6 +1,12 @@
 // Días con escena hecha por Claude. Si Erick todavía no escribió el contenido,
 // se usa este texto de base para que la animación nunca se vea vacía.
 export const ESCENAS_CLAUDE = {
+  18: {
+    titulo: 'Café de la tarde', tipo: 'Vale', ambiente: 'cafe',
+    mensaje: `Hoy la tarde es para ti.
+Elige tu café favorito, dime cómo la quieres y yo te la mando por delivery hasta tu puerta.
+Tú solo ponte cómoda y disfruta.`,
+  },
   14: {
     titulo: 'Vale para los michis', tipo: 'Vale', ambiente: 'gatitos',
     mensaje: `Hoy el regalo no es para ti… bueno, sí, pero indirecto.

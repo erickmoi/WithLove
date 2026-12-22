@@ -16,6 +16,7 @@ export const AMBIENTES = [
   { id: 'cine', nombre: 'Noche de cine', desc: 'Telón, palomitas y boleto' },
   { id: 'gracias', nombre: 'Gracias', desc: 'Farolitos que suben al cielo' },
   { id: 'trivia', nombre: '¿Cuánto me conoces?', desc: 'Concurso de TV con puntaje' },
+  { id: 'cafe', nombre: 'Café de la tarde', desc: 'Vale por una bebida a domicilio' },
   { id: 'gatitos', nombre: 'Gatitos', desc: 'Gato que ronronea y cupón del súper' },
   { id: 'cuando', nombre: 'Ábrelo cuando…', desc: 'Una carta para cada emoción, con su clima' },
   { id: 'cercanos', nombre: 'Las voces que te quieren', desc: 'Buzón con videos y audios de su gente' },
@@ -25,10 +26,10 @@ export const AMBIENTES = [
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 13: 'cuando', 14: 'gatitos', 17: 'cercanos', 22: 'anio', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 13: 'cuando', 14: 'gatitos', 18: 'cafe', 17: 'cercanos', 22: 'anio', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { gatitos: 16, cuando: 14, cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
+const CANTIDAD = { cafe: 14, gatitos: 16, cuando: 14, cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, anonuevo: 30 };
 const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
@@ -65,6 +66,10 @@ function Particula({ tipo, i }) {
         {k === 4 && <g><rect x="5" y="12" width="22" height="14" rx="2" fill="#2b2226" /><path d="M5 12 L27 7 L27 11 L5 16Z" fill="#2b2226" /><path d="M9 11.1 l3 -0.7 l-1.6 3.6 l-3 .7z M16 9.5 l3-.7 -1.6 3.6 -3 .7z M23 7.9 l3-.7 -1.6 3.6 -3 .7z" fill="#f3e7dc" /><rect x="8" y="17" width="16" height="1.6" fill="#f3e7dc66" /></g>}
       </svg>
     );
+  }
+  if (tipo === 'cafe') {
+    const e = ['☕', '🫘', '🍂', '🥐', '✨', '🧋'][i % 6];
+    return <span className="particula flotar emoji-particula" style={s} aria-hidden="true">{e}</span>;
   }
   if (tipo === 'gatitos') {
     const e = ['🐾', '🐟', '🧶', '🐾', '♥'][i % 5];
@@ -260,6 +265,26 @@ export function Guirnalda({ tipo }) {
             <rect width="50" height="34" fill="#2b2226" />
             {[0, 1, 2, 3, 4, 5].map((k) => <g key={k}><rect x={3 + k * 8} y="3" width="4" height="4" rx="1" fill="#f3e7dc" /><rect x={3 + k * 8} y="27" width="4" height="4" rx="1" fill="#f3e7dc" /></g>)}
             <rect x="4" y="10" width="19" height="14" fill="#e8a3ad66" /><rect x="27" y="10" width="19" height="14" fill="#e9c46a55" />
+          </g>
+        ))}
+      </svg>
+    );
+  }
+  if (tipo === 'cafe') {
+    // ventana de café al atardecer con toldo a rayas y el sol bajando
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 80" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <defs><linearGradient id="tardeCafe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffb86b" /><stop offset="1" stopColor="#ffd9a8" /></linearGradient></defs>
+        <rect x="0" y="0" width="360" height="80" fill="url(#tardeCafe)" opacity=".55" />
+        <circle className="sol-tarde" cx="290" cy="46" r="16" fill="#ff9a4d" />
+        <g className="nota-pentagrama" style={{ animationDelay: '.1s' }}>
+          {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M${i * 30} 0 h30 v16 q-15 10 -30 0 z`} fill={i % 2 ? '#fffaf2' : '#c8553d'} />)}
+        </g>
+        {[60, 130, 200].map((x, i) => (
+          <g key={x} className="nota-pentagrama taza-cuelga" style={{ animationDelay: `${0.3 + i * 0.15}s` }} transform={`translate(${x} 30)`}>
+            <line x1="0" y1="-12" x2="0" y2="0" stroke="#8a6d55" />
+            <path d="M-9 0h18l-2 14a5 5 0 0 1-5 4h-4a5 5 0 0 1-5-4z" fill="#fffaf2" stroke="#8a6d55" />
+            <path d="M9 3h3a4 4 0 0 1 0 8h-3" fill="none" stroke="#8a6d55" />
           </g>
         ))}
       </svg>

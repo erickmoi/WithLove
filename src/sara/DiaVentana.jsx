@@ -15,6 +15,7 @@ import LineaTiempo from './Linea.jsx';
 import Voces from './Cercanos.jsx';
 import { ArbolNavidad, RegaloEnvuelto } from './Navidad.jsx';
 import AbreloCuando from './Cuando.jsx';
+import { TazaLatte, ValeBebida } from './Cafe.jsx';
 import { CuponGatitos, partirGatitos, MichisFotos } from './Gatitos.jsx';
 import GatosJuegan from './GatosJuegan.jsx';
 
@@ -256,6 +257,12 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
           <Farolitos texto={r.mensaje} n={n} />
         ) : ambiente === 'razones' ? (
           <Razones texto={r.mensaje} n={n} />
+        ) : ambiente === 'cafe' ? (
+          <>
+            <TazaLatte />
+            {r.mensaje && <div className="nota-cafe"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /></div>}
+            {canjear && <ValeBebida canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
+          </>
         ) : ambiente === 'gatitos' ? (() => {
           const { nombres, nota } = partirGatitos(r.mensaje);
           return (
