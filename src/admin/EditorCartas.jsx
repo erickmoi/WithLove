@@ -83,6 +83,7 @@ export default function EditorCartas({ cartas = [], onCambiar, urls = {}, subirA
                     {c.foto && <button type="button" className="btn btn-chico btn-borde" onClick={() => cambiar(i, 'foto', null)}><RotateCcw size={14} aria-hidden="true" /> Original</button>}
                   </div>
                 </div>
+                <input className="input" value={c.pie || ''} onChange={(ev) => cambiar(i, 'pie', ev.target.value)} placeholder="Un michi para alegrarte 🐾" aria-label="Texto de la foto" style={{ marginTop: 6 }} />
               </div>
               <label className="campo"><span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Music2 size={13} aria-hidden="true" /> Una canción para ese momento <small>(opcional: enlace de Spotify o YouTube)</small></span>
                 <input className="input" type="url" value={c.cancion} onChange={(ev) => cambiar(i, 'cancion', ev.target.value)} placeholder="https://open.spotify.com/track/…" />

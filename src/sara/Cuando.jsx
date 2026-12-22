@@ -167,7 +167,7 @@ function Accion({ e, onCalma }) {
   );
 }
 
-function PlusGatito({ src }) {
+function PlusGatito({ src, pie }) {
   const [ver, setVer] = useState(false);
   return (
     <div className="plus-gatito">
@@ -178,7 +178,7 @@ function PlusGatito({ src }) {
       ) : (
         <figure className="plus-foto">
           <img src={src} alt="Un gatito para ti" />
-          <figcaption>Un michi para alegrarte 🐾</figcaption>
+          <figcaption>{pie?.trim() || 'Un michi para alegrarte 🐾'}</figcaption>
         </figure>
       )}
     </div>
@@ -198,9 +198,9 @@ function CartaAbierta({ c, i = 0, onCerrar }) {
         <div className="papel-cuando">
           <p className="eyebrow">Ábrelo {titulo}</p>
           <TextoEscrito texto={c.texto} className="mensaje" firma="Con amor, Erick" />
-          <PlusGatito src={c.foto || GATOS_PLUS[i % GATOS_PLUS.length]} />
           {c.cancion && <div className="cancion-cuando"><Incrustado url={c.cancion} /></div>}
           <Accion e={e} onCalma={() => setCalma(true)} />
+          <PlusGatito src={c.foto || GATOS_PLUS[i % GATOS_PLUS.length]} pie={c.pie} />
         </div>
       </div>
     </div>

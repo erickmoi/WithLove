@@ -41,7 +41,7 @@ function regaloPublico(cfg, dia, est = {}) {
     eleccion: est.eleccion || null,
     canje: est.canje || null,
     puntaje: est.puntaje || null,
-    cartas: (g.cartas || []).map((x) => ({ emocion: x.emocion, titulo: x.titulo, texto: x.texto, cancion: x.cancion, foto: urlArchivo(x.foto) })),
+    cartas: (g.cartas || []).map((x) => ({ emocion: x.emocion, titulo: x.titulo, texto: x.texto, cancion: x.cancion, foto: urlArchivo(x.foto), pie: x.pie || '' })),
     cartasAbiertas: est.cartas || {},
     personas: (g.personas || []).map((x) => ({
       nombre: x.nombre, relacion: x.relacion, mensaje: x.mensaje,
@@ -260,6 +260,7 @@ function limpiarDia(n, d) {
         texto: txt(x?.texto, 4000),
         cancion: /^https?:\/\//.test(x?.cancion || '') ? txt(x.cancion, 500) : '',
         foto: typeof x?.foto === 'string' ? x.foto : null,
+        pie: txt(x?.pie, 120),
       })).filter((x) => x.texto.trim() || x.titulo.trim()),
       personas: (Array.isArray(g.personas) ? g.personas : []).slice(0, 24).map((x) => ({
         nombre: txt(x?.nombre, 60),
