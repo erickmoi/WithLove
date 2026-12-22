@@ -4,7 +4,7 @@ import { SelloRompiendose, fechaCorta, dos, useToast } from '../ui.jsx';
 import { Particulas, Guirnalda, ambienteDe } from './Ambiente.jsx';
 import { RamoIlustrado, CartaIlustrada, TextoEscrito, CajitaTratamiento, AlVerse, ContadorJuntos, EsquinaFloral, SelloPostal, Floritura, Lacre, PilaPetalos, RelojAmor, ValeDia, EscenaSpa, ValeMasaje } from '../adornos.jsx';
 import { desbloquearSonido, tocarAmbiente, sonidoSello, sonidoActivo, guardarSonido } from './sonido.js';
-import { Tocadiscos, Incrustado, embedDe, MiniReproductor, Casete, PortadaCasete } from './Musica.jsx';
+import { Tocadiscos, Incrustado, embedDe, MiniReproductor, Casete, PortadaCasete, MusicaDiscreta } from './Musica.jsx';
 import Razones from './Razones.jsx';
 import Farolitos from './Gracias.jsx';
 import { TelonCine, Palomitas, BoletoCine, NotaCine, partirCine } from './Cine.jsx';
@@ -208,8 +208,9 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
       {ambiente === 'masaje' && <EscenaSpa />}
       {ambiente === 'playlist' && <Casete />}
       {ambiente === 'cine' && <><TelonCine /><Palomitas /></>}
-      {ambiente !== 'musica' && r.audio && <MiniReproductor src={r.audio} />}
-      {ambiente !== 'musica' && r.enlace && embedDe(r.enlace) && <div className="cancion-del-dia"><p className="eyebrow">{ambiente === 'playlist' ? 'Dale play a nuestra playlist' : 'Canción del día'}</p><Incrustado url={r.enlace} auto /></div>}
+      {ambiente === 'cuando' && (r.audio || (r.enlace && embedDe(r.enlace))) && <MusicaDiscreta src={r.audio} enlace={r.enlace} />}
+      {ambiente !== 'musica' && ambiente !== 'cuando' && r.audio && <MiniReproductor src={r.audio} />}
+      {ambiente !== 'musica' && ambiente !== 'cuando' && r.enlace && embedDe(r.enlace) && <div className="cancion-del-dia"><p className="eyebrow">{ambiente === 'playlist' ? 'Dale play a nuestra playlist' : 'Canción del día'}</p><Incrustado url={r.enlace} auto /></div>}
       {ambiente === 'estrellas' && <MapaEstelar src={r.imagenes?.[0]} />}
       {ambiente !== 'anio' && ambiente !== 'gatitos' && (ambiente === 'estrellas' ? r.imagenes?.slice(1) : r.imagenes)?.length > 0 && (
         <div className="galeria">{(ambiente === 'estrellas' ? r.imagenes.slice(1) : r.imagenes).map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>

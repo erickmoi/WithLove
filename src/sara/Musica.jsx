@@ -237,3 +237,42 @@ export function PortadaCasete({ texto }) {
     </div>
   );
 }
+
+// Botón de música discreto: la canción del día suena sola al abrir, en bucle, y solo queda un botoncito de play/pausa
+export function MusicaDiscreta({ src, enlace }) {
+  const [sonando, setSonando] = useState(false);
+  const [verReproductor, setVerReproductor] = useState(false);
+  useEffect(() => {
+    if (!src) return undefined;
+    const a = audioCompartido();
+    delete a.dataset.silencio;
+    a.loop = true;
+    a.src = src;
+    a.currentTime = 0;
+    const on = () => setSonando(true);
+    const off = () => setSonando(false);
+    a.addEventListener('play', on); a.addEventListener('pause', off);
+    // al terminar vuelve a empezar (por si el navegador ignora "loop")
+    const otraVez = () => { a.currentTime = 0; a.play().catch(() => {}); };
+    a.addEventListener('ended', otraVez);
+    if (sonidoActivo()) { window.dispatchEvent(new Event('musica-regalo')); a.play().catch(() => {}); }
+    return () => { a.pause(); a.removeEventListener('play', on); a.removeEventListener('pause', off); a.removeEventListener('ended', otraVez); };
+  }, [src]);
+  function alternar() {
+    if (!src) { setVerReproductor((v) => !v); return; }
+    const a = audioCompartido();
+    if (a.paused) { window.dispatchEvent(new Event('musica-regalo')); a.play().catch(() => {}); } else a.pause();
+  }
+  return (
+    <>
+      <button className={`musica-discreta ${sonando ? 'sonando' : ''}`} onClick={alternar} aria-label={sonando ? 'Pausar la canción' : 'Reproducir la canción'}>
+        {sonando ? <Pause size={14} fill="currentColor" aria-hidden="true" /> : <Play size={14} fill="currentColor" aria-hidden="true" />}
+      </button>
+      {!src && enlace && (
+        <div className={`reproductor-escondido ${verReproductor ? 'visible' : ''}`}>
+          <Incrustado url={enlace} auto />
+        </div>
+      )}
+    </>
+  );
+}

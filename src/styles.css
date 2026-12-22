@@ -1553,3 +1553,11 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .palabra-orbita b { display: block; translate: -50% -50%; padding: 5px 12px; border-radius: 99px; background: var(--color); color: #fff; font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 12px color-mix(in srgb, var(--color) 40%, transparent); opacity: 0; animation: palabra-aparece .6s cubic-bezier(.2, 1.6, .4, 1) forwards, contragiro 40s linear infinite; animation-delay: var(--dl), 0s; }
 @keyframes palabra-aparece { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
 @keyframes contragiro { to { rotate: -360deg; } }
+/* Día 13: música discreta (suena sola, en bucle; solo un botoncito) */
+.musica-discreta { position: absolute; top: 4px; right: 2px; z-index: 6; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #ffffff99; color: #6b4a8f; box-shadow: 0 2px 8px #0000001a; cursor: pointer; opacity: .75; transition: opacity .2s, transform .15s; }
+.musica-discreta:hover, .musica-discreta:focus-visible { opacity: 1; }
+.musica-discreta:active { transform: scale(.9); }
+.musica-discreta.sonando { animation: latido-show 1.6s ease-in-out infinite; }
+:root[data-theme='oscuro'] .musica-discreta { background: #ffffff22; color: #d9c2ff; }
+.reproductor-escondido { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: .01; pointer-events: none; }
+.reproductor-escondido.visible { position: relative; width: auto; height: auto; opacity: 1; pointer-events: auto; margin: 8px 0; animation: aparecer .3s ease both; }
