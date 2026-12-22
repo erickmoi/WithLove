@@ -1,6 +1,6 @@
 // API única del calendario. Todas las reglas (fecha, retos, acceso) se validan aquí, nunca en el celular.
 import crypto from 'node:crypto';
-import { archivos, leer, guardar, usarEntorno, variable } from './lib/store.mjs';
+import { PARTE, archivos, leer, guardar, usarEntorno, variable } from './lib/store.mjs';
 import { crearToken, leerToken, hashPin, pinCorrecto, urlArchivo, archivoValido } from './lib/seguridad.mjs';
 import {
   TOTAL_DIAS, CONFIG_INICIAL, diasIniciales, diaVacio, estaVacio, fechaDia, momentoDesbloqueo, ahora, estadoDia,
@@ -9,7 +9,7 @@ import {
 import { RETOS, REGALOS } from './lib/banco.mjs';
 import { conEscena } from './lib/escenas.mjs';
 
-const MAX_ARCHIVO = 24 * 1024 * 1024; // límite de un valor en Workers KV (25 MiB)
+const MAX_ARCHIVO = 95 * 1024 * 1024; // los grandes se guardan en pedazos (Workers acepta subidas de hasta 100 MB)
 const TIPOS_ARCHIVO = /^(image|audio|video)\//;
 
 const json = (data, status = 200) =>
@@ -83,8 +83,10 @@ async function login(req) {
 // ---------- Archivos privados (con soporte de rangos para audio/video en iPhone) ----------
 async function servirArchivo(req, clave, url) {
   if (!archivoValido(clave, url.searchParams.get('exp'), url.searchParams.get('sig'))) return error('Enlace vencido', 403);
-  const r = await archivos.leer(clave);
-  if (!r) return error('No existe', 404);
+  const info = await archivos.info(clave);
+  if (!info) return error('No existe', 404);
+  if (info.metadata?.partes) return servirEnPartes(req, clave, info.metadata);
+  const r = { data: info.data, metadata: info.metadata };
   const buf = new Uint8Array(r.data);
   const base = {
     'content-type': r.metadata?.tipo || 'application/octet-stream',
@@ -102,6 +104,36 @@ async function servirArchivo(req, clave, url) {
     });
   }
   return new Response(buf, { headers: { ...base, 'content-length': String(buf.length) } });
+}
+
+// Archivo grande guardado en pedazos: cada respuesta entrega como máximo un pedazo (206),
+// el reproductor pide el siguiente solo. Sin "Range" se manda completo, pedazo por pedazo.
+async function servirEnPartes(req, clave, meta) {
+  const total = meta.peso;
+  const base = { 'content-type': meta.tipo || 'application/octet-stream', 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=86400' };
+  const rango = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
+  if (!rango) {
+    let i = 0;
+    const flujo = new ReadableStream({
+      async pull(ctrl) {
+        if (i >= meta.partes) { ctrl.close(); return; }
+        ctrl.enqueue(new Uint8Array(await archivos.parte(clave, i)));
+        i += 1;
+      },
+    });
+    return new Response(flujo, { headers: { ...base, 'content-length': String(total) } });
+  }
+  const inicio = rango[1] ? Number(rango[1]) : Math.max(0, total - Number(rango[2]));
+  if (inicio >= total) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${total}` } });
+  const n = Math.floor(inicio / PARTE);
+  const finPedazo = Math.min(total, (n + 1) * PARTE) - 1;
+  const fin = Math.min(rango[1] && rango[2] ? Number(rango[2]) : finPedazo, finPedazo);
+  const pedazo = new Uint8Array(await archivos.parte(clave, n));
+  const desde = inicio - n * PARTE;
+  return new Response(pedazo.subarray(desde, desde + (fin - inicio + 1)), {
+    status: 206,
+    headers: { ...base, 'content-range': `bytes ${inicio}-${fin}/${total}`, 'content-length': String(fin - inicio + 1) },
+  });
 }
 
 // ---------- Sara ----------
@@ -448,7 +480,7 @@ async function admin(req, url, partes) {
     if (!TIPOS_ARCHIVO.test(tipo)) return error('Solo fotos, audio o video');
     const buf = Buffer.from(await req.arrayBuffer());
     if (!buf.length) return error('Archivo vacío');
-    if (buf.length > MAX_ARCHIVO) return error('El archivo pesa más de 24 MB. Para videos largos usa un enlace.', 413);
+    if (buf.length > MAX_ARCHIVO) return error('El archivo pesa más de 95 MB. Para videos más largos usa un enlace.', 413);
     const clave = crypto.randomUUID();
     const nombre = decodeURIComponent(req.headers.get('x-nombre') || 'archivo').slice(0, 120);
     await archivos.guardar(clave, buf, { tipo, nombre, peso: buf.length, subido: Date.now() });

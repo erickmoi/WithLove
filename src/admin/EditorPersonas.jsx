@@ -93,7 +93,7 @@ export default function EditorPersonas({ personas = [], urls = {}, onCambiar, su
                     {subiendo === `media-${i}` ? <strong>Subiendo… (los videos tardan un poco)</strong> : <>
                       <span className="tp-iconos"><Video size={22} aria-hidden="true" /><Mic size={22} aria-hidden="true" /></span>
                       <strong>Subir video o audio</strong>
-                      <small>Hasta 24 MB. Los de WhatsApp casi siempre caben.</small>
+                      <small>Hasta 95 MB.</small>
                     </>}
                     <input type="file" accept="video/*,audio/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; subir(i, f, 'media'); }} />
                   </label>

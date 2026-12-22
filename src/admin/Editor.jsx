@@ -13,7 +13,7 @@ import EditorPersonas from './EditorPersonas.jsx';
 import EditorCartas from './EditorCartas.jsx';
 import EditorMichis from './EditorMichis.jsx';
 
-const MAX = 24 * 1024 * 1024;
+const MAX = 95 * 1024 * 1024; // los videos grandes se guardan en pedazos
 
 // Reduce fotos a 1600 px en JPEG antes de subir (las del iPhone pesan mucho).
 async function comprimirImagen(file) {
@@ -34,7 +34,7 @@ async function comprimirImagen(file) {
 
 export async function subirArchivo(file) {
   const listo = await comprimirImagen(file);
-  if (listo.size > MAX) throw new Error(`"${file.name}" pesa ${(listo.size / 1048576).toFixed(1)} MB. El máximo es 24 MB; para videos largos usa un enlace (YouTube oculto o Drive).`);
+  if (listo.size > MAX) throw new Error(`"${file.name}" pesa ${(listo.size / 1048576).toFixed(1)} MB. El máximo es 95 MB; para videos largos usa un enlace (YouTube oculto o Drive).`);
   return api('admin', '/admin/archivo', { method: 'POST', archivo: listo });
 }
 
@@ -323,7 +323,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
           )}
 
           <Archivo etiqueta="Audio: canción o nota de voz (suena sola al abrir el sobre)" Icono={Mic} accept="audio/*" clave={g.audio} url={urls[g.audio]} subiendo={subiendo === 'audio'} onSubir={(f) => subir([f], 'audio')} onQuitar={() => quitar('audio', g.audio)} tipo="audio" />
-          <Archivo etiqueta="Video (máx. 24 MB)" Icono={Film} accept="video/*" clave={g.video} url={urls[g.video]} subiendo={subiendo === 'video'} onSubir={(f) => subir([f], 'video')} onQuitar={() => quitar('video', g.video)} tipo="video" />
+          <Archivo etiqueta="Video (máx. 95 MB)" Icono={Film} accept="video/*" clave={g.video} url={urls[g.video]} subiendo={subiendo === 'video'} onSubir={(f) => subir([f], 'video')} onQuitar={() => quitar('video', g.video)} tipo="video" />
 
           <label className="campo">Enlace (Spotify o YouTube muestran el reproductor dentro del regalo; otros, un botón)<input className="input" type="url" inputMode="url" value={g.enlace} onChange={(e) => set('regalo.enlace', e.target.value)} placeholder="https://" /></label>
           {g.enlace && <label className="campo">Texto del botón<input className="input" value={g.enlaceTexto} onChange={(e) => set('regalo.enlaceTexto', e.target.value)} placeholder="Escuchar nuestra canción" /></label>}
