@@ -12,6 +12,16 @@ import EditorLinea from './EditorLinea.jsx';
 import EditorPersonas from './EditorPersonas.jsx';
 import EditorCartas from './EditorCartas.jsx';
 import EditorMichis from './EditorMichis.jsx';
+import EditorLineasPrefijo, { separarPrefijo, unirPrefijo } from './EditorLineasPrefijo.jsx';
+import { BEBIDAS_DEFECTO } from '../sara/Cafe.jsx';
+import { PROMESAS_DEFECTO } from '../sara/Planes.jsx';
+
+// Listas que se editan aparte y se guardan como líneas "Prefijo: …" dentro del mensaje
+const LISTAS_PREFIJO = {
+  cafe: { prefijo: 'Bebida', titulo: 'Tipos de bebida', ayuda: 'Pon un emoji al inicio si quieres (☕ Caliente).', porDefecto: BEBIDAS_DEFECTO, placeholder: '🍵 Té chai', max: 10 },
+  nochebuena: { prefijo: 'Sorpresa', titulo: 'Sorpresas del calcetín', ayuda: 'Sale una por cada sacudida.', placeholder: 'Un baile lento contigo', max: 10 },
+  planes: { prefijo: 'Te acompaño', titulo: 'Mis promesas: “yo te acompaño…”', porDefecto: PROMESAS_DEFECTO, placeholder: 'A cada cita que te dé nervios', max: 10 },
+};
 
 const MAX = 95 * 1024 * 1024; // los videos grandes se guardan en pedazos
 
@@ -59,8 +69,9 @@ const AYUDA_MENSAJE = {
   razones: { texto: 'Una razón por línea. Lo que quieras fuera del frasco (saludo o descripción) va antes: numera las razones (1., 2.…) o pon una línea con --- después de la descripción.', ejemplo: 'Mi amor:\nHice este frasco para ti…\n---\n1. Tu risa…\n2. …' },
   gracias: { texto: 'Un “gracias” por línea (hasta 20): cada uno va en un farolito que ella suelta al cielo. El saludo va antes: numera los motivos (1., 2.…) o pon una línea con --- después del saludo.', ejemplo: 'Mi amor:\nHoy solo quiero darte las gracias…\n---\n1. Gracias por cuidarme cuando me enfermo\n2. Gracias por…' },
   estrellas: { texto: 'Sube el mapa estelar como PRIMERA imagen: sale dentro de un telescopio que Sara abre. Las demás imágenes van en galería. El mensaje sale como carta escrita debajo de la fecha hecha de estrellas.', ejemplo: 'Hoy es la noche más larga del año…' },
+  planes: { texto: 'Tu carta para este día de planear. Tus promesas ("yo te acompaño") se editan en la lista de arriba. Sara respira, piensa con unas preguntas, escribe su palabra del año y sus metas por área, y firma su plan: te llega completo a Actividad.', ejemplo: 'Mi amor, hoy no hay prisa…' },
   nochebuena: { texto: 'Cada línea que empiece con "Sorpresa:" sale del calcetín (una por toque). El resto es tu carta de Nochebuena. Arriba sale la cuenta regresiva a medianoche, abajo el deseo de Navidad (te llega a Actividad) y al final la etiqueta del regalo físico con tu pista y foto (sección Regalo físico).', ejemplo: 'Sorpresa: Un abrazo largo apenas te vea\nSorpresa: Un baile lento contigo\n\nMi amor, esta es nuestra Nochebuena…' },
-  cafe: { texto: 'Tu nota de la tarde. Abajo sale el vale: Sara elige el café (The Coffee Cup, Bobaluba, Starbucks, Juan Valdez Café, Viva Espresso o Ben\'s Coffee), cómo la quiere y una nota; te llega a Actividad.', ejemplo: 'Hoy la tarde es para ti…' },
+  cafe: { texto: 'Tu nota de la tarde. Los tipos de bebida se editan en la lista de arriba. Abajo sale el vale: Sara elige el café (The Coffee Cup, Bobaluba, Starbucks, Juan Valdez Café, Viva Espresso o Ben\'s Coffee), cómo la quiere y una nota; te llega a Actividad.', ejemplo: 'Hoy la tarde es para ti…' },
   gatitos: { texto: 'Este texto es tu nota. Los michis y el cupón ya están listos; las fotos de las polaroids se cambian abajo.', ejemplo: 'Esta vez la comida de nuestros michis va por mi cuenta…' },
   cuando: { texto: 'Esta es la introducción que sale arriba de las cartas. Las cartas se escriben abajo, una por emoción.', ejemplo: 'No siempre voy a estar a tu lado en el momento justo…' },
   cercanos: { texto: 'Este es TU mensaje: sale al final, cuando Sara ya escuchó a todos. Las personas se agregan arriba, cada una con su video o audio.', ejemplo: 'Le pedí a tu gente favorita que te dejara un mensaje…' },
@@ -303,7 +314,18 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
           {ambienteDe(d.n, d.ambiente) === 'anio' ? (
             <EditorLinea texto={g.mensaje} imagenes={g.imagenes} urls={urls} subiendo={subiendo} onCambiar={(t) => set('regalo.mensaje', t)} onSubirFoto={subirParaRecuerdo} />
           ) : (
-                      <label className="campo">Mensaje o carta{AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)] && <small style={{ color: 'var(--rosa)' }}>{AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)].texto}</small>}<textarea className="input" rows={AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)] ? 12 : 6} value={g.mensaje} onChange={(e) => set('regalo.mensaje', e.target.value)} placeholder={AYUDA_MENSAJE[ambienteDe(d.n, d.ambiente)]?.ejemplo} /></label>
+            (() => {
+              const amb = ambienteDe(d.n, d.ambiente);
+              const lp = LISTAS_PREFIJO[amb];
+              const valor = lp ? separarPrefijo(g.mensaje, lp.prefijo).resto : g.mensaje;
+              const cambiar = (t) => set('regalo.mensaje', lp ? unirPrefijo(separarPrefijo(g.mensaje, lp.prefijo).items, t, lp.prefijo) : t);
+              return (
+                <>
+                  {lp && <EditorLineasPrefijo {...lp} texto={g.mensaje} onCambiar={(t) => set('regalo.mensaje', t)} />}
+                  <label className="campo">Mensaje o carta{AYUDA_MENSAJE[amb] && <small style={{ color: 'var(--rosa)' }}>{AYUDA_MENSAJE[amb].texto}</small>}<textarea className="input" rows={AYUDA_MENSAJE[amb] ? 12 : 6} value={valor} onChange={(e) => cambiar(e.target.value)} placeholder={AYUDA_MENSAJE[amb]?.ejemplo} /></label>
+                </>
+              );
+            })()
           )}
           {ambienteDe(d.n, d.ambiente) === 'trivia' && <RevisionTrivia texto={g.mensaje} />}
 

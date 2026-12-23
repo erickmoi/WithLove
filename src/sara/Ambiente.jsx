@@ -16,6 +16,7 @@ export const AMBIENTES = [
   { id: 'cine', nombre: 'Noche de cine', desc: 'Telón, palomitas y boleto' },
   { id: 'gracias', nombre: 'Gracias', desc: 'Farolitos que suben al cielo' },
   { id: 'trivia', nombre: '¿Cuánto me conoces?', desc: 'Concurso de TV con puntaje' },
+  { id: 'planes', nombre: 'Planeando 2027', desc: 'Reflexión, metas y promesas para el año' },
   { id: 'cafe', nombre: 'Café de la tarde', desc: 'Vale por una bebida a domicilio' },
   { id: 'gatitos', nombre: 'Gatitos', desc: 'Gato que ronronea y cupón del súper' },
   { id: 'cuando', nombre: 'Ábrelo cuando…', desc: 'Una carta para cada emoción, con su clima' },
@@ -27,10 +28,10 @@ export const AMBIENTES = [
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 13: 'cuando', 14: 'gatitos', 18: 'cafe', 17: 'cercanos', 22: 'anio', 15: 'nochebuena', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 13: 'cuando', 14: 'gatitos', 18: 'cafe', 19: 'planes', 17: 'cercanos', 22: 'anio', 15: 'nochebuena', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { cafe: 14, gatitos: 16, cuando: 14, cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, nochebuena: 30, anonuevo: 30 };
+const CANTIDAD = { planes: 14, cafe: 14, gatitos: 16, cuando: 14, cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, nochebuena: 30, anonuevo: 30 };
 const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
@@ -67,6 +68,10 @@ function Particula({ tipo, i }) {
         {k === 4 && <g><rect x="5" y="12" width="22" height="14" rx="2" fill="#2b2226" /><path d="M5 12 L27 7 L27 11 L5 16Z" fill="#2b2226" /><path d="M9 11.1 l3 -0.7 l-1.6 3.6 l-3 .7z M16 9.5 l3-.7 -1.6 3.6 -3 .7z M23 7.9 l3-.7 -1.6 3.6 -3 .7z" fill="#f3e7dc" /><rect x="8" y="17" width="16" height="1.6" fill="#f3e7dc66" /></g>}
       </svg>
     );
+  }
+  if (tipo === 'planes') {
+    const e = ['✏️', '⭐', '📌', '🌱', '✨', '🗓️'][i % 6];
+    return <span className="particula flotar emoji-particula" style={s} aria-hidden="true">{e}</span>;
   }
   if (tipo === 'cafe') {
     const e = ['☕', '🫘', '🍂', '🥐', '✨', '🧋'][i % 6];
@@ -268,6 +273,22 @@ export function Guirnalda({ tipo }) {
             <rect x="4" y="10" width="19" height="14" fill="#e8a3ad66" /><rect x="27" y="10" width="19" height="14" fill="#e9c46a55" />
           </g>
         ))}
+      </svg>
+    );
+  }
+  if (tipo === 'planes') {
+    // espiral de agenda con cinta washi y estrellitas dibujadas
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 60" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        {Array.from({ length: 16 }, (_, i) => (
+          <g key={i} className="nota-pentagrama" style={{ animationDelay: `${i * 0.04}s` }} transform={`translate(${12 + i * 22.5} 0)`}>
+            <rect x="-3" y="10" width="6" height="8" rx="3" fill="#cdbfa8" />
+            <path d="M0 0v22" stroke="#7a7f8f" strokeWidth="2.4" strokeLinecap="round" />
+          </g>
+        ))}
+        <rect className="nota-pentagrama" x="40" y="30" width="90" height="16" fill="#e0a526" opacity=".55" transform="rotate(-4 85 38)" />
+        <rect className="nota-pentagrama" x="230" y="32" width="80" height="16" fill="#6b8f71" opacity=".5" transform="rotate(5 270 40)" />
+        <path className="titila" d="M180 40l2 5 5 .4-4 3.2 1.4 5-4.4-2.8-4.4 2.8 1.4-5-4-3.2 5-.4z" fill="none" stroke="#d9734e" strokeWidth="1.4" />
       </svg>
     );
   }

@@ -177,7 +177,7 @@ function azar(semilla) {
 const ESCALA = [0, 2, 4, 5, 7, 9, 11];
 const PROGRESIONES = [[0, 5, 3, 4], [0, 3, 5, 4], [0, 4, 5, 3], [5, 3, 0, 4], [0, 2, 3, 4], [0, 5, 1, 4], [3, 4, 0, 5], [0, 1, 3, 4]];
 const RITMOS = [[1, 1, 1, 1], [2, 1, 1], [1, 1, 2], [1.5, 0.5, 2], [1, 0.5, 0.5, 2], [2, 2], [1, 1, 1, 0.5, 0.5], [0.5, 0.5, 1, 2]];
-const TIMBRE_AMB = { cafe: 'piano', gatitos: 'marimba', cuando: 'piano', cercanos: 'cajita', anio: 'piano', trivia: 'marimba', cine: 'marimba', gracias: 'cajita', playlist: 'piano', masaje: 'campana', razones: 'piano', flores: 'cajita', carta: 'piano', tratamiento: 'marimba', tiempo: 'cajita', estrellas: 'campana', navidad: 'campana', nochebuena: 'campana', anonuevo: 'campana', corazones: 'cajita' };
+const TIMBRE_AMB = { planes: 'cajita', cafe: 'piano', gatitos: 'marimba', cuando: 'piano', cercanos: 'cajita', anio: 'piano', trivia: 'marimba', cine: 'marimba', gracias: 'cajita', playlist: 'piano', masaje: 'campana', razones: 'piano', flores: 'cajita', carta: 'piano', tratamiento: 'marimba', tiempo: 'cajita', estrellas: 'campana', navidad: 'campana', nochebuena: 'campana', anonuevo: 'campana', corazones: 'cajita' };
 // Días cuya pieza fue escrita a mano para su ambientación
 const FIRMA = { 1: 'flores', 2: 'carta', 4: 'tratamiento', 5: 'tiempo', 16: 'navidad', 23: 'anonuevo' };
 

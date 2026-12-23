@@ -15,7 +15,8 @@ import LineaTiempo from './Linea.jsx';
 import Voces from './Cercanos.jsx';
 import { ArbolNavidad, RegaloEnvuelto } from './Navidad.jsx';
 import AbreloCuando from './Cuando.jsx';
-import { TazaLatte, ValeBebida } from './Cafe.jsx';
+import { TazaLatte, ValeBebida, partirCafe } from './Cafe.jsx';
+import { RutaDelAnio, PausaReflexion, MiPlan2027, PromesasErick, partirPlanes } from './Planes.jsx';
 import { CuentaMedianoche, ChimeneaCalcetin, DeseoNavidad, EtiquetaRegalo, partirNochebuena } from './Nochebuena.jsx';
 import { CuponGatitos, partirGatitos, MichisFotos } from './Gatitos.jsx';
 import GatosJuegan from './GatosJuegan.jsx';
@@ -219,6 +220,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
       {ambiente === 'estrellas' && <EstrellasFugaces n={n} />}
       {ambiente === 'navidad' && <ArbolNavidad n={n} />}
       {ambiente === 'nochebuena' && <CuentaMedianoche n={n} />}
+      {ambiente === 'planes' && <RutaDelAnio />}
       {ambiente === 'estrellas' && String(r.fecha || '').slice(5, 10) === '12-21' && <NocheLarga />}
       {ambiente === 'tiempo' && <RelojAmor />}
       {ambiente === 'masaje' && <EscenaSpa />}
@@ -277,13 +279,26 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
               {nota && <div className="carta-navidad carta-noche"><TextoEscrito texto={nota} className="mensaje" firma="Con amor, Erick" posdata="P. D. Mi regalo favorito siempre vas a ser tú." /></div>}
             </>
           );
-        })() : ambiente === 'cafe' ? (
-          <>
-            <TazaLatte />
-            {r.mensaje && <div className="nota-cafe"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /></div>}
-            {canjear && <ValeBebida canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
-          </>
-        ) : ambiente === 'gatitos' ? (() => {
+        })() : ambiente === 'cafe' ? (() => {
+          const { tipos, nota } = partirCafe(r.mensaje);
+          return (
+            <>
+              <TazaLatte />
+              {nota && <div className="nota-cafe"><TextoEscrito texto={nota} className="mensaje" firma="Con amor, Erick" /></div>}
+              {canjear && <ValeBebida canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} tipos={tipos} />}
+            </>
+          );
+        })() : ambiente === 'planes' ? (() => {
+          const { promesas, nota } = partirPlanes(r.mensaje);
+          return (
+            <>
+              {nota && <div className="hoja-agenda"><TextoEscrito texto={nota} className="mensaje" firma="Contigo siempre, Erick" /></div>}
+              <PausaReflexion n={n} />
+              {canjear && <MiPlan2027 canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
+              <PromesasErick promesas={promesas} />
+            </>
+          );
+        })() : ambiente === 'gatitos' ? (() => {
           const { nombres, nota } = partirGatitos(r.mensaje);
           return (
             <>

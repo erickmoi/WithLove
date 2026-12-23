@@ -26,6 +26,8 @@ import '@fontsource/varela-round/400.css';
 import '@fontsource/cinzel/600.css';
 import '@fontsource/mountains-of-christmas/700.css';
 import '@fontsource/great-vibes/400.css';
+import '@fontsource/gaegu/400.css';
+import '@fontsource/gaegu/700.css';
 import '@fontsource/special-elite/400.css';
 import '@fontsource/nothing-you-could-do/400.css';
 import '@fontsource/bricolage-grotesque/800.css';

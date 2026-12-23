@@ -12,13 +12,24 @@ const CAFES = [
   { id: 'viva', nombre: 'Viva Espresso', nota: 'Café de especialidad salvadoreño', color: '#3f4a6b', emoji: '☕' },
   { id: 'bens', nombre: "Ben's Coffee", nota: 'Para un antojo diferente', color: '#7a5a3a', emoji: '🍪' },
 ];
-const TIPOS = [
-  { id: 'caliente', t: 'Caliente', e: '☕' },
-  { id: 'frio', t: 'Fría', e: '🧊' },
-  { id: 'frappe', t: 'Frappé', e: '🥤' },
-  { id: 'boba', t: 'Con perlitas', e: '🧋' },
-  { id: 'sorpresa', t: 'Sorpréndeme', e: '🎁' },
-];
+export const BEBIDAS_DEFECTO = ['☕ Caliente', '🧊 Fría', '🥤 Frappé', '🧋 Con perlitas', '🎁 Sorpréndeme'];
+// "☕ Caliente" → { e: '☕', t: 'Caliente' }
+function tipoDe(linea, i) {
+  const m = linea.match(/^((?:\p{Extended_Pictographic}|\p{Emoji_Component}|\u200d|\ufe0f)+)\s*(.*)$/u);
+  const e = m && m[2] ? m[1] : '🥤';
+  const t = (m && m[2] ? m[2] : linea).trim();
+  return { id: `t${i}`, t, e };
+}
+// Las líneas "Bebida: …" del mensaje son los tipos de bebida; el resto es la nota
+export function partirCafe(texto = '') {
+  const bebidas = [];
+  const nota = [];
+  String(texto).split('\n').forEach((l) => {
+    const m = l.match(/^\s*bebida\s*:\s*(.+)$/i);
+    if (m) bebidas.push(m[1].trim()); else nota.push(l);
+  });
+  return { tipos: (bebidas.length ? bebidas : BEBIDAS_DEFECTO).map(tipoDe), nota: nota.join('\n').trim() };
+}
 const PASOS = [
   { t: 'Pedido recibido', e: '📝' },
   { t: 'Preparando tu bebida', e: '☕' },
@@ -56,7 +67,7 @@ export function TazaLatte() {
   );
 }
 
-export function ValeBebida({ canje: inicial, onCanjear, vistaPrevia }) {
+export function ValeBebida({ canje: inicial, onCanjear, vistaPrevia, tipos: TIPOS = partirCafe('').tipos }) {
   const previo = (inicial?.pedido || '').split(' · ');
   const [canje, setCanje] = useState(inicial || null);
   const [cafe, setCafe] = useState(CAFES.find((c) => c.nombre === previo[0])?.id || null);

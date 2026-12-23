@@ -1,6 +1,19 @@
 // Días con escena hecha por Claude. Si Erick todavía no escribió el contenido,
 // se usa este texto de base para que la animación nunca se vea vacía.
 export const ESCENAS_CLAUDE = {
+  19: {
+    titulo: 'Planeando nuestro 2027', tipo: 'Momento', ambiente: 'planes',
+    mensaje: `Te acompaño: A cada cita, trámite o examen que te dé nervios.
+Te acompaño: A celebrar cada meta, por pequeña que sea.
+Te acompaño: A recordarte lo capaz que eres cuando se te olvide.
+Te acompaño: A ahorrar juntos para ese viaje que tanto queremos.
+Te acompaño: A descansar contigo cuando el año se ponga pesado.
+
+Mi amor, hoy no hay prisa.
+Este día es para ti: para mirar lo que viviste en 2026 y pensar con calma qué quieres para 2027.
+Sueña en grande o en pequeñito, como tú quieras.
+Lo que elijas, quiero estar ahí, a tu lado, en cada paso.`,
+  },
   15: {
     titulo: 'Nochebuena contigo', tipo: 'Regalo', ambiente: 'nochebuena',
     mensaje: `Sorpresa: Un abrazo largo apenas te vea esta noche.
