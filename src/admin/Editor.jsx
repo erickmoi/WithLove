@@ -1,3 +1,4 @@
+import { ACEPTA_AUDIO } from '../api.js';
 import { useEffect, useState } from 'react';
 import { Library, NotebookPen, ArrowLeft, ChevronLeft, ChevronRight, Eye, Save, Upload, Trash2, RotateCcw, Image as ImageIcon, Mic, Film, Plus, X, Gift, MessageSquareHeart, Eraser, PackageOpen } from 'lucide-react';
 import { api } from '../api.js';
@@ -349,7 +350,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
           {ambienteDe(d.n, d.ambiente) !== 'gatitos' && ambienteDe(d.n, d.ambiente) !== 'anio' && (
             <Posicion etiqueta="Fotos" valor={g.fotosPos || (d.n >= 18 ? 'final' : 'inicio')} onCambiar={(v) => set('regalo.fotosPos', v)} />
           )}
-          <Archivo etiqueta="Audio: canción o nota de voz (suena sola al abrir el sobre)" Icono={Mic} accept="audio/*" clave={g.audio} url={urls[g.audio]} subiendo={subiendo === 'audio'} onSubir={(f) => subir([f], 'audio')} onQuitar={() => quitar('audio', g.audio)} tipo="audio" />
+          <Archivo etiqueta="Audio: canción o nota de voz (suena sola al abrir el sobre)" Icono={Mic} accept={ACEPTA_AUDIO} clave={g.audio} url={urls[g.audio]} subiendo={subiendo === 'audio'} onSubir={(f) => subir([f], 'audio')} onQuitar={() => quitar('audio', g.audio)} tipo="audio" />
           <Archivo etiqueta="Video (máx. 95 MB)" Icono={Film} accept="video/*" clave={g.video} url={urls[g.video]} subiendo={subiendo === 'video'} onSubir={(f) => subir([f], 'video')} onQuitar={() => quitar('video', g.video)} tipo="video" />
 
           <label className="campo">Enlace (Spotify o YouTube muestran el reproductor dentro del regalo; otros, un botón)<input className="input" type="url" inputMode="url" value={g.enlace} onChange={(e) => set('regalo.enlace', e.target.value)} placeholder="https://" /></label>

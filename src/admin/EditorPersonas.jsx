@@ -1,3 +1,4 @@
+import { tipoArchivo, ACEPTA_MEDIA } from '../api.js';
 import { useState } from 'react';
 import { Plus, Trash2, ChevronUp, ChevronDown, Upload, Video, Mic, Link2, UserRound, X } from 'lucide-react';
 
@@ -7,8 +8,9 @@ import { Plus, Trash2, ChevronUp, ChevronDown, Upload, Video, Mic, Link2, UserRo
 const RELACIONES = ['Mamá', 'Papá', 'Hermana', 'Hermano', 'Abuela', 'Abuelo', 'Tía', 'Tío', 'Prima', 'Primo', 'Amiga', 'Amigo', 'Compañera de trabajo', 'Compañero de trabajo'];
 
 function tipoDe(file) {
-  if (file.type.startsWith('video/')) return 'video';
-  if (file.type.startsWith('audio/')) return 'audio';
+  const t = tipoArchivo(file);
+  if (t.startsWith('video/')) return 'video';
+  if (t.startsWith('audio/')) return 'audio';
   return null;
 }
 
@@ -83,7 +85,7 @@ export default function EditorPersonas({ personas = [], urls = {}, onCambiar, su
                     <div className="tp-media-botones">
                       <span className="chip">{p.tipo === 'video' ? <><Video size={13} aria-hidden="true" /> Video</> : <><Mic size={13} aria-hidden="true" /> Audio</>}</span>
                       <label className="btn btn-chico btn-borde"><Upload size={14} aria-hidden="true" /> {subiendo === `media-${i}` ? 'Subiendo…' : 'Cambiar'}
-                        <input type="file" accept="video/*,audio/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; subir(i, f, 'media'); }} />
+                        <input type="file" accept={ACEPTA_MEDIA} hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; subir(i, f, 'media'); }} />
                       </label>
                       <button type="button" className="btn btn-chico btn-borde" onClick={() => onCambiar(personas.map((x, k) => (k === i ? { ...x, media: null, tipo: null } : x)))}><X size={14} aria-hidden="true" /> Quitar</button>
                     </div>
@@ -95,7 +97,7 @@ export default function EditorPersonas({ personas = [], urls = {}, onCambiar, su
                       <strong>Subir video o audio</strong>
                       <small>Hasta 95 MB.</small>
                     </>}
-                    <input type="file" accept="video/*,audio/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; subir(i, f, 'media'); }} />
+                    <input type="file" accept={ACEPTA_MEDIA} hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; subir(i, f, 'media'); }} />
                   </label>
                 )}
                 {!media && (

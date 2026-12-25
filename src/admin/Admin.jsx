@@ -1,3 +1,4 @@
+import { ACEPTA_AUDIO } from '../api.js';
 import { emocionDe } from '../sara/emociones.js';
 import { ambienteDe } from '../sara/Ambiente.jsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -300,7 +301,7 @@ function Ajustes({ datos, tema, setTema, onSalir, onGuardado, toast }) {
         <p className="muted" style={{ margin: 0, fontSize: 14 }}>Un audio que Sara puede poner con el botón de música. Máx. 95 MB.</p>
         {datos.config.musica && <audio controls src={datos.urls[datos.config.musica]} className="media" />}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <label className="btn btn-suave"><Upload size={16} aria-hidden="true" /> {subiendo ? 'Subiendo…' : datos.config.musica ? 'Cambiar audio' : 'Subir audio'}<input type="file" accept="audio/*" hidden onChange={(e) => subirMusica(e.target.files[0])} /></label>
+          <label className="btn btn-suave"><Upload size={16} aria-hidden="true" /> {subiendo ? 'Subiendo…' : datos.config.musica ? 'Cambiar audio' : 'Subir audio'}<input type="file" accept={ACEPTA_AUDIO} hidden onChange={(e) => subirMusica(e.target.files[0])} /></label>
           {datos.config.musica && <button className="btn btn-borde" onClick={() => guardar({ musica: null })}><Trash2 size={16} aria-hidden="true" /> Quitar</button>}
         </div>
       </section>
