@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Play, Pause, Check, X, Heart, Lock, Video, Mic, ExternalLink } from 'lucide-react';
+import { Play, Pause, Check, X, Heart, Lock, Video, Mic, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
 import { sonidoTic, sonidoAcierto, sonidoPop, audioCompartido } from './sonido.js';
 import { TextoEscrito } from '../adornos.jsx';
 import { Incrustado, embedDe } from './Musica.jsx';
@@ -10,6 +10,47 @@ import { Incrustado, embedDe } from './Musica.jsx';
 const COLORES = ['#c8553d', '#2f6f8f', '#7a5c99', '#3f8f6b', '#c08a2b', '#b5487a', '#4f6fb5', '#8f5a3c'];
 const inicial = (n = '') => (n.trim()[0] || '♥').toUpperCase();
 const mmss = (s) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00');
+
+// Saludo del inicio: líneas "Saludo: …" del mensaje (si no hay, uno por defecto)
+export const SALUDO_DEFECTO = [
+  'Para este día le pedí algo especial a las personas que más te quieren: que te dejaran un mensajito.',
+  'Cada sobre trae un pedacito de todo el cariño que te tienen.',
+  'Hoy queremos que sientas, de muchas voces a la vez, lo mucho que te queremos. 💛',
+];
+export function partirCercanos(texto = '') {
+  const saludo = [];
+  const resto = [];
+  String(texto).split('\n').forEach((l) => {
+    const m = l.match(/^\s*saludo\s*:\s*(.+)$/i);
+    if (m) saludo.push(m[1].trim()); else resto.push(l);
+  });
+  return { saludo: saludo.length ? saludo : SALUDO_DEFECTO, carta: resto.join('\n').trim() };
+}
+
+const REACCIONES = ['❤️', '🥹', '😂', '🤗', '🥰'];
+
+// Corazones / emojis que salen volando desde un punto
+function Lluvia({ emoji, x, y }) {
+  const [p] = useState(() => Array.from({ length: 12 }, (_, i) => ({ a: (i / 12) * 360 + Math.random() * 20, d: 50 + Math.random() * 70, s: 18 + Math.random() * 14, t: Math.random() * 0.15 })));
+  return createPortal(
+    <div className="lluvia-emoji" style={{ left: x, top: y }} aria-hidden="true">
+      {p.map((q, i) => <i key={i} style={{ '--a': `${q.a}deg`, '--d': `${q.d}px`, fontSize: q.s, animationDelay: `${q.t}s` }}>{emoji}</i>)}
+    </div>,
+    document.body,
+  );
+}
+function useLluvia() {
+  const [l, setL] = useState([]);
+  const lanzar = (emoji, ev) => {
+    const r = ev?.currentTarget?.getBoundingClientRect?.();
+    const x = r ? r.left + r.width / 2 : window.innerWidth / 2;
+    const y = r ? r.top + r.height / 2 : window.innerHeight / 2;
+    const id = Math.random();
+    setL((v) => [...v, { id, emoji, x, y }]);
+    setTimeout(() => setL((v) => v.filter((z) => z.id !== id)), 1400);
+  };
+  return [l.map((z) => <Lluvia key={z.id} {...z} />), lanzar];
+}
 
 // Al reproducir un mensaje se pausa cualquier canción que esté sonando
 function avisarMusica() { window.dispatchEvent(new Event('musica-regalo')); try { audioCompartido().pause(); } catch { /* nada */ } }
@@ -51,8 +92,11 @@ function ReproductorVoz({ src, foto, nombre, color, onTermino }) {
   );
 }
 
-function Mensaje({ p, i, oido, onOido, onCerrar }) {
+function Mensaje({ p, i, total, oido, onOido, onCerrar, onIr, reaccion, onReaccionar }) {
   const color = COLORES[i % COLORES.length];
+  const [lluvia, lanzar] = useLluvia();
+  const toque = useRef(null);
+  function abrazo(ev) { sonidoPop?.(); navigator.vibrate?.(12); lanzar('💛', ev); }
   const video = useRef();
   const e = p.enlace ? embedDe(p.enlace) : null;
   useEffect(() => {
@@ -62,10 +106,17 @@ function Mensaje({ p, i, oido, onOido, onCerrar }) {
   }, []);
   return (
     <div className="carta-voz-fondo" role="dialog" aria-label={`Mensaje de ${p.nombre}`} onClick={(ev) => ev.target === ev.currentTarget && onCerrar()}>
-      <div className="carta-voz" style={{ '--color': color }}>
+      <div className="carta-voz" key={i} style={{ '--color': color }}
+        onTouchStart={(ev) => { toque.current = ev.touches[0].clientX; }}
+        onTouchEnd={(ev) => { const dx = ev.changedTouches[0].clientX - (toque.current ?? ev.changedTouches[0].clientX); if (Math.abs(dx) > 70 && !ev.target.closest('input,video,iframe')) onIr(dx < 0 ? 1 : -1); toque.current = null; }}>
+        {lluvia}
+        <span className="cv-numero">{i + 1} de {total}</span>
         <button className="cerrar-carta" onClick={onCerrar} aria-label="Cerrar"><X size={20} /></button>
         <div className="carta-voz-cabeza">
-          {p.foto ? <img className="cv-foto" src={p.foto} alt="" /> : <span className="cv-foto cv-inicial">{inicial(p.nombre)}</span>}
+          <button className="cv-foto-btn" onClick={abrazo} aria-label={`Mandarle cariño a ${p.nombre || 'esta persona'}`}>
+            {p.foto ? <img className="cv-foto" src={p.foto} alt="" /> : <span className="cv-foto cv-inicial">{inicial(p.nombre)}</span>}
+            <span className="cv-foto-pista" aria-hidden="true">💛</span>
+          </button>
           <div>
             <p className="cv-nombre">{p.nombre || 'Alguien que te quiere'}</p>
             {p.relacion && <p className="cv-relacion">{p.relacion}</p>}
@@ -80,17 +131,40 @@ function Mensaje({ p, i, oido, onOido, onCerrar }) {
         {!p.media && e && <div className="cv-enlace" onClick={() => { avisarMusica(); setTimeout(onOido, 4000); }}><Incrustado url={p.enlace} /></div>}
         {!p.media && p.enlace && !e && <a className="btn btn-borde" href={p.enlace} target="_blank" rel="noreferrer" onClick={() => setTimeout(onOido, 1500)}><ExternalLink size={16} aria-hidden="true" /> Ver su mensaje</a>}
         {p.mensaje && <p className="cv-texto">“{p.mensaje}”</p>}
+        <div className="cv-reacciones">
+          <span>¿Qué te hizo sentir?</span>
+          <div>
+            {REACCIONES.map((e) => (
+              <button key={e} className={reaccion === e ? 'activa' : ''} aria-pressed={reaccion === e} aria-label={`Reaccionar con ${e}`}
+                onClick={(ev) => { sonidoPop?.(); navigator.vibrate?.(10); lanzar(e, ev); onReaccionar(e); }}>{e}</button>
+            ))}
+          </div>
+        </div>
         <div className="cv-pie">
+          <button className="cv-nav" disabled={i === 0} onClick={() => onIr(-1)} aria-label="Mensaje anterior"><ChevronLeft size={20} /></button>
           {oido ? <span className="cv-oido"><Check size={16} aria-hidden="true" /> Ya lo viste</span> : (
-            <button className="btn btn-suave btn-chico" onClick={onOido}><Heart size={15} aria-hidden="true" /> Marcar como visto</button>
+            <button className="btn btn-suave btn-chico" onClick={(ev) => { lanzar('❤️', ev); onOido(); }}><Heart size={15} aria-hidden="true" /> Marcar como visto</button>
           )}
+          <button className="cv-nav" disabled={i === total - 1} onClick={() => onIr(1)} aria-label="Siguiente mensaje"><ChevronRight size={20} /></button>
         </div>
       </div>
     </div>
   );
 }
 
-export default function Voces({ personas = [], mensaje, n = 17, vistaPrevia }) {
+export default function Voces({ personas = [], mensaje: textoCompleto, n = 17, vistaPrevia, canje, onCanjear }) {
+  const { saludo, carta: mensaje } = partirCercanos(textoCompleto);
+  const [reacciones, setReacciones] = useState(() => {
+    const r = {};
+    String(canje?.pedido || '').replace(/^Reacciones:\s*/, '').split(' · ').forEach((x) => { const k = x.lastIndexOf(' '); if (k > 0) r[x.slice(0, k)] = x.slice(k + 1); });
+    return r;
+  });
+  function reaccionar(p, e) {
+    const nombre = p.nombre || 'Alguien';
+    const nuevas = { ...reacciones, [nombre]: e };
+    setReacciones(nuevas);
+    if (onCanjear && !vistaPrevia) onCanjear({ pedido: `Reacciones: ${Object.entries(nuevas).map(([k, v]) => `${k} ${v}`).join(' · ')}`, cambiar: true }).catch(() => {});
+  }
   const clave = `adviento-voces-${n}`;
   const [oidos, setOidos] = useState(() => { if (vistaPrevia) return []; try { return JSON.parse(localStorage.getItem(clave) || '[]'); } catch { return []; } });
   const [abierta, setAbierta] = useState(-1);
@@ -121,6 +195,15 @@ export default function Voces({ personas = [], mensaje, n = 17, vistaPrevia }) {
 
   return (
     <section className="voces" aria-label="Mensajes de tu gente">
+      <div className="saludo-voces">
+        <div className="saludo-fotos" aria-hidden="true">
+          {personas.slice(0, 6).map((p, i) => (
+            <span key={i} style={{ '--i': i, '--color': COLORES[i % COLORES.length] }}>{p.foto ? <img src={p.foto} alt="" /> : inicial(p.nombre)}</span>
+          ))}
+          {total > 6 && <span className="mas" style={{ '--i': 6 }}>+{total - 6}</span>}
+        </div>
+        {saludo.map((l, i) => <p key={i} className="saludo-linea" style={{ animationDelay: `${0.5 + i * 0.7}s` }}>{l}</p>)}
+      </div>
       <div className="buzon-escena">
         <svg className="buzon" viewBox="0 0 160 130" aria-hidden="true">
           <rect x="74" y="70" width="10" height="60" rx="2" fill="#6b4a33" />
@@ -170,6 +253,13 @@ export default function Voces({ personas = [], mensaje, n = 17, vistaPrevia }) {
       <div className="final-voces" ref={final}>
         {todos || verFinal ? (
           <div className="carta-erick">
+            <div className="abrazo-grupal" aria-hidden="true">
+              <span className="abrazo-centro">🤗</span>
+              {personas.slice(0, 10).map((p, i, arr) => (
+                <span key={i} className="abrazo-foto" style={{ '--a': `${(i / arr.length) * 360}deg`, '--color': COLORES[i % COLORES.length], animationDelay: `${i * 0.08}s` }}>{p.foto ? <img src={p.foto} alt="" /> : inicial(p.nombre)}</span>
+              ))}
+            </div>
+            <p className="abrazo-texto">Todos te mandamos un abrazo enorme 💛</p>
             <p className="eyebrow">Y el último mensaje…</p>
             <TextoEscrito texto={mensaje} className="mensaje" firma="Con amor, Erick" posdata="P. D. De todos ellos, yo soy el que más te quiere." />
           </div>
@@ -181,7 +271,9 @@ export default function Voces({ personas = [], mensaje, n = 17, vistaPrevia }) {
         )}
       </div>
 
-      {abierta >= 0 && createPortal(<Mensaje p={personas[abierta]} i={abierta} oido={oidos.includes(abierta)} onOido={() => marcar(abierta)} onCerrar={() => setAbierta(-1)} />, document.body)}
+      {abierta >= 0 && createPortal(<Mensaje p={personas[abierta]} i={abierta} total={total} oido={oidos.includes(abierta)} onOido={() => marcar(abierta)} onCerrar={() => setAbierta(-1)}
+        onIr={(d) => { const k = abierta + d; if (k >= 0 && k < total) { sonidoTic(); setAbierta(k); } }}
+        reaccion={reacciones[personas[abierta].nombre || 'Alguien']} onReaccionar={(e) => reaccionar(personas[abierta], e)} />, document.body)}
     </section>
   );
 }

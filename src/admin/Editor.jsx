@@ -16,11 +16,13 @@ import EditorMichis from './EditorMichis.jsx';
 import EditorLineasPrefijo, { separarPrefijo, unirPrefijo } from './EditorLineasPrefijo.jsx';
 import { BEBIDAS_DEFECTO } from '../sara/Cafe.jsx';
 import { PROMESAS_DEFECTO } from '../sara/Planes.jsx';
+import { SALUDO_DEFECTO } from '../sara/Cercanos.jsx';
 
 // Listas que se editan aparte y se guardan como líneas "Prefijo: …" dentro del mensaje
 const LISTAS_PREFIJO = {
   cafe: { prefijo: 'Bebida', titulo: 'Tipos de bebida', ayuda: 'Pon un emoji al inicio si quieres (☕ Caliente).', porDefecto: BEBIDAS_DEFECTO, placeholder: '🍵 Té chai', max: 10 },
   nochebuena: { prefijo: 'Sorpresa', titulo: 'Sorpresas del calcetín', ayuda: 'Sale una por cada sacudida.', placeholder: 'Un baile lento contigo', max: 10 },
+  cercanos: { prefijo: 'Saludo', titulo: 'Saludo del inicio', ayuda: 'Cada renglón es un párrafo; sale arriba, antes de los sobres.', porDefecto: SALUDO_DEFECTO, placeholder: 'Le pedí a las personas que más te quieren…', max: 5 },
   planes: { prefijo: 'Te acompaño', titulo: 'Mis promesas: “yo te acompaño…”', porDefecto: PROMESAS_DEFECTO, placeholder: 'A cada cita que te dé nervios', max: 10 },
 };
 

@@ -314,7 +314,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
         ) : ambiente === 'navidad' ? (
           <div className="carta-navidad"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" posdata="P. D. Ya quiero que sea la próxima Navidad contigo." /></div>
         ) : ambiente === 'cercanos' ? (
-          <Voces personas={r.personas || []} mensaje={r.mensaje} n={n} vistaPrevia={vistaPrevia} />
+          <Voces personas={r.personas || []} mensaje={r.mensaje} n={n} vistaPrevia={vistaPrevia} canje={r.canje} onCanjear={canjear} />
         ) : ambiente === 'anio' ? (
           <LineaTiempo texto={r.mensaje} imagenes={r.imagenes || []} vistaPrevia={vistaPrevia} n={n} favorito={(r.canje?.pedido || '').replace(/^Favorito:\s*/, '')} onFavorito={canjear} />
         ) : ambiente === 'estrellas' ? (
