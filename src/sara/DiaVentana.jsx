@@ -14,6 +14,7 @@ import { NocheLarga, FechaEnEstrellas, MapaEstelar, EstrellasFugaces } from './C
 import LineaTiempo from './Linea.jsx';
 import Voces from './Cercanos.jsx';
 import { ArbolNavidad, RegaloEnvuelto } from './Navidad.jsx';
+import PreguntasViaje from './PreguntasViaje.jsx';
 import AbreloCuando from './Cuando.jsx';
 import { TazaLatte, ValeBebida, partirCafe } from './Cafe.jsx';
 import { RutaDelAnio, PausaReflexion, MiPlan2027, PromesasErick, partirPlanes } from './Planes.jsx';
@@ -335,7 +336,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
         </a>
       )}
       {r.revelacion && <div className="revelacion"><Sparkles size={18} aria-hidden="true" /><span>{r.revelacion}</span></div>}
-      {ambiente === 'navidad' && <RegaloEnvuelto fisico={r.fisico} n={n} />}
+      {ambiente === 'navidad' && (r.fisico ? <RegaloEnvuelto fisico={r.fisico} n={n} /> : canjear && <PreguntasViaje canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} n={n} />)}
       {ambiente === 'nochebuena' && <EtiquetaRegalo fisico={r.fisico} n={n} />}
       {r.fisico && ambiente !== 'navidad' && ambiente !== 'nochebuena' && (
         <div className="fisico">

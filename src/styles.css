@@ -1859,3 +1859,48 @@ textarea.input { resize: vertical; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) { .ruta-anio *, .pausa *, .plan-2027 *, .promesas * { animation: none !important; transition: none !important; } .digito-cambia i { transform: translateY(-60px); } .promesas li { opacity: 1; transform: none; } .palomita-traza { stroke-dashoffset: 0; } }
 /* Feliz Navidad: solo texto, con contorno fuerte para contraste (sin tarjeta) */
 .fuegos-texto { padding: 0 8px; border: 0; border-radius: 0; background: none; box-shadow: none; color: #fff6d8; font-size: 54px; -webkit-text-stroke: 1.6px #5a0f18; paint-order: stroke fill; text-shadow: 0 0 2px #5a0f18, 2px 2px 0 #5a0f18, -2px 2px 0 #5a0f18, 2px -2px 0 #5a0f18, -2px -2px 0 #5a0f18, 0 3px 0 #5a0f18, 0 0 18px #ffcf4d, 0 0 36px #ffcf4daa; }
+
+/* ===== Navidad: esto o aquello + pase de abordar (día 16 · 25 dic) ===== */
+.viaje-quiz { position: relative; margin: 16px 0 8px; padding: 18px 16px; border-radius: 20px; background: linear-gradient(160deg, #fffaf0, #fbefe0); color: #3a2a22; text-align: center; box-shadow: 0 12px 26px #8e202922; border: 1px solid #f0dcc0; overflow: hidden; }
+.viaje-titulo { margin: 4px 0; font-family: 'Mountains of Christmas', cursive; font-weight: 700; font-size: 30px; line-height: 1.1; color: #a3242f; }
+.viaje-sub { margin: 0 0 14px; font-size: 14px; color: #6b5a4e; }
+.btn-viaje { min-height: 52px; border: 0; background: #2f6b4f; color: #fff; font-size: 17px; font-weight: 700; box-shadow: 0 4px 0 #1f4a36; transition: transform .12s, box-shadow .12s; }
+.btn-viaje:active { transform: translateY(3px); box-shadow: 0 1px 0 #1f4a36; }
+.viaje-barra { height: 8px; border-radius: 999px; background: #ecd9c0; overflow: hidden; }
+.viaje-barra span { display: block; height: 100%; border-radius: inherit; background: repeating-linear-gradient(45deg, #c8323c 0 10px, #fff 10px 16px, #2f6b4f 16px 26px, #fff 26px 32px); transition: width .4s ease; }
+.viaje-cuenta { margin: 8px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #a3242f; }
+.viaje-carta { animation: viaje-entra .45s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes viaje-entra { from { opacity: 0; transform: translateX(60px) rotate(4deg); } }
+.viaje-pregunta { margin: 6px 0 14px; font-family: 'Mountains of Christmas', cursive; font-weight: 700; font-size: 28px; line-height: 1.1; }
+.viaje-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.viaje-ops.ops-3 { grid-template-columns: repeat(3, 1fr); }
+.viaje-op { display: grid; justify-items: center; gap: 6px; min-height: 120px; padding: 14px 8px; border: 2px solid #ecd2b4; border-radius: 18px; background: #fff; color: inherit; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; align-content: center; transition: transform .15s, border-color .2s, box-shadow .2s; }
+.viaje-op span { font-size: 40px; line-height: 1; transition: transform .2s; }
+.viaje-op:hover { border-color: #c8323c; box-shadow: 0 6px 14px #c8323c22; }
+.viaje-op:active { transform: scale(.94); }
+.viaje-op:active span { transform: scale(1.25) rotate(-8deg); }
+.viaje-quiz.calculando { padding: 34px 16px; }
+.maleta-gira { font-size: 64px; animation: maleta-gira 1s ease-in-out infinite; }
+@keyframes maleta-gira { 25% { transform: rotate(-14deg) scale(1.1); } 75% { transform: rotate(14deg) scale(1.1); } }
+.viaje-quiz.revelado { background: radial-gradient(circle at 50% 0%, #fff6e2, #fbefe0); }
+.pase-abordar { position: relative; margin: 8px auto 4px; max-width: 360px; border-radius: 18px; background: #fff; box-shadow: 0 14px 28px #2f6b4f2e; overflow: hidden; text-align: left; animation: pase-sale .8s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes pase-sale { from { opacity: 0; transform: translateY(40px) scale(.85) rotate(-6deg); } }
+.pase-cabeza { display: flex; justify-content: space-between; padding: 10px 16px; background: #2f6b4f; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+.pase-grande { margin: 14px 16px 8px; font-family: 'Mountains of Christmas', cursive; font-weight: 700; font-size: 34px; line-height: 1.05; color: #a3242f; }
+.pase-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding: 0 16px 14px; }
+.pase-datos small { display: block; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #8a7a6e; }
+.pase-datos strong { font-size: 16px; }
+.destino-sorpresa { display: inline-block; color: #c8323c; animation: destino-late 1.4s ease-in-out infinite; }
+@keyframes destino-late { 50% { transform: scale(1.08); filter: drop-shadow(0 0 6px #e9c46a); } }
+.pase-corte { position: relative; height: 0; border-top: 2px dashed #e5d5c0; margin: 0 14px; }
+.pase-corte::before, .pase-corte::after { content: ''; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: #fbefe0; }
+.pase-corte::before { left: -26px; } .pase-corte::after { right: -26px; }
+.pase-pie { margin: 12px 16px 8px; font-size: 14px; line-height: 1.45; color: #5a4a3e; }
+.pase-barras { height: 34px; margin: 0 16px 14px; background: repeating-linear-gradient(90deg, #2a2a2a 0 2px, transparent 2px 4px, #2a2a2a 4px 7px, transparent 7px 9px, #2a2a2a 9px 10px, transparent 10px 13px); opacity: .8; }
+.confeti-viaje { position: fixed; inset: 0; z-index: 1100; pointer-events: none; overflow: hidden; }
+.confeti-viaje i { position: absolute; top: -20px; border-radius: 2px; animation: confeti-viaje 3.4s cubic-bezier(.3, .6, .5, 1) forwards; }
+@keyframes confeti-viaje { to { transform: translateY(110vh) rotate(calc(var(--r) + 720deg)); } }
+:root[data-theme='oscuro'] .viaje-quiz { background: linear-gradient(160deg, #2b2320, #231c1a); color: #f6e7d6; border-color: #3e3029; }
+:root[data-theme='oscuro'] .viaje-op { background: #33292a; border-color: #4a3a33; }
+:root[data-theme='oscuro'] .viaje-sub, :root[data-theme='oscuro'] .pase-pie { color: #d8c4b4; }
+@media (prefers-reduced-motion: reduce) { .viaje-quiz *, .confeti-viaje * { animation: none !important; } }
