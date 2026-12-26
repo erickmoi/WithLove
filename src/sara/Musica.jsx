@@ -65,11 +65,11 @@ export function Tocadiscos({ src, etiqueta = 'Para ti' }) {
 }
 
 // Reproductor incrustado de Spotify, YouTube o Apple Music a partir del enlace.
-export function embedDe(url = '') {
+export function embedDe(url = '', auto = false) {
   let m = url.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/);
   if (m) return { src: `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator`, alto: m[1] === 'track' || m[1] === 'episode' ? 152 : 352, tipo: 'spotify' };
   m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([A-Za-z0-9_-]{6,})/);
-  if (m) return { src: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1&loop=1&playlist=${m[1]}`, proporcion: '16 / 9', tipo: 'youtube' };
+  if (m) return { src: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1&loop=1&playlist=${m[1]}${auto ? '&autoplay=1' : ''}`, proporcion: '16 / 9', tipo: 'youtube' };
   m = url.match(/music\.apple\.com\/(.+)/);
   if (m) return { src: `https://embed.music.apple.com/${m[1]}`, alto: /[?&]i=/.test(url) ? 175 : 450, tipo: 'apple' };
   return null;
@@ -162,9 +162,10 @@ function SpotifyAuto({ url, alto }) {
 }
 
 export function Incrustado({ url, auto = false }) {
-  const e = embedDe(url);
+  const e = embedDe(url, auto);
   if (!e) return null;
   if (auto && e.tipo === 'spotify') return <SpotifyAuto url={url} alto={e.alto} />;
+  if (auto && e.tipo === 'youtube') window.dispatchEvent(new Event('musica-regalo'));
   return (
     <iframe
       className="incrustado"
@@ -172,7 +173,7 @@ export function Incrustado({ url, auto = false }) {
       title="Reproductor de la canción"
       style={{ height: e.alto, aspectRatio: e.proporcion }}
       allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-      loading="lazy"
+      loading={auto ? 'eager' : 'lazy'}
     />
   );
 }
@@ -265,8 +266,8 @@ export function MusicaDiscreta({ src, enlace }) {
   }
   return (
     <>
-      <button className={`musica-discreta ${sonando ? 'sonando' : ''}`} onClick={alternar} aria-label={sonando ? 'Pausar la canción' : 'Reproducir la canción'}>
-        {sonando ? <Pause size={14} fill="currentColor" aria-hidden="true" /> : <Play size={14} fill="currentColor" aria-hidden="true" />}
+      <button className={`musica-discreta ${sonando ? 'sonando' : ''}`} onClick={alternar} aria-label={!src ? 'Mostrar u ocultar el reproductor de la canción' : sonando ? 'Pausar la canción' : 'Reproducir la canción'}>
+        {!src ? <Music2 size={14} aria-hidden="true" /> : sonando ? <Pause size={14} fill="currentColor" aria-hidden="true" /> : <Play size={14} fill="currentColor" aria-hidden="true" />}
       </button>
       {!src && enlace && (
         <div className={`reproductor-escondido ${verReproductor ? 'visible' : ''}`}>

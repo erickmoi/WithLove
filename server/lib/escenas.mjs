@@ -1,6 +1,18 @@
 // Días con escena hecha por Claude. Si Erick todavía no escribió el contenido,
 // se usa este texto de base para que la animación nunca se vea vacía.
 export const ESCENAS_CLAUDE = {
+  26: {
+    titulo: 'Spa de pies', tipo: 'Vale', ambiente: 'pedicura',
+    mensaje: `Mi amor, hoy tus piecitos se merecen un descanso.
+Esos pies que caminan conmigo a todos lados hoy van a ser consentidos.
+Escoge tu color favorito, el estilo que más te guste, y yo me encargo del resto.`,
+  },
+  30: {
+    titulo: 'Día de salón', tipo: 'Vale', ambiente: 'salon',
+    mensaje: `Hoy eres la clienta VIP.
+Escoge lo que quieras del menú: corte, peinado, uñas… lo que te haga sentir más bonita (aunque para mí ya lo eres siempre).
+Yo invito, tú solo disfruta.`,
+  },
   19: {
     titulo: 'Planeando nuestro 2027', tipo: 'Momento', ambiente: 'planes',
     mensaje: `Te acompaño: A cada cita, trámite o examen que te dé nervios.

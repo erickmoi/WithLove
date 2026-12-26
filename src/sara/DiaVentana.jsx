@@ -17,6 +17,8 @@ import { ArbolNavidad, RegaloEnvuelto } from './Navidad.jsx';
 import PreguntasViaje from './PreguntasViaje.jsx';
 import AbreloCuando from './Cuando.jsx';
 import { TazaLatte, ValeBebida, partirCafe } from './Cafe.jsx';
+import { PiesSpa, TinaBurbujas, ValePedicura, partirPedicura } from './Pedicura.jsx';
+import { EspejoSalon, Secador, CitaSalon, partirSalon } from './Salon.jsx';
 import { RutaDelAnio, PausaReflexion, MiPlan2027, PromesasErick, partirPlanes } from './Planes.jsx';
 import { CuentaMedianoche, ChimeneaCalcetin, DeseoNavidad, EtiquetaRegalo, partirNochebuena } from './Nochebuena.jsx';
 import { CuponGatitos, partirGatitos, MichisFotos } from './Gatitos.jsx';
@@ -198,6 +200,20 @@ function Reto({ reto: inicial, enviar, onAbierto }) {
   );
 }
 
+// Día de pedicura: el esmalte elegido se comparte entre los pies y el vale
+function Pedicura({ r, canjear, vistaPrevia }) {
+  const { estilos, nota } = partirPedicura(r.mensaje);
+  const [esmalte, setEsmalte] = useState('coral');
+  return (
+    <>
+      <TinaBurbujas />
+      {nota && <div className="nota-pedi"><TextoEscrito texto={nota} className="mensaje" firma="Con amor, Erick" /></div>}
+      <PiesSpa esmalte={esmalte} setEsmalte={setEsmalte} />
+      {canjear && <ValePedicura esmalte={esmalte} estilos={estilos} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
+    </>
+  );
+}
+
 function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia, n }) {
   // Fotos y canción: al inicio o al final, según el admin (sin elegir: fotos al final desde el sobre 18)
   const fotosAlFinal = r.fotosPos ? r.fotosPos === 'final' : n >= 18;
@@ -206,7 +222,10 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
   const galeria = fotosGaleria.length > 0 ? (
     <div className="galeria">{fotosGaleria.map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>
   ) : null;
-  const musica = ambiente !== 'musica' && ambiente !== 'cuando' && (r.audio || (r.enlace && embedDe(r.enlace))) ? (
+  const hayMusica = ambiente !== 'musica' && ambiente !== 'cuando' && (r.audio || (r.enlace && embedDe(r.enlace)));
+  // "Solo un botoncito": suena sola al abrir y queda un play/pausa discreto arriba
+  const musicaOculta = hayMusica && r.musicaIcono === 'oculto';
+  const musica = hayMusica && !musicaOculta ? (
     <>
       {r.audio && <MiniReproductor src={r.audio} />}
       {r.enlace && embedDe(r.enlace) && <div className="cancion-del-dia"><p className="eyebrow">{ambiente === 'playlist' ? 'Dale play a nuestra playlist' : 'Canción del día'}</p><Incrustado url={r.enlace} auto /></div>}
@@ -227,6 +246,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
       {ambiente === 'masaje' && <EscenaSpa />}
       {ambiente === 'playlist' && <Casete />}
       {ambiente === 'cine' && <><TelonCine /><Palomitas /></>}
+      {musicaOculta && <MusicaDiscreta src={r.audio} enlace={r.enlace} />}
       {ambiente === 'cuando' && (r.audio || (r.enlace && embedDe(r.enlace))) && <MusicaDiscreta src={r.audio} enlace={r.enlace} />}
       {!musicaAlFinal && musica}
       {ambiente === 'estrellas' && <MapaEstelar src={r.imagenes?.[0]} />}
@@ -281,12 +301,24 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
             </>
           );
         })() : ambiente === 'cafe' ? (() => {
-          const { tipos, nota } = partirCafe(r.mensaje);
+          const { tipos, cafes, nota } = partirCafe(r.mensaje);
           return (
             <>
               <TazaLatte />
               {nota && <div className="nota-cafe"><TextoEscrito texto={nota} className="mensaje" firma="Con amor, Erick" /></div>}
-              {canjear && <ValeBebida canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} tipos={tipos} />}
+              {canjear && <ValeBebida canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} tipos={tipos} cafes={cafes} />}
+            </>
+          );
+        })() : ambiente === 'pedicura' ? (
+          <Pedicura r={r} canjear={canjear} vistaPrevia={vistaPrevia} />
+        ) : ambiente === 'salon' ? (() => {
+          const { servicios, nota } = partirSalon(r.mensaje);
+          return (
+            <>
+              <EspejoSalon />
+              {nota && <div className="nota-salon"><TextoEscrito texto={nota} className="mensaje" firma="Con amor, Erick" /></div>}
+              <Secador />
+              {canjear && <CitaSalon servicios={servicios} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
             </>
           );
         })() : ambiente === 'planes' ? (() => {

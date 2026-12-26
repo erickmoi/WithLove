@@ -4,14 +4,23 @@ import { sonidoTic, sonidoAcierto, sonidoPop } from './sonido.js';
 
 // ===== Día 18 · 27 dic · Café de la tarde: una bebida gratis por delivery =====
 
-const CAFES = [
-  { id: 'tcc', nombre: 'The Coffee Cup', nota: 'El clásico salvadoreño', color: '#8a4b2a', emoji: '☕' },
-  { id: 'bobaluba', nombre: 'Bobaluba', nota: 'Bubble tea con perlitas', color: '#b05a8c', emoji: '🧋' },
-  { id: 'starbucks', nombre: 'Starbucks', nota: 'Tu frappé o latte favorito', color: '#2f6b4f', emoji: '🥤' },
-  { id: 'juanvaldez', nombre: 'Juan Valdez Café', nota: 'Café colombiano', color: '#9a5b2e', emoji: '☕' },
-  { id: 'viva', nombre: 'Viva Espresso', nota: 'Café de especialidad salvadoreño', color: '#3f4a6b', emoji: '☕' },
-  { id: 'bens', nombre: "Ben's Coffee", nota: 'Para un antojo diferente', color: '#7a5a3a', emoji: '🍪' },
+const COLORES_CAFE = ['#8a4b2a', '#b05a8c', '#2f6b4f', '#9a5b2e', '#3f4a6b', '#7a5a3a', '#c8553d', '#5a7a3a', '#6b4a8f', '#2f6f8f'];
+export const LUGARES_DEFECTO = [
+  '☕ The Coffee Cup | El clásico salvadoreño',
+  '🧋 Bobaluba | Bubble tea con perlitas',
+  '🥤 Starbucks | Tu frappé o latte favorito',
+  '☕ Juan Valdez Café | Café colombiano',
+  '☕ Viva Espresso | Café de especialidad salvadoreño',
+  "🍪 Ben's Coffee | Para un antojo diferente",
 ];
+// "☕ The Coffee Cup | nota" → { emoji, nombre, nota, color }
+function lugarDe(linea, i) {
+  const [cabeza, ...resto] = linea.split('|');
+  const m = cabeza.trim().match(/^((?:\p{Extended_Pictographic}|\p{Emoji_Component}|\u200d|\ufe0f)+)\s*(.*)$/u);
+  const emoji = m && m[2] ? m[1] : '☕';
+  const nombre = (m && m[2] ? m[2] : cabeza).trim();
+  return { id: `l${i}`, nombre, nota: resto.join('|').trim(), emoji, color: COLORES_CAFE[i % COLORES_CAFE.length] };
+}
 export const BEBIDAS_DEFECTO = ['☕ Caliente', '🧊 Fría', '🥤 Frappé', '🧋 Con perlitas', '🎁 Sorpréndeme'];
 // "☕ Caliente" → { e: '☕', t: 'Caliente' }
 function tipoDe(linea, i) {
@@ -23,12 +32,14 @@ function tipoDe(linea, i) {
 // Las líneas "Bebida: …" del mensaje son los tipos de bebida; el resto es la nota
 export function partirCafe(texto = '') {
   const bebidas = [];
+  const lugares = [];
   const nota = [];
   String(texto).split('\n').forEach((l) => {
     const m = l.match(/^\s*bebida\s*:\s*(.+)$/i);
-    if (m) bebidas.push(m[1].trim()); else nota.push(l);
+    const g = l.match(/^\s*lugar\s*:\s*(.+)$/i);
+    if (m) bebidas.push(m[1].trim()); else if (g) lugares.push(g[1].trim()); else nota.push(l);
   });
-  return { tipos: (bebidas.length ? bebidas : BEBIDAS_DEFECTO).map(tipoDe), nota: nota.join('\n').trim() };
+  return { tipos: (bebidas.length ? bebidas : BEBIDAS_DEFECTO).map(tipoDe), cafes: (lugares.length ? lugares : LUGARES_DEFECTO).map(lugarDe), nota: nota.join('\n').trim() };
 }
 const PASOS = [
   { t: 'Pedido recibido', e: '📝' },
@@ -67,7 +78,7 @@ export function TazaLatte() {
   );
 }
 
-export function ValeBebida({ canje: inicial, onCanjear, vistaPrevia, tipos: TIPOS = partirCafe('').tipos }) {
+export function ValeBebida({ canje: inicial, onCanjear, vistaPrevia, tipos: TIPOS = partirCafe('').tipos, cafes: CAFES = partirCafe('').cafes }) {
   const previo = (inicial?.pedido || '').split(' · ');
   const [canje, setCanje] = useState(inicial || null);
   const [cafe, setCafe] = useState(CAFES.find((c) => c.nombre === previo[0])?.id || null);

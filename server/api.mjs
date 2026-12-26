@@ -40,6 +40,7 @@ function regaloPublico(cfg, dia, est = {}) {
     elegirFecha: !!g.elegirFecha,
     fotosPos: g.fotosPos || '',
     musicaPos: g.musicaPos || '',
+    musicaIcono: g.musicaIcono || '',
     eleccion: est.eleccion || null,
     canje: est.canje || null,
     puntaje: est.puntaje || null,
@@ -290,6 +291,7 @@ function limpiarDia(n, d) {
       elegirFecha: !!g.elegirFecha,
       fotosPos: ['inicio', 'final'].includes(g.fotosPos) ? g.fotosPos : '',
       musicaPos: ['inicio', 'final'].includes(g.musicaPos) ? g.musicaPos : '',
+      musicaIcono: ['mostrar', 'oculto'].includes(g.musicaIcono) ? g.musicaIcono : '',
       cartas: (Array.isArray(g.cartas) ? g.cartas : []).slice(0, 16).map((x) => ({
         emocion: /^[a-z]{2,20}$/.test(x?.emocion || '') ? x.emocion : 'otra',
         titulo: txt(x?.titulo, 80),
@@ -311,7 +313,7 @@ function limpiarDia(n, d) {
     fisico: { tiene: !!d.fisico?.tiene, pista: txt(d.fisico?.pista, 500), imagen: typeof d.fisico?.imagen === 'string' ? d.fisico.imagen : null },
     nota: txt(d.nota, 2000), // solo la ve Erick
     paraClaude: txt(d.paraClaude, 3000), // lo que Erick le pide a Claude para la escena
-    ambiente: ['clasico', 'flores', 'corazones', 'carta', 'musica', 'tratamiento', 'tiempo', 'razones', 'masaje', 'playlist', 'cine', 'gracias', 'trivia', 'anio', 'cercanos', 'cuando', 'gatitos', 'cafe', 'planes', 'estrellas', 'nochebuena', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
+    ambiente: ['clasico', 'flores', 'corazones', 'carta', 'musica', 'tratamiento', 'tiempo', 'razones', 'masaje', 'playlist', 'cine', 'gracias', 'trivia', 'anio', 'cercanos', 'cuando', 'gatitos', 'cafe', 'planes', 'pedicura', 'salon', 'estrellas', 'nochebuena', 'navidad', 'anonuevo'].includes(d.ambiente) ? d.ambiente : '',
     origen: { reto: txt(d.origen?.reto, 60), regalo: txt(d.origen?.regalo, 60) },
   };
 }

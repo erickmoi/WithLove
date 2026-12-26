@@ -14,14 +14,18 @@ import EditorPersonas from './EditorPersonas.jsx';
 import EditorCartas from './EditorCartas.jsx';
 import EditorMichis from './EditorMichis.jsx';
 import EditorLineasPrefijo, { separarPrefijo, unirPrefijo } from './EditorLineasPrefijo.jsx';
-import { BEBIDAS_DEFECTO } from '../sara/Cafe.jsx';
+import { BEBIDAS_DEFECTO, LUGARES_DEFECTO } from '../sara/Cafe.jsx';
 import { PROMESAS_DEFECTO } from '../sara/Planes.jsx';
 import { SALUDO_DEFECTO } from '../sara/Cercanos.jsx';
+import { ESTILOS_DEFECTO } from '../sara/Pedicura.jsx';
+import { SERVICIOS_DEFECTO } from '../sara/Salon.jsx';
 
 // Listas que se editan aparte y se guardan como líneas "Prefijo: …" dentro del mensaje
 const LISTAS_PREFIJO = {
-  cafe: { prefijo: 'Bebida', titulo: 'Tipos de bebida', ayuda: 'Pon un emoji al inicio si quieres (☕ Caliente).', porDefecto: BEBIDAS_DEFECTO, placeholder: '🍵 Té chai', max: 10 },
+  cafe: [{ prefijo: 'Lugar', titulo: 'Lugares para pedir', ayuda: 'Emoji, nombre y, si quieres, una notita después de | (☕ The Coffee Cup | El clásico salvadoreño).', porDefecto: LUGARES_DEFECTO, placeholder: '🧁 Pastelería Lucía | Para algo dulce', max: 10 }, { prefijo: 'Bebida', titulo: 'Tipos de bebida', ayuda: 'Pon un emoji al inicio si quieres (☕ Caliente).', porDefecto: BEBIDAS_DEFECTO, placeholder: '🍵 Té chai', max: 10 }],
   nochebuena: { prefijo: 'Sorpresa', titulo: 'Sorpresas del calcetín', ayuda: 'Sale una por cada sacudida.', placeholder: 'Un baile lento contigo', max: 10 },
+  pedicura: { prefijo: 'Estilo', titulo: 'Estilos de pedicura', ayuda: 'Sara elige uno.', porDefecto: ESTILOS_DEFECTO, placeholder: '🌈 Cada uña de un color', max: 10 },
+  salon: { prefijo: 'Servicio', titulo: 'Menú del salón', ayuda: 'Sara elige hasta 3.', porDefecto: SERVICIOS_DEFECTO, placeholder: '🧖‍♀️ Mascarilla facial', max: 12 },
   cercanos: { prefijo: 'Saludo', titulo: 'Saludo del inicio', ayuda: 'Cada renglón es un párrafo; sale arriba, antes de los sobres.', porDefecto: SALUDO_DEFECTO, placeholder: 'Le pedí a las personas que más te quieren…', max: 5 },
   planes: { prefijo: 'Te acompaño', titulo: 'Mis promesas: “yo te acompaño…”', porDefecto: PROMESAS_DEFECTO, placeholder: 'A cada cita que te dé nervios', max: 10 },
 };
@@ -72,6 +76,8 @@ const AYUDA_MENSAJE = {
   razones: { texto: 'Una razón por línea. Lo que quieras fuera del frasco (saludo o descripción) va antes: numera las razones (1., 2.…) o pon una línea con --- después de la descripción.', ejemplo: 'Mi amor:\nHice este frasco para ti…\n---\n1. Tu risa…\n2. …' },
   gracias: { texto: 'Un “gracias” por línea (hasta 20): cada uno va en un farolito que ella suelta al cielo. El saludo va antes: numera los motivos (1., 2.…) o pon una línea con --- después del saludo.', ejemplo: 'Mi amor:\nHoy solo quiero darte las gracias…\n---\n1. Gracias por cuidarme cuando me enfermo\n2. Gracias por…' },
   estrellas: { texto: 'Sube el mapa estelar como PRIMERA imagen: sale dentro de un telescopio que Sara abre. Las demás imágenes van en galería. El mensaje sale como carta escrita debajo de la fecha hecha de estrellas.', ejemplo: 'Hoy es la noche más larga del año…' },
+  pedicura: { texto: 'Tu nota del día. Los estilos se editan en la lista de arriba. Sara remoja burbujas, escoge su esmalte, pinta las uñitas y reserva su pedicura (color, estilo y masajito): te llega a Actividad.', ejemplo: 'Mi amor, hoy tus piecitos se merecen un descanso…' },
+  salon: { texto: 'Tu nota del día. Los servicios se editan en la lista de arriba. Sara ve el espejo con focos, prende el secador, elige hasta 3 servicios y corta la cinta para revelar su cita: te llega a Actividad.', ejemplo: 'Hoy eres la clienta VIP…' },
   planes: { texto: 'Tu carta para este día de planear. Tus promesas ("yo te acompaño") se editan en la lista de arriba. Sara respira, piensa con unas preguntas, escribe su palabra del año y sus metas por área, y firma su plan: te llega completo a Actividad.', ejemplo: 'Mi amor, hoy no hay prisa…' },
   nochebuena: { texto: 'Cada línea que empiece con "Sorpresa:" sale del calcetín (una por toque). El resto es tu carta de Nochebuena. Arriba sale la cuenta regresiva a medianoche, abajo el deseo de Navidad (te llega a Actividad) y al final la etiqueta del regalo físico con tu pista y foto (sección Regalo físico).', ejemplo: 'Sorpresa: Un abrazo largo apenas te vea\nSorpresa: Un baile lento contigo\n\nMi amor, esta es nuestra Nochebuena…' },
   cafe: { texto: 'Tu nota de la tarde. Los tipos de bebida se editan en la lista de arriba. Abajo sale el vale: Sara elige el café (The Coffee Cup, Bobaluba, Starbucks, Juan Valdez Café, Viva Espresso o Ben\'s Coffee), cómo la quiere y una nota; te llega a Actividad.', ejemplo: 'Hoy la tarde es para ti…' },
@@ -319,12 +325,15 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
           ) : (
             (() => {
               const amb = ambienteDe(d.n, d.ambiente);
-              const lp = LISTAS_PREFIJO[amb];
-              const valor = lp ? separarPrefijo(g.mensaje, lp.prefijo).resto : g.mensaje;
-              const cambiar = (t) => set('regalo.mensaje', lp ? unirPrefijo(separarPrefijo(g.mensaje, lp.prefijo).items, t, lp.prefijo) : t);
+              const lps = [].concat(LISTAS_PREFIJO[amb] || []);
+              const valor = lps.reduce((t, l) => separarPrefijo(t, l.prefijo).resto, g.mensaje || '');
+              const cambiar = (t) => {
+                const lineas = lps.flatMap((l) => separarPrefijo(g.mensaje, l.prefijo).items.map((x) => `${l.prefijo}: ${x}`));
+                set('regalo.mensaje', [...lineas, ...(lineas.length && t.trim() ? [''] : []), t].join('\n').trim());
+              };
               return (
                 <>
-                  {lp && <EditorLineasPrefijo {...lp} texto={g.mensaje} onCambiar={(t) => set('regalo.mensaje', t)} />}
+                  {lps.map((lp) => <EditorLineasPrefijo key={lp.prefijo} {...lp} texto={g.mensaje} onCambiar={(t) => set('regalo.mensaje', t)} />)}
                   <label className="campo">Mensaje o carta{AYUDA_MENSAJE[amb] && <small style={{ color: 'var(--rosa)' }}>{AYUDA_MENSAJE[amb].texto}</small>}<textarea className="input" rows={AYUDA_MENSAJE[amb] ? 12 : 6} value={valor} onChange={(e) => cambiar(e.target.value)} placeholder={AYUDA_MENSAJE[amb]?.ejemplo} /></label>
                 </>
               );
@@ -357,7 +366,10 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
 
           <label className="campo">Enlace (Spotify o YouTube muestran el reproductor dentro del regalo; otros, un botón)<input className="input" type="url" inputMode="url" value={g.enlace} onChange={(e) => set('regalo.enlace', e.target.value)} placeholder="https://" /></label>
           {!['musica', 'cuando'].includes(ambienteDe(d.n, d.ambiente)) && (
-            <Posicion etiqueta="Canción (audio o Spotify/YouTube)" valor={g.musicaPos || 'inicio'} onCambiar={(v) => set('regalo.musicaPos', v)} />
+            <>
+              <Posicion etiqueta="Reproductor de la canción" pregunta="¿cómo se ve?" opciones={[['mostrar', 'Completo'], ['oculto', 'Solo un botoncito']]} valor={g.musicaIcono || 'mostrar'} onCambiar={(v) => set('regalo.musicaIcono', v)} />
+              {(g.musicaIcono || 'mostrar') === 'mostrar' && <Posicion etiqueta="Canción (audio o Spotify/YouTube)" valor={g.musicaPos || 'inicio'} onCambiar={(v) => set('regalo.musicaPos', v)} />}
+            </>
           )}
           {g.enlace && <label className="campo">Texto del botón<input className="input" value={g.enlaceTexto} onChange={(e) => set('regalo.enlaceTexto', e.target.value)} placeholder="Escuchar nuestra canción" /></label>}
           <label className="interruptor"><input type="checkbox" checked={!!g.elegirFecha} onChange={(e) => set('regalo.elegirFecha', e.target.checked)} /> Que Sara elija una fecha (vale por un día; en "Un día para ti" ya viene incluido)</label>
@@ -522,12 +534,12 @@ function RevisionLinea({ texto, fotos, onCambiar }) {
 }
 
 // Selector inicio / final para fotos y canción
-function Posicion({ etiqueta, valor, onCambiar }) {
+function Posicion({ etiqueta, valor, onCambiar, pregunta = '¿dónde salen?', opciones = [['inicio', 'Al inicio'], ['final', 'Al final']] }) {
   return (
     <div className="campo posicion">
-      <span>{etiqueta}: ¿dónde salen?</span>
+      <span>{etiqueta}: {pregunta}</span>
       <div className="segmento" role="radiogroup" aria-label={`${etiqueta}: posición`}>
-        {[['inicio', 'Al inicio'], ['final', 'Al final']].map(([v, t]) => (
+        {opciones.map(([v, t]) => (
           <button type="button" key={v} role="radio" aria-checked={valor === v} className={valor === v ? 'activo' : ''} onClick={() => onCambiar(v)}>{t}</button>
         ))}
       </div>

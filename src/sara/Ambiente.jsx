@@ -16,6 +16,8 @@ export const AMBIENTES = [
   { id: 'cine', nombre: 'Noche de cine', desc: 'Telón, palomitas y boleto' },
   { id: 'gracias', nombre: 'Gracias', desc: 'Farolitos que suben al cielo' },
   { id: 'trivia', nombre: '¿Cuánto me conoces?', desc: 'Concurso de TV con puntaje' },
+  { id: 'pedicura', nombre: 'Día de pedicura', desc: 'Spa de pies, esmaltes y vale' },
+  { id: 'salon', nombre: 'Día de salón', desc: 'Espejo con focos, menú y cita' },
   { id: 'planes', nombre: 'Planeando 2027', desc: 'Reflexión, metas y promesas para el año' },
   { id: 'cafe', nombre: 'Café de la tarde', desc: 'Vale por una bebida a domicilio' },
   { id: 'gatitos', nombre: 'Gatitos', desc: 'Gato que ronronea y cupón del súper' },
@@ -28,10 +30,10 @@ export const AMBIENTES = [
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 13: 'cuando', 14: 'gatitos', 18: 'cafe', 19: 'planes', 17: 'cercanos', 22: 'anio', 15: 'nochebuena', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 13: 'cuando', 14: 'gatitos', 18: 'cafe', 19: 'planes', 26: 'pedicura', 30: 'salon', 17: 'cercanos', 22: 'anio', 15: 'nochebuena', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { planes: 14, cafe: 14, gatitos: 16, cuando: 14, cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, nochebuena: 30, anonuevo: 30 };
+const CANTIDAD = { pedicura: 14, salon: 14, planes: 14, cafe: 14, gatitos: 16, cuando: 14, cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, nochebuena: 30, anonuevo: 30 };
 const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
@@ -68,6 +70,14 @@ function Particula({ tipo, i }) {
         {k === 4 && <g><rect x="5" y="12" width="22" height="14" rx="2" fill="#2b2226" /><path d="M5 12 L27 7 L27 11 L5 16Z" fill="#2b2226" /><path d="M9 11.1 l3 -0.7 l-1.6 3.6 l-3 .7z M16 9.5 l3-.7 -1.6 3.6 -3 .7z M23 7.9 l3-.7 -1.6 3.6 -3 .7z" fill="#f3e7dc" /><rect x="8" y="17" width="16" height="1.6" fill="#f3e7dc66" /></g>}
       </svg>
     );
+  }
+  if (tipo === 'pedicura') {
+    const e = ['🫧', '💅', '🌸', '✨', '🫧', '💖'][i % 6];
+    return <span className="particula flotar emoji-particula" style={s} aria-hidden="true">{e}</span>;
+  }
+  if (tipo === 'salon') {
+    const e = ['✨', '💇‍♀️', '💄', '⭐', '🎀', '💫'][i % 6];
+    return <span className="particula flotar emoji-particula" style={s} aria-hidden="true">{e}</span>;
   }
   if (tipo === 'planes') {
     const e = ['✏️', '⭐', '📌', '🌱', '✨', '🗓️'][i % 6];
@@ -273,6 +283,32 @@ export function Guirnalda({ tipo }) {
             <rect x="4" y="10" width="19" height="14" fill="#e8a3ad66" /><rect x="27" y="10" width="19" height="14" fill="#e9c46a55" />
           </g>
         ))}
+      </svg>
+    );
+  }
+  if (tipo === 'pedicura') {
+    // repisa con frasquitos de esmalte que se mecen
+    const col = ['#ff6f61', '#ff8fc7', '#b79ce8', '#7fdcbc', '#d9b24c', '#b3122e', '#e2b39a', '#28357f'];
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 64" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <rect x="0" y="40" width="360" height="6" rx="3" fill="#f7d9cf" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <g key={i} className="nota-pentagrama frasco-mece" style={{ animationDelay: `${i * 0.05}s, ${i * 0.2}s` }} transform={`translate(${16 + i * 30} 40)`}>
+            <rect x="-3" y="-26" width="6" height="10" rx="1.5" fill="#2a2a2a" />
+            <rect x="-7" y="-17" width="14" height="17" rx="5" fill={col[i % 8]} />
+            <rect x="-4" y="-14" width="3" height="9" rx="1.5" fill="#fff" opacity=".5" />
+          </g>
+        ))}
+      </svg>
+    );
+  }
+  if (tipo === 'salon') {
+    // marquesina de camerino con focos que parpadean
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 46" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <rect x="0" y="0" width="360" height="30" fill="#1a1414" />
+        <rect x="0" y="28" width="360" height="3" fill="#c9a24a" />
+        {Array.from({ length: 18 }, (_, i) => <circle key={i} className="foquito" cx={10 + i * 20} cy="14" r="5" fill="#ffe9a8" style={{ '--c': '#ffe9a8', animationDelay: `${(i % 3) * 0.3}s` }} />)}
       </svg>
     );
   }
