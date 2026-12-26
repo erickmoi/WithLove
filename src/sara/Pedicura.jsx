@@ -26,9 +26,12 @@ export function partirPedicura(texto = '') {
   return { estilos: estilos.length ? estilos : ESTILOS_DEFECTO, nota: nota.join('\n').trim() };
 }
 
-// Uñas (x, y, rx, ry) de cada pie: dedo gordo primero
-const UNAS_IZQ = [[96, 52, 11, 9], [74, 40, 7, 6], [58, 42, 6, 5.4], [44, 48, 5.4, 4.8], [33, 58, 4.6, 4.2]];
-const UNAS = [...UNAS_IZQ.map(([x, y, rx, ry]) => [x, y, rx, ry]), ...UNAS_IZQ.map(([x, y, rx, ry]) => [320 - x, y, rx, ry])];
+// Pie izquierdo visto desde arriba (caja de 150×200): dedos [cx, cy, rx, ry] y uña de cada dedo; dedo gordo primero
+const DEDOS = [[112, 38, 16, 21], [87, 26, 10.5, 14.5], [67, 28, 9.5, 13], [50, 35, 8.5, 11.5], [36, 47, 7.5, 9.5]];
+const UNAS_PIE = [[112, 27, 10, 10], [87, 17, 6.4, 6.6], [67, 20, 5.8, 6], [50, 27.5, 5.2, 5.4], [36, 41, 4.4, 4.6]];
+const IZQ = 12; const DER = 308; // posición de cada pie en el lienzo de 320
+const UNAS = [...UNAS_PIE.map(([x, y, rx, ry]) => [IZQ + x, y, rx, ry]), ...UNAS_PIE.map(([x, y, rx, ry]) => [DER - x, y, rx, ry])];
+const PIE = 'M44 188C26 172 20 132 24 100c3-22 8-36 14-48 10-6 22-6 32-4 14-6 30-8 44-6 12 4 18 16 18 34 0 24-4 44-6 70-2 26-10 42-28 46-20 5-40 4-54-4z';
 
 // Pies con uñitas que se pintan al tocarlas con el esmalte elegido
 export function PiesSpa({ esmalte, setEsmalte }) {
@@ -65,11 +68,19 @@ export function PiesSpa({ esmalte, setEsmalte }) {
             <linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bfeee0" /><stop offset="1" stopColor="#8fd8c6" /></linearGradient>
             <pattern id="brillitos" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".9" fill="#fff" opacity=".9" /><circle cx="4.5" cy="4" r=".6" fill="#fff6c4" /></pattern>
           </defs>
-          <ellipse cx="160" cy="176" rx="150" ry="22" fill="url(#agua)" opacity=".7" />
+          
+          <rect x="18" y="150" width="284" height="40" rx="14" fill="#fff" stroke="#ffd9d1" strokeWidth="2" />
+          <path d="M30 162h260M30 172h260" stroke="#ffd9d1" strokeWidth="1.4" strokeDasharray="6 5" />
           {[0, 1].map((lado) => (
-            <g key={lado} transform={lado ? 'translate(320 0) scale(-1 1)' : undefined}>
-              <path d="M24 70c-2-18 8-30 20-32 10-14 30-22 50-20 18 2 26 14 24 30-2 20-6 44-4 70 2 22-8 46-34 48-30 2-50-20-52-44-2-20-2-36-4-52z" fill="#f5cdb6" stroke="#e2a98c" strokeWidth="1.6" />
-              <path d="M40 120c10 8 30 10 46 4" stroke="#e2a98c" strokeWidth="1.4" fill="none" opacity=".6" />
+            <g key={lado} className={`pie pie-${lado}`} transform={lado ? `translate(${DER} 0) scale(-1 1)` : `translate(${IZQ} 0)`}>
+              <path d={PIE} fill="#f4c7ae" stroke="#e0a283" strokeWidth="1.6" />
+              {DEDOS.map(([x, y, rx, ry], i) => (
+                <ellipse key={i} cx={x} cy={y} rx={rx} ry={ry} fill="#f4c7ae" stroke="#e0a283" strokeWidth="1.4" />
+              ))}
+              <path d="M50 58c18-6 50-9 74-5" fill="none" stroke="#f4c7ae" strokeWidth="8" strokeLinecap="round" />
+              <path d="M96 120c8 10 10 24 6 36" fill="none" stroke="#e8b096" strokeWidth="2" strokeLinecap="round" opacity=".55" />
+              <ellipse cx="62" cy="110" rx="12" ry="26" fill="#fff" opacity=".18" />
+              <ellipse cx="110" cy="24" rx="5" ry="3" fill="#fff" opacity=".35" />
             </g>
           ))}
           {UNAS.map(([x, y, rx, ry], i) => {
@@ -80,11 +91,11 @@ export function PiesSpa({ esmalte, setEsmalte }) {
                 <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={c ? c.c : '#fbe4d8'} stroke={c ? 'none' : '#e2a98c'} strokeWidth="1" style={{ transition: 'fill .35s' }} />
                 {c?.glitter && <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="url(#brillitos)" />}
                 {c && <ellipse cx={x - rx * 0.35} cy={y - ry * 0.35} rx={rx * 0.3} ry={ry * 0.22} fill="#fff" opacity=".6" />}
-                {deco && (i === 0 || i === 5) && c && <text x={x} y={y + 3} textAnchor="middle" fontSize="9" className="deco-flor">🌸</text>}
+                {deco && (i === 0 || i === 5) && c && <text x={x} y={y + 4} textAnchor="middle" fontSize="11" className="deco-flor">🌸</text>}
               </g>
             );
           })}
-          {brillo && [[70, 30], [250, 30], [120, 90], [200, 90], [160, 40]].map(([x, y], i) => <path key={i} className="destello-pie" style={{ animationDelay: `${i * 0.3}s` }} d={`M${x} ${y - 6}l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z`} fill="#fff6c4" />)}
+          {brillo && [[60, 14], [262, 14], [150, 40], [170, 70], [30, 70]].map(([x, y], i) => <path key={i} className="destello-pie" style={{ animationDelay: `${i * 0.3}s` }} d={`M${x} ${y - 6}l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z`} fill="#fff6c4" />)}
         </svg>
       </div>
       <p className="pies-pista">{listas === 10 ? '¡Quedaron preciosas! 💖' : 'Toca cada uñita para pintarla'}</p>

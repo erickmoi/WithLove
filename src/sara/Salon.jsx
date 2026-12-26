@@ -76,17 +76,17 @@ export function Secador() {
   );
 }
 
-// Menú del salón (hasta 3 servicios) y una cinta que se corta para revelar la cita
+// Menú del salón (un servicio) y una cinta que se corta para revelar la cita
 export function CitaSalon({ servicios = SERVICIOS_DEFECTO, canje, onCanjear, vistaPrevia }) {
   const previo = (canje?.pedido || '').replace(/^Servicios:\s*/, '');
   const [elegidos, setElegidos] = useState(() => servicios.filter((s) => previo.split(' · ').includes(s)));
   const [cortada, setCortada] = useState(!!previo);
   const [cortando, setCortando] = useState(false);
   const [error, setError] = useState('');
-  const MAX = 3;
+  const MAX = 1;
   function alternar(s) {
     sonidoTic();
-    setElegidos((e) => (e.includes(s) ? e.filter((x) => x !== s) : e.length >= MAX ? e : [...e, s]));
+    setElegidos((e) => (e.includes(s) ? [] : [s]));
   }
   async function cortar() {
     setError('');
@@ -100,23 +100,23 @@ export function CitaSalon({ servicios = SERVICIOS_DEFECTO, canje, onCanjear, vis
         <>
           <div className="menu-pizarra">
             <p className="menu-salon-titulo">Menú del salón</p>
-            <p className="menu-salon-sub">Elige hasta {MAX} · todo invita Erick</p>
+            <p className="menu-salon-sub">Elige uno · invita Erick</p>
             <ul>
               {servicios.map((s, i) => (
                 <li key={s} style={{ '--i': i }}>
-                  <button className={elegidos.includes(s) ? 'activo' : ''} aria-pressed={elegidos.includes(s)} disabled={!elegidos.includes(s) && elegidos.length >= MAX} onClick={() => alternar(s)}>
+                  <button className={elegidos.includes(s) ? 'activo' : ''} aria-pressed={elegidos.includes(s)} onClick={() => alternar(s)}>
                     <span>{s}</span><i aria-hidden="true">{elegidos.includes(s) ? <Check size={14} /> : ''}</i>
                   </button>
                 </li>
               ))}
             </ul>
-            <p className="menu-cuenta">{elegidos.length}/{MAX} elegidos</p>
+            <p className="menu-cuenta">{elegidos.length ? `Elegiste: ${elegidos[0]}` : 'Toca el que más se te antoje'}</p>
           </div>
           <div className={`cinta-salon ${cortando ? 'cortando' : ''}`}>
             <span className="cinta-izq" aria-hidden="true" /><span className="cinta-der" aria-hidden="true" />
             <span className="lazo" aria-hidden="true">🎀</span>
             <span className="tijeras" aria-hidden="true"><Scissors size={34} /></span>
-            <button className="btn btn-salon" disabled={!elegidos.length || cortando} onClick={cortar}>{elegidos.length ? '✂️ Cortar la cinta' : 'Elige tus servicios'}</button>
+            <button className="btn btn-salon" disabled={!elegidos.length || cortando} onClick={cortar}>{elegidos.length ? '✂️ Cortar la cinta' : 'Elige un servicio'}</button>
           </div>
           {vistaPrevia && <p className="muted" style={{ fontSize: 12, margin: '6px 0 0', textAlign: 'center' }}>Vista previa: no se guarda.</p>}
         </>
@@ -128,7 +128,7 @@ export function CitaSalon({ servicios = SERVICIOS_DEFECTO, canje, onCanjear, vis
           <ul>{elegidos.map((s, i) => <li key={s} style={{ '--i': i }}>{s}</li>)}</ul>
           <div className="cita-salon-datos"><span><small>Clienta</small>Sara</span><span><small>Invita</small>Erick</span><span><small>Propina</small>Un beso</span></div>
           <div className="sello-salon" aria-hidden="true">VIP</div>
-          <button className="btn btn-borde btn-chico" onClick={() => { sonidoPop(); setCortada(false); }}>Cambiar servicios</button>
+          <button className="btn btn-borde btn-chico" onClick={() => { sonidoPop(); setCortada(false); }}>Cambiar servicio</button>
         </div>
       )}
       {error && <p className="error">{error}</p>}

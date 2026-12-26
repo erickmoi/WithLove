@@ -2084,3 +2084,4 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .sello-salon { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #1a1414; color: #f3dc9a; font-family: 'Rozha One', serif; box-shadow: 0 0 0 3px #c9a24a; rotate: 14deg; animation: sello-cae .5s cubic-bezier(.3, 1.6, .5, 1) both .9s; }
 .cita-salon > .btn { display: inline-flex; }
 @media (prefers-reduced-motion: reduce) { .tina *, .spa-pies *, .vale-pedi *, .espejo-salon *, .secador-zona *, .salon-menu * { animation: none !important; } }
+.pies-escena svg { overflow: visible; }
