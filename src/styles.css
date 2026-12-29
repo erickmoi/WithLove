@@ -2118,9 +2118,9 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .tira-vacia { align-self: center; padding-top: 22px; font-family: 'Klee One', serif; font-size: 14px; opacity: .55; }
 .tira { position: relative; display: flex; flex-direction: column; align-items: center; transform-origin: top center; rotate: var(--r); animation: tira-ata .6s cubic-bezier(.2, 1.4, .4, 1) both, tira-mece 3.2s ease-in-out infinite; animation-delay: 0s, calc(.6s + var(--i) * .17s); }
 @keyframes tira-ata { from { transform: translateY(80px) scale(.5) rotate(20deg); opacity: 0; } }
-.rama-deseos.viento .tira { animation: tira-viento .35s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.07s); }
+.rama-deseos.con-soplo .tira { animation: tira-viento .35s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.07s); }
 @keyframes tira-viento { from { rotate: -14deg; } to { rotate: 16deg; } }
-.rama-deseos.viento .hoja-bambu { animation-duration: .4s; }
+.rama-deseos.con-soplo .hoja-bambu { animation-duration: .4s; }
 .hilo { width: 1px; height: 16px; background: #8a7a5a; }
 .papel { display: block; width: 128px; min-height: 64px; padding: 10px 8px 12px; border-radius: 2px; background: var(--c); color: #3b3324; font-family: 'Klee One', serif; font-size: 14px; line-height: 1.35; text-align: center; box-shadow: 0 6px 10px #0000001f; position: relative; }
 .papel::before { content: ''; position: absolute; top: 5px; left: 50%; width: 6px; height: 6px; translate: -50% 0; border-radius: 50%; background: #fffaf0; box-shadow: inset 0 0 0 1.2px #8a7a5a; }
@@ -2155,3 +2155,46 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .sello-deseos { position: absolute; right: 10px; top: 50%; display: grid; place-items: center; width: 58px; height: 58px; margin-top: -29px; border: 2.5px solid #c8323c; border-radius: 50%; color: #c8323c; font-family: 'Klee One', serif; font-weight: 600; font-size: 12px; line-height: 1.1; text-align: center; rotate: -12deg; animation: sello-cae .5s cubic-bezier(.3, 1.6, .5, 1) both .6s; }
 .deseos-2027.enviado > .btn { display: flex; margin: 0 auto; }
 @media (prefers-reduced-motion: reduce) { .deseos-escena *, .deseos-2027 * { animation: none !important; } }
+
+/* Deseos: viento sin encimarse, edición y volteo */
+.rama-deseos { padding: 0 6px 14px; }
+.tira { animation: tira-entra .5s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: calc(var(--i) * .06s); rotate: none; }
+@keyframes tira-entra { from { opacity: 0; transform: translateY(-26px) scale(.8); } }
+.tira-cuerpo { display: flex; flex-direction: column; align-items: center; transform-origin: top center; rotate: var(--r); animation: tira-mece 3.2s ease-in-out infinite; animation-delay: calc(.6s + var(--i) * .17s); }
+.rama-deseos.con-soplo .tira { animation: tira-entra .5s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: calc(var(--i) * .06s); }
+.rama-deseos.con-soplo .tira-cuerpo { animation: tira-viento var(--vel) ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.09s); }
+@keyframes tira-viento { from { rotate: calc(var(--dir) * var(--amp) * -.35); } to { rotate: calc(var(--dir) * var(--amp)); } }
+.rama-deseos.con-soplo .hoja-bambu { animation-duration: .35s; }
+@keyframes rama-vibra { to { transform: translateY(calc(var(--fuerza) * 2px)) rotate(calc(var(--dir) * var(--fuerza) * .6deg)); } }
+.rafagas { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.rafagas i { position: absolute; top: var(--y); left: 0; font-style: normal; font-size: 18px; opacity: 0; animation: hoja-vuela calc(var(--vel) * 1.6) linear infinite; animation-delay: calc(var(--i) * -.23s); }
+.rama-deseos[style*="--dir: -1"] .rafagas i, .rama-deseos[style*="--dir:-1"] .rafagas i { animation-direction: reverse; }
+@keyframes hoja-vuela { 0% { opacity: 0; transform: translateX(-30px) rotate(0); } 10% { opacity: .95; } 50% { transform: translateX(180px) translateY(-14px) rotate(200deg); } 90% { opacity: .9; } 100% { opacity: 0; transform: translateX(400px) translateY(6px) rotate(420deg); } }
+.rafagas b { position: absolute; top: var(--y); left: -40%; width: 40%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #8bb26a88, transparent); animation: linea-viento calc(var(--vel) * 1.2) linear infinite; animation-delay: calc(var(--i) * -.3s); }
+@keyframes linea-viento { to { left: 110%; } }
+button.papel { border: 0; font: inherit; font-family: 'Klee One', serif; font-size: 14px; cursor: pointer; transition: transform .15s, box-shadow .2s; }
+button.papel:active { transform: scale(.95); }
+.papel-lapiz { position: absolute; left: 6px; bottom: 4px; opacity: .45; }
+.tira.editando .papel { box-shadow: 0 0 0 3px var(--bambu), 0 8px 16px #0002; animation: editando 1s ease-in-out infinite alternate; }
+@keyframes editando { to { transform: translateY(-3px); } }
+.deseos-editar-pista { margin: -4px 0 10px; text-align: center; font-size: 13px; opacity: .7; }
+.editar-botones { display: flex; gap: 8px; align-items: center; }
+.editar-botones .btn-atar { flex: 1; gap: 6px; }
+.papel-voltea { position: relative; perspective: 500px; padding: 0 !important; background: none !important; box-shadow: none !important; }
+.papel-voltea::before, .papel-voltea::after { display: none; }
+.cara-papel { display: flex; align-items: center; justify-content: center; width: 128px; min-height: 64px; padding: 10px 8px 12px; border-radius: 2px; background: var(--c); color: #3b3324; text-align: center; line-height: 1.35; box-shadow: 0 6px 10px #0000001f; backface-visibility: hidden; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+.cara-papel.atras { position: absolute; inset: 0; background: #fffaf0; color: var(--bambu); font-weight: 600; transform: rotateY(180deg); border: 2px dashed #8bb26a; }
+.papel-voltea.volteado .frente { transform: rotateY(-180deg); }
+.papel-voltea.volteado .atras { transform: rotateY(0); }
+.soplar-zona { margin: 8px 0 14px; text-align: center; }
+.btn-viento { user-select: none; -webkit-user-select: none; touch-action: none; margin: 0 auto 8px; min-height: 48px; transition: transform .12s, background .2s, color .2s; }
+.btn-viento.soplando { background: var(--bambu); color: #fff; transform: scale(.97); }
+.btn-viento.soplando svg { animation: aspas .5s linear infinite; }
+.medidor-viento { width: min(70%, 240px); height: 8px; margin: 0 auto; border-radius: 999px; background: #4f7a3a1f; overflow: hidden; }
+.medidor-viento span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #cdeccf, #8bb26a, #4f7a3a); transition: width .1s linear; }
+.soplar-pista { margin: 6px 0 0; font-size: 13px; font-family: 'Klee One', serif; }
+.deseos-2027 { position: relative; overflow: hidden; }
+.destellos-deseos { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.destellos-deseos i { position: absolute; bottom: 10%; left: calc(6% + var(--i) * 8%); font-style: normal; font-size: 18px; opacity: 0; animation: destello-sube 2.6s ease-out forwards; animation-delay: calc(var(--i) * .12s); }
+@keyframes destello-sube { 0% { opacity: 0; transform: translateY(0) scale(.5); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-420px) scale(1.2) rotate(180deg); } }
+.deseos-2027.enviado .deseos-pista { color: var(--bambu); font-weight: 600; opacity: 1; }
