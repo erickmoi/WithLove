@@ -1,11 +1,23 @@
 // Días con escena hecha por Claude. Si Erick todavía no escribió el contenido,
 // se usa este texto de base para que la animación nunca se vea vacía.
 export const ESCENAS_CLAUDE = {
-  21: {
+  24: {
     titulo: 'Radio Sara', tipo: 'Momento', ambiente: 'radio',
     mensaje: `Buenas noches, estás escuchando Radio Sara, la única estación que transmite solo para ti.
 Hoy preparé una programación especial con mi voz.
 Enciende la radio, gira la perilla y quédate en la frecuencia que más te guste.`,
+  },
+  21: {
+    titulo: 'Premios Sara 2026', tipo: 'Momento', ambiente: 'premios',
+    mensaje: `Bienvenida a la gala más importante del año.
+La academia (o sea, yo) se reunió para premiar a la mujer que hizo de 2026 un año inolvidable.
+Toma asiento, que empiece el redoble… y prepárate para subir al escenario muchas veces.`,
+  },
+  23: {
+    titulo: '12 uvas contigo', tipo: 'Momento', ambiente: 'anonuevo',
+    mensaje: `¡Feliz año nuevo, mi amor!
+Dicen que con cada una de las 12 uvas se pide un deseo.
+Yo ya sé los míos, y todos son contigo. Come una uva por cada campanada y descúbrelos.`,
   },
   20: {
     titulo: 'Deseos para 2027', tipo: 'Momento', ambiente: 'deseos',

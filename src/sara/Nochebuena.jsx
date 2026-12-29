@@ -21,7 +21,7 @@ export function partirNochebuena(texto = '') {
 
 const COLORES = ['#ffcf4d', '#ff5d6c', '#6fd3ff', '#9dff8a', '#ffa64d', '#f2a6ff'];
 
-function FuegosArtificiales({ onFin }) {
+export function FuegosArtificiales({ onFin, texto = "¡Feliz Navidad, mi amor!" }) {
   const [rafagas] = useState(() => Array.from({ length: 14 }, (_, i) => ({
     x: 14 + Math.random() * 72, y: 12 + Math.random() * 44, d: i * 0.26 + Math.random() * 0.15, c: COLORES[i % COLORES.length],
   })));
@@ -37,7 +37,7 @@ function FuegosArtificiales({ onFin }) {
           {Array.from({ length: 14 }, (_, k) => <i key={k} style={{ '--a': `${k * (360 / 14)}deg`, animationDelay: `${r.d}s` }} />)}
         </div>
       ))}
-      <p className="fuegos-texto">¡Feliz Navidad, mi amor!</p>
+      <p className="fuegos-texto">{texto}</p>
     </div>,
     document.body,
   );

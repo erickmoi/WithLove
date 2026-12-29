@@ -21,6 +21,8 @@ import { PiesSpa, TinaBurbujas, ValePedicura, partirPedicura } from './Pedicura.
 import { EspejoSalon, Secador, CitaSalon, partirSalon } from './Salon.jsx';
 import RamaDeseos from './Deseos.jsx';
 import Radio from './Radio.jsx';
+import PremiosSara, { partirPremios } from './Premios.jsx';
+import DoceUvas, { partirUvas } from './Uvas.jsx';
 import { RutaDelAnio, PausaReflexion, MiPlan2027, PromesasErick, partirPlanes } from './Planes.jsx';
 import { CuentaMedianoche, ChimeneaCalcetin, DeseoNavidad, EtiquetaRegalo, partirNochebuena } from './Nochebuena.jsx';
 import { CuponGatitos, partirGatitos, MichisFotos } from './Gatitos.jsx';
@@ -230,7 +232,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
   // Fotos y canción: al inicio o al final, según el admin (sin elegir: fotos al final desde el sobre 18)
   const fotosAlFinal = r.fotosPos ? r.fotosPos === 'final' : n >= 18;
   const musicaAlFinal = r.musicaPos === 'final';
-  const fotosGaleria = ambiente === 'anio' || ambiente === 'gatitos' ? [] : (ambiente === 'estrellas' ? r.imagenes?.slice(1) : r.imagenes) || [];
+  const fotosGaleria = ambiente === 'anio' || ambiente === 'gatitos' || ambiente === 'premios' ? [] : (ambiente === 'estrellas' ? r.imagenes?.slice(1) : r.imagenes) || [];
   const galeria = fotosGaleria.length > 0 ? (
     <div className="galeria">{fotosGaleria.map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>
   ) : null;
@@ -319,6 +321,22 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
               <TazaLatte />
               {nota && <div className="nota-cafe"><TextoEscrito texto={nota} className="mensaje" firma="Con amor, Erick" /></div>}
               {canjear && <ValeBebida canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} tipos={tipos} cafes={cafes} />}
+            </>
+          );
+        })() : ambiente === 'premios' ? (() => {
+          const { premios, nota } = partirPremios(r.mensaje);
+          return (
+            <>
+              {nota && <div className="nota-gala"><TextoEscrito texto={nota} className="mensaje" firma="Erick, presidente de la academia" /></div>}
+              <PremiosSara premios={premios} fotos={r.imagenes || []} n={n} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />
+            </>
+          );
+        })() : ambiente === 'anonuevo' ? (() => {
+          const { quiero, nota } = partirUvas(r.mensaje);
+          return (
+            <>
+              {nota && <div className="nota-uvas"><TextoEscrito texto={nota} className="mensaje" firma="Tuyo en 2027 y siempre, Erick" /></div>}
+              <DoceUvas quiero={quiero} n={n} />
             </>
           );
         })() : ambiente === 'radio' ? (

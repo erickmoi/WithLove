@@ -19,11 +19,15 @@ import { PROMESAS_DEFECTO } from '../sara/Planes.jsx';
 import { SALUDO_DEFECTO } from '../sara/Cercanos.jsx';
 import { ESTILOS_DEFECTO } from '../sara/Pedicura.jsx';
 import { SERVICIOS_DEFECTO } from '../sara/Salon.jsx';
+import { PREMIOS_DEFECTO } from '../sara/Premios.jsx';
+import { QUIERO_DEFECTO } from '../sara/Uvas.jsx';
 
 // Listas que se editan aparte y se guardan como líneas "Prefijo: …" dentro del mensaje
 const LISTAS_PREFIJO = {
   cafe: [{ prefijo: 'Lugar', titulo: 'Lugares para pedir', ayuda: 'Emoji, nombre y, si quieres, una notita después de | (☕ The Coffee Cup | El clásico salvadoreño).', porDefecto: LUGARES_DEFECTO, placeholder: '🧁 Pastelería Lucía | Para algo dulce', max: 10 }, { prefijo: 'Bebida', titulo: 'Tipos de bebida', ayuda: 'Pon un emoji al inicio si quieres (☕ Caliente).', porDefecto: BEBIDAS_DEFECTO, placeholder: '🍵 Té chai', max: 10 }],
   nochebuena: { prefijo: 'Sorpresa', titulo: 'Sorpresas del calcetín', ayuda: 'Sale una por cada sacudida.', placeholder: 'Un baile lento contigo', max: 10 },
+  premios: { prefijo: 'Premio', titulo: 'Categorías de los premios', ayuda: 'Emoji, categoría y, después de |, por qué gana (😁 Mejor sonrisa | Porque…). La foto 1 va con el premio 1, la 2 con el 2…', porDefecto: PREMIOS_DEFECTO, placeholder: '🍕 Mejor compañera de antojos | Siempre sabe qué pedir', max: 12 },
+  anonuevo: { prefijo: 'Quiero', titulo: '12 cosas que quiero contigo', ayuda: 'Una por uva; se usan las primeras 12.', porDefecto: QUIERO_DEFECTO, placeholder: 'Ver juntos el amanecer', max: 12 },
   pedicura: { prefijo: 'Estilo', titulo: 'Estilos de pedicura', ayuda: 'Sara elige uno.', porDefecto: ESTILOS_DEFECTO, placeholder: '🌈 Cada uña de un color', max: 10 },
   salon: { prefijo: 'Servicio', titulo: 'Menú del salón', ayuda: 'Sara elige uno.', porDefecto: SERVICIOS_DEFECTO, placeholder: '🧖‍♀️ Mascarilla facial', max: 12 },
   cercanos: { prefijo: 'Saludo', titulo: 'Saludo del inicio', ayuda: 'Cada renglón es un párrafo; sale arriba, antes de los sobres.', porDefecto: SALUDO_DEFECTO, placeholder: 'Le pedí a las personas que más te quieren…', max: 5 },
@@ -76,6 +80,8 @@ const AYUDA_MENSAJE = {
   razones: { texto: 'Una razón por línea. Lo que quieras fuera del frasco (saludo o descripción) va antes: numera las razones (1., 2.…) o pon una línea con --- después de la descripción.', ejemplo: 'Mi amor:\nHice este frasco para ti…\n---\n1. Tu risa…\n2. …' },
   gracias: { texto: 'Un “gracias” por línea (hasta 20): cada uno va en un farolito que ella suelta al cielo. El saludo va antes: numera los motivos (1., 2.…) o pon una línea con --- después del saludo.', ejemplo: 'Mi amor:\nHoy solo quiero darte las gracias…\n---\n1. Gracias por cuidarme cuando me enfermo\n2. Gracias por…' },
   estrellas: { texto: 'Sube el mapa estelar como PRIMERA imagen: sale dentro de un telescopio que Sara abre. Las demás imágenes van en galería. El mensaje sale como carta escrita debajo de la fecha hecha de estrellas.', ejemplo: 'Hoy es la noche más larga del año…' },
+  premios: { texto: 'Tu mensaje de bienvenida a la gala. Las categorías se editan en la lista de arriba y las fotos (sección Fotos) van en orden con cada premio. Al ganar todos, Sara da su discurso: te llega a Actividad.', ejemplo: 'Bienvenida a la gala más importante del año…' },
+  anonuevo: { texto: 'Tu mensaje de año nuevo. Las 12 cosas que quieres con ella se editan en la lista de arriba: se revelan una por cada uva/campanada. Al terminar hay fuegos y brindis.', ejemplo: '¡Feliz año nuevo, mi amor!…' },
   radio: { texto: 'Tu mensaje de locutor (sale arriba de la radio). Abajo subes las estaciones: cada una con su audio, nombre, frecuencia opcional (ej. 96.5) y dedicatoria. Sara puede llamar a la cabina para pedirte una canción: te llega a Actividad.', ejemplo: 'Buenas noches, estás escuchando Radio Sara…' },
   deseos: { texto: 'Tu nota del día. Debajo, Sara escribe papelitos de deseos para ti (lo que quiere que mejores) y para los dos, los ata a una rama y te los manda: te llegan completos a Actividad.', ejemplo: 'Mi amor, hoy te toca pedir a ti…' },
   pedicura: { texto: 'Tu nota del día. Los estilos se editan en la lista de arriba. Sara remoja burbujas, escoge su esmalte, pinta las uñitas y reserva su pedicura (color, estilo y masajito): te llega a Actividad.', ejemplo: 'Mi amor, hoy tus piecitos se merecen un descanso…' },
