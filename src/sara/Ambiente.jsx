@@ -16,6 +16,7 @@ export const AMBIENTES = [
   { id: 'cine', nombre: 'Noche de cine', desc: 'Telón, palomitas y boleto' },
   { id: 'gracias', nombre: 'Gracias', desc: 'Farolitos que suben al cielo' },
   { id: 'trivia', nombre: '¿Cuánto me conoces?', desc: 'Concurso de TV con puntaje' },
+  { id: 'radio', nombre: 'Radio Sara', desc: 'Radio retro: cada estación es un audio tuyo' },
   { id: 'deseos', nombre: 'Deseos 2027', desc: 'Rama con papelitos de deseos para Erick y para los dos' },
   { id: 'pedicura', nombre: 'Día de pedicura', desc: 'Spa de pies, esmaltes y vale' },
   { id: 'salon', nombre: 'Día de salón', desc: 'Espejo con focos, menú y cita' },
@@ -31,10 +32,10 @@ export const AMBIENTES = [
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 13: 'cuando', 14: 'gatitos', 18: 'cafe', 19: 'planes', 20: 'deseos', 26: 'pedicura', 30: 'salon', 17: 'cercanos', 22: 'anio', 15: 'nochebuena', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 13: 'cuando', 14: 'gatitos', 18: 'cafe', 19: 'planes', 20: 'deseos', 21: 'radio', 26: 'pedicura', 30: 'salon', 17: 'cercanos', 22: 'anio', 15: 'nochebuena', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { deseos: 14, pedicura: 14, salon: 14, planes: 14, cafe: 14, gatitos: 16, cuando: 14, cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, nochebuena: 30, anonuevo: 30 };
+const CANTIDAD = { radio: 14, deseos: 14, pedicura: 14, salon: 14, planes: 14, cafe: 14, gatitos: 16, cuando: 14, cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, nochebuena: 30, anonuevo: 30 };
 const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
@@ -71,6 +72,10 @@ function Particula({ tipo, i }) {
         {k === 4 && <g><rect x="5" y="12" width="22" height="14" rx="2" fill="#2b2226" /><path d="M5 12 L27 7 L27 11 L5 16Z" fill="#2b2226" /><path d="M9 11.1 l3 -0.7 l-1.6 3.6 l-3 .7z M16 9.5 l3-.7 -1.6 3.6 -3 .7z M23 7.9 l3-.7 -1.6 3.6 -3 .7z" fill="#f3e7dc" /><rect x="8" y="17" width="16" height="1.6" fill="#f3e7dc66" /></g>}
       </svg>
     );
+  }
+  if (tipo === 'radio') {
+    const e = ['🎵', '📻', '🎶', '✨', '🎙️', '💛'][i % 6];
+    return <span className="particula flotar emoji-particula" style={s} aria-hidden="true">{e}</span>;
   }
   if (tipo === 'deseos') {
     const e = ['🎋', '✨', '💫', '🍃', '⭐', '💖'][i % 6];
@@ -288,6 +293,17 @@ export function Guirnalda({ tipo }) {
             <rect x="4" y="10" width="19" height="14" fill="#e8a3ad66" /><rect x="27" y="10" width="19" height="14" fill="#e9c46a55" />
           </g>
         ))}
+      </svg>
+    );
+  }
+  if (tipo === 'radio') {
+    // antena con ondas que salen
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 60" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <line x1="180" y1="58" x2="180" y2="18" stroke="#3a2a22" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="180" cy="16" r="5" fill="#e2553b" />
+        {[0, 1, 2].map((k) => <path key={k} className="onda-antena" style={{ animationDelay: `${k * 0.6}s` }} d={`M${160 - k * 18} ${30 - k * 8} q${20 + k * 18} -${16 + k * 6} ${40 + k * 36} 0`} fill="none" stroke="#e2553b" strokeWidth="2.4" strokeLinecap="round" />)}
+        {[40, 90, 270, 320].map((x, i) => <text key={x} x={x} y={36 + (i % 2) * 10} fontSize="16" className="titila" style={{ animationDelay: `${i * 0.4}s` }}>{['♪', '♫', '♬', '♪'][i]}</text>)}
       </svg>
     );
   }

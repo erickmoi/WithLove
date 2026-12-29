@@ -76,6 +76,7 @@ const AYUDA_MENSAJE = {
   razones: { texto: 'Una razón por línea. Lo que quieras fuera del frasco (saludo o descripción) va antes: numera las razones (1., 2.…) o pon una línea con --- después de la descripción.', ejemplo: 'Mi amor:\nHice este frasco para ti…\n---\n1. Tu risa…\n2. …' },
   gracias: { texto: 'Un “gracias” por línea (hasta 20): cada uno va en un farolito que ella suelta al cielo. El saludo va antes: numera los motivos (1., 2.…) o pon una línea con --- después del saludo.', ejemplo: 'Mi amor:\nHoy solo quiero darte las gracias…\n---\n1. Gracias por cuidarme cuando me enfermo\n2. Gracias por…' },
   estrellas: { texto: 'Sube el mapa estelar como PRIMERA imagen: sale dentro de un telescopio que Sara abre. Las demás imágenes van en galería. El mensaje sale como carta escrita debajo de la fecha hecha de estrellas.', ejemplo: 'Hoy es la noche más larga del año…' },
+  radio: { texto: 'Tu mensaje de locutor (sale arriba de la radio). Abajo subes las estaciones: cada una con su audio, nombre, frecuencia opcional (ej. 96.5) y dedicatoria. Sara puede llamar a la cabina para pedirte una canción: te llega a Actividad.', ejemplo: 'Buenas noches, estás escuchando Radio Sara…' },
   deseos: { texto: 'Tu nota del día. Debajo, Sara escribe papelitos de deseos para ti (lo que quiere que mejores) y para los dos, los ata a una rama y te los manda: te llegan completos a Actividad.', ejemplo: 'Mi amor, hoy te toca pedir a ti…' },
   pedicura: { texto: 'Tu nota del día. Los estilos se editan en la lista de arriba. Sara remoja burbujas, escoge su esmalte, pinta las uñitas y reserva su pedicura (color, estilo y masajito): te llega a Actividad.', ejemplo: 'Mi amor, hoy tus piecitos se merecen un descanso…' },
   salon: { texto: 'Tu nota del día. Los servicios se editan en la lista de arriba. Sara ve el espejo con focos, prende el secador, elige un servicio y corta la cinta para revelar su cita: te llega a Actividad.', ejemplo: 'Hoy eres la clienta VIP…' },
@@ -313,6 +314,13 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
             <div className="campo">Cartas “Ábrelo cuando…” <small>Una para cada emoción. Ya trae cartas sugeridas: cámbialas por tus palabras.</small>
               <EditorCartas cartas={g.cartas || []} onCambiar={(lista) => set('regalo.cartas', lista)} urls={urls}
                 subirArchivo={subirArchivo} registrarUrl={(k, u) => setUrls((x) => ({ ...x, [k]: u }))} toast={toast} />
+            </div>
+          )}
+          {ambienteDe(d.n, d.ambiente) === 'radio' && (
+            <div className="campo">Estaciones de la radio <small>Cada estación es un audio tuyo. Sara las sintoniza en el dial en este orden.</small>
+              <EditorPersonas personas={g.personas || []} urls={urls} onCambiar={(lista) => set('regalo.personas', lista)}
+                subirArchivo={subirArchivo} registrarUrl={(k, u) => setUrls((x) => ({ ...x, [k]: u }))} toast={toast}
+                textos={{ una: 'estación', varias: 'estaciones', foto: 'Portada', nombre: 'Nombre de la estación', nombrePh: 'Radio Buenos Días', relacion: 'Frecuencia y tema (opcional)', relacionPh: '96.5 · Para cuando despiertes', subir: 'Subir tu audio', palabras: 'Dedicatoria', palabrasAyuda: '(opcional; sale escrita mientras suena)', palabrasPh: 'Esta va para la chica más bonita…', agregar: 'Agregar estación', quitar: 'Quitar estación', conMedia: 'con audio', enlace: false }} />
             </div>
           )}
           {ambienteDe(d.n, d.ambiente) === 'cercanos' && (

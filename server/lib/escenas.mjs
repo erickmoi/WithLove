@@ -1,6 +1,12 @@
 // Días con escena hecha por Claude. Si Erick todavía no escribió el contenido,
 // se usa este texto de base para que la animación nunca se vea vacía.
 export const ESCENAS_CLAUDE = {
+  21: {
+    titulo: 'Radio Sara', tipo: 'Momento', ambiente: 'radio',
+    mensaje: `Buenas noches, estás escuchando Radio Sara, la única estación que transmite solo para ti.
+Hoy preparé una programación especial con mi voz.
+Enciende la radio, gira la perilla y quédate en la frecuencia que más te guste.`,
+  },
   20: {
     titulo: 'Deseos para 2027', tipo: 'Momento', ambiente: 'deseos',
     mensaje: `Mi amor, hoy te toca pedir a ti.

@@ -14,7 +14,12 @@ function tipoDe(file) {
   return null;
 }
 
-export default function EditorPersonas({ personas = [], urls = {}, onCambiar, subirArchivo, registrarUrl, toast }) {
+const TEXTOS_PERSONAS = {
+  una: 'persona', varias: 'personas', foto: 'Foto', nombre: 'Nombre', nombrePh: 'Tía Rosy', relacion: 'Quién es para Sara', relacionPh: 'Tía, amiga, mamá…',
+  subir: 'Subir video o audio', palabras: 'Unas palabras escritas', palabrasAyuda: '(opcional; salen junto al video)', palabrasPh: 'Sarita, te quiero mucho…', agregar: 'Agregar persona', quitar: 'Quitar persona', conMedia: 'con video o audio', enlace: true,
+};
+export default function EditorPersonas({ personas = [], urls = {}, onCambiar, subirArchivo, registrarUrl, toast, textos = {} }) {
+  const T = { ...TEXTOS_PERSONAS, ...textos };
   const [subiendo, setSubiendo] = useState('');
   const [borrar, setBorrar] = useState(-1);
 
@@ -47,7 +52,7 @@ export default function EditorPersonas({ personas = [], urls = {}, onCambiar, su
   return (
     <div className="editor-personas">
       <p className="linea-resumen">
-        <strong>{personas.length} {personas.length === 1 ? 'persona' : 'personas'}</strong> · {personas.filter((p) => p.media || p.enlace).length} con video o audio
+        <strong>{personas.length} {personas.length === 1 ? T.una : T.varias}</strong> · {personas.filter((p) => p.media || p.enlace).length} {T.conMedia}
         {personas.some((p) => !p.nombre) && ' · ⚠️ a alguna le falta el nombre'}
       </p>
 
@@ -60,15 +65,15 @@ export default function EditorPersonas({ personas = [], urls = {}, onCambiar, su
               <div className="tp-cabeza">
                 <label className="tp-foto" title="Foto de la persona">
                   {foto ? <img src={foto} alt="" /> : subiendo === `foto-${i}` ? <span>…</span> : <UserRound size={28} aria-hidden="true" />}
-                  <span className="tp-foto-txt">{foto ? 'Cambiar' : 'Foto'}</span>
+                  <span className="tp-foto-txt">{foto ? 'Cambiar' : T.foto}</span>
                   <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; subir(i, f, 'foto'); }} />
                 </label>
                 <div className="tp-nombre">
-                  <label className="campo">Nombre
-                    <input className="input" value={p.nombre} onChange={(e) => cambiar(i, 'nombre', e.target.value)} placeholder="Tía Rosy" />
+                  <label className="campo">{T.nombre}
+                    <input className="input" value={p.nombre} onChange={(e) => cambiar(i, 'nombre', e.target.value)} placeholder={T.nombrePh} />
                   </label>
-                  <label className="campo">Quién es para Sara
-                    <input className="input" list="relaciones-sara" value={p.relacion} onChange={(e) => cambiar(i, 'relacion', e.target.value)} placeholder="Tía, amiga, mamá…" />
+                  <label className="campo">{T.relacion}
+                    <input className="input" list={T.enlace ? 'relaciones-sara' : undefined} value={p.relacion} onChange={(e) => cambiar(i, 'relacion', e.target.value)} placeholder={T.relacionPh} />
                   </label>
                 </div>
                 <div className="tp-orden">
@@ -94,32 +99,32 @@ export default function EditorPersonas({ personas = [], urls = {}, onCambiar, su
                   <label className="tp-subir">
                     {subiendo === `media-${i}` ? <strong>Subiendo… (los videos tardan un poco)</strong> : <>
                       <span className="tp-iconos"><Video size={22} aria-hidden="true" /><Mic size={22} aria-hidden="true" /></span>
-                      <strong>Subir video o audio</strong>
+                      <strong>{T.subir}</strong>
                       <small>Hasta 95 MB.</small>
                     </>}
                     <input type="file" accept={ACEPTA_MEDIA} hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; subir(i, f, 'media'); }} />
                   </label>
                 )}
-                {!media && (
+                {!media && T.enlace && (
                   <label className="campo tp-enlace"><span><Link2 size={13} aria-hidden="true" /> O un enlace <small>(YouTube oculto o Drive, si el video es muy pesado)</small></span>
                     <input className="input" type="url" value={p.enlace} onChange={(e) => cambiar(i, 'enlace', e.target.value)} placeholder="https://…" />
                   </label>
                 )}
               </div>
 
-              <label className="campo">Unas palabras escritas <small>(opcional; salen junto al video)</small>
-                <textarea className="input" rows={2} value={p.mensaje} onChange={(e) => cambiar(i, 'mensaje', e.target.value)} placeholder="Sarita, te quiero mucho…" />
+              <label className="campo">{T.palabras} <small>{T.palabrasAyuda}</small>
+                <textarea className="input" rows={2} value={p.mensaje} onChange={(e) => cambiar(i, 'mensaje', e.target.value)} placeholder={T.palabrasPh} />
               </label>
 
               <div className="tr-acciones">
                 {borrar === i ? (
                   <>
-                    <span>¿Quitar a {p.nombre || 'esta persona'}?</span>
+                    <span>¿Quitar {p.nombre || `esta ${T.una}`}?</span>
                     <button type="button" className="btn btn-chico btn-peligro" onClick={() => { onCambiar(personas.filter((_, k) => k !== i)); setBorrar(-1); }}>Sí, quitar</button>
                     <button type="button" className="btn btn-chico btn-borde" onClick={() => setBorrar(-1)}>No</button>
                   </>
                 ) : (
-                  <button type="button" className="btn btn-chico btn-borde" onClick={() => setBorrar(i)}><Trash2 size={14} aria-hidden="true" /> Quitar persona</button>
+                  <button type="button" className="btn btn-chico btn-borde" onClick={() => setBorrar(i)}><Trash2 size={14} aria-hidden="true" /> {T.quitar}</button>
                 )}
               </div>
             </li>
@@ -128,7 +133,7 @@ export default function EditorPersonas({ personas = [], urls = {}, onCambiar, su
       </ol>
       <datalist id="relaciones-sara">{RELACIONES.map((r) => <option key={r} value={r} />)}</datalist>
 
-      <button type="button" className="btn agregar-persona" onClick={agregar}><Plus size={17} aria-hidden="true" /> Agregar persona</button>
+      <button type="button" className="btn agregar-persona" onClick={agregar}><Plus size={17} aria-hidden="true" /> {T.agregar}</button>
     </div>
   );
 }

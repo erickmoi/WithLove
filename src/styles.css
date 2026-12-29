@@ -2198,3 +2198,97 @@ button.papel:active { transform: scale(.95); }
 .destellos-deseos i { position: absolute; bottom: 10%; left: calc(6% + var(--i) * 8%); font-style: normal; font-size: 18px; opacity: 0; animation: destello-sube 2.6s ease-out forwards; animation-delay: calc(var(--i) * .12s); }
 @keyframes destello-sube { 0% { opacity: 0; transform: translateY(0) scale(.5); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-420px) scale(1.2) rotate(180deg); } }
 .deseos-2027.enviado .deseos-pista { color: var(--bambu); font-weight: 600; opacity: 1; }
+
+/* ===== Radio Sara (día 21 · 30 dic) ===== */
+.hoja.amb-radio { --rojo-radio: #e2553b; --menta-radio: #2f8f8a; --crema-radio: #fff3d6; background: radial-gradient(120% 45% at 50% 0%, #ffe1c2 0%, #fff6ea 50%, var(--card) 85%); }
+:root[data-theme='oscuro'] .hoja.amb-radio { background: radial-gradient(120% 45% at 50% 0%, #4a2b22 0%, #2a201d 55%, var(--card) 90%); }
+.hoja.amb-radio h2 { font-family: 'Fascinate', 'Rozha One', serif; font-weight: 400; font-size: 40px; line-height: 1.05; color: var(--rojo-radio); text-shadow: 2px 2px 0 #3a2a2222; }
+.abriendo.amb-radio .sello-grande span { background: #e2553b; }
+.abriendo.amb-radio .destello-sello { background: radial-gradient(circle, #f3c26baa, transparent 65%); }
+.onda-antena { opacity: 0; animation: onda-antena 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+@keyframes onda-antena { 0% { opacity: 0; transform: scale(.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.3) translateY(-4px); } }
+.nota-radio { position: relative; margin: 4px 0 16px; padding: 24px 18px 16px; border-radius: 16px; background: #fffaf2; color: #3a2a22; border: 2px solid #3a2a22; box-shadow: 5px 5px 0 #e2553b; }
+.nota-radio .mensaje { font-family: 'Fraunces', Georgia, serif; font-size: 17px; line-height: 1.6; }
+.nota-radio-tag { position: absolute; top: -13px; left: 14px; padding: 3px 12px; border-radius: 999px; background: #3a2a22; color: #fff3d6; font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+.radio-escena { margin: 8px 0; }
+.radio { position: relative; max-width: 380px; margin: 34px auto 10px; }
+.radio-asa { position: absolute; left: 22%; right: 22%; top: -26px; height: 40px; border: 7px solid #3a2a22; border-bottom: 0; border-radius: 26px 26px 0 0; }
+.radio-cuerpo { position: relative; padding: 12px 14px 14px; border-radius: 26px; background: linear-gradient(180deg, #f06a4f, #d9472e); box-shadow: inset 0 -6px 0 #b83a24, inset 0 3px 0 #ff8f75, 0 14px 28px #3a2a2240; }
+.radio-arriba { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.radio-marca { font-family: 'Fascinate', serif; font-size: 22px; color: #fff3d6; text-shadow: 1px 1px 0 #3a2a2255; }
+.al-aire { padding: 3px 8px; border-radius: 6px; background: #3a2a2299; color: #f3a89a; font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: .1em; transition: color .3s, box-shadow .3s; }
+.al-aire.activo { color: #fff; background: #b8161b; box-shadow: 0 0 12px #ff3b3b; animation: al-aire 1.2s ease-in-out infinite; }
+@keyframes al-aire { 50% { box-shadow: 0 0 2px #ff3b3b; } }
+.radio-frente { display: flex; gap: 10px; align-items: stretch; }
+.bocina { position: relative; flex: 0 0 38%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #4a3a30 0 2px, transparent 2.6px) 0 0 / 9px 9px, #2c211c; box-shadow: inset 0 0 0 6px #fff3d6, inset 0 0 0 9px #3a2a22; overflow: hidden; }
+.bocina span { display: none; }
+.ondas { position: absolute; inset: 0; display: grid; place-items: center; }
+.ondas i { position: absolute; width: 40%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #f3c26b; opacity: 0; }
+.radio-escena.sonando .ondas i { animation: onda-bocina 1.4s ease-out infinite; }
+.radio-escena.sonando .ondas i:nth-child(2) { animation-delay: .45s; } .radio-escena.sonando .ondas i:nth-child(3) { animation-delay: .9s; }
+@keyframes onda-bocina { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(2.2); } }
+.radio-escena.sonando .bocina { animation: bocina-late .5s ease-in-out infinite alternate; }
+@keyframes bocina-late { to { transform: scale(1.025); } }
+.radio-pantalla { position: relative; flex: 1; display: grid; grid-template-columns: 52px 1fr; grid-template-rows: 1fr auto; gap: 6px 8px; padding: 10px; border-radius: 12px; background: #1f2a26; color: #7d8f86; box-shadow: inset 0 2px 8px #000a, 0 0 0 3px #fff3d6; transition: background .4s, color .4s; }
+.radio-escena.on .radio-pantalla { background: radial-gradient(circle at 30% 20%, #3a5a4a, #1d332b); color: #b8ffd9; }
+.pantalla-portada { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 8px; overflow: hidden; background: #ffffff14; font-size: 26px; }
+.pantalla-portada img { width: 100%; height: 100%; object-fit: cover; }
+.radio-escena.sonando .pantalla-portada img { animation: portada-gira 6s linear infinite; border-radius: 50%; }
+@keyframes portada-gira { to { transform: rotate(360deg); } }
+.pantalla-texto { min-width: 0; }
+.frecuencia { margin: 0; font-family: 'Share Tech Mono', monospace; font-size: 22px; line-height: 1; letter-spacing: .04em; text-shadow: 0 0 8px currentColor; }
+.estacion-nombre { margin: 3px 0 0; font-family: 'Share Tech Mono', monospace; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radio-escena.on .estacion-nombre { animation: marquesina 0s; }
+.estacion-tema { margin: 1px 0 0; font-size: 11px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ecualizador { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+.ecualizador i { flex: 1; height: 3px; border-radius: 2px; background: currentColor; opacity: .5; }
+.radio-escena.sonando .ecualizador i { animation: eq .5s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.13s); opacity: 1; }
+@keyframes eq { 0% { height: 3px; } 50% { height: 14px; } 100% { height: 7px; } }
+.dial { position: relative; height: 46px; margin: 12px 0 10px; border-radius: 10px; background: linear-gradient(180deg, #fff3d6, #f3dfb8); box-shadow: inset 0 2px 4px #0003; cursor: ew-resize; touch-action: none; overflow: hidden; }
+.dial-escala { position: absolute; inset: 0 10px; display: flex; justify-content: space-between; align-items: flex-start; }
+.dial-escala span { position: relative; width: 1px; height: 9px; background: #3a2a22; font-family: 'Share Tech Mono', monospace; font-size: 9px; color: #3a2a22; }
+.dial-escala span.larga { height: 15px; }
+.dial-escala span:not(:empty)::after { content: attr(data-x); }
+.dial-escala span { text-indent: -6px; line-height: 40px; }
+.marca-estacion { position: absolute; bottom: 4px; translate: -50% 0; margin-left: 0; font-size: 11px; color: #e2553b; transition: color .3s; }
+.marca-estacion.oida { color: #2f8f8a; }
+.dial .marca-estacion, .dial .aguja { margin-left: 10px; }
+.dial { padding: 0 10px; }
+.aguja { position: absolute; top: 2px; bottom: 2px; width: 3px; translate: -50% 0; border-radius: 2px; background: #e2553b; box-shadow: 0 0 6px #e2553b; transition: left .08s linear; }
+.radio-escena.on .aguja { background: #ff2d2d; }
+.radio-controles { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.boton-power, .boton-radio { display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: #fff3d6; color: #3a2a22; box-shadow: 0 4px 0 #b83a24, inset 0 -2px 0 #0002; cursor: pointer; transition: transform .1s, box-shadow .1s, background .2s, color .2s; }
+.boton-power:active, .boton-radio:active { transform: translateY(3px); box-shadow: 0 1px 0 #b83a24; }
+.boton-power.on { background: #3a2a22; color: #7dffb2; box-shadow: 0 4px 0 #1f1612, 0 0 14px #7dffb2aa; }
+.radio-escena:not(.on) .boton-power { animation: reloj-late 1.6s ease-in-out infinite; }
+.perilla { position: relative; width: 62px; height: 62px; border: 0; border-radius: 50%; background: repeating-conic-gradient(#3a2a22 0 6deg, #4d3a30 6deg 12deg); box-shadow: 0 5px 0 #b83a24, inset 0 0 0 6px #2c211c; cursor: pointer; transition: transform .15s; }
+.perilla:active { transform: scale(.94); }
+.perilla span { position: absolute; inset: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3d6, #e8c98f); rotate: var(--giro); transition: rotate .1s linear; }
+.perilla span::after { content: ''; position: absolute; left: 50%; top: 4px; width: 4px; height: 12px; translate: -50% 0; border-radius: 2px; background: #e2553b; }
+.progreso-radio { height: 5px; margin-top: 12px; border-radius: 999px; background: #b83a24; overflow: hidden; }
+.progreso-radio span { display: block; height: 100%; background: #fff3d6; transition: width .25s linear; }
+.radio-pista { margin: 6px 0 12px; text-align: center; font-size: 14px; font-weight: 600; color: #b83a24; }
+:root[data-theme='oscuro'] .radio-pista { color: #f3a89a; }
+.dedicatoria { position: relative; margin: 0 auto 14px; max-width: 380px; padding: 18px 16px 14px; border-radius: 4px; background: #fffaf2; color: #3a2a22; font-family: 'Fraunces', Georgia, serif; font-size: 16px; line-height: 1.55; box-shadow: 0 8px 18px #3a2a2222; rotate: -1deg; animation: dedicatoria .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+.dedicatoria span { position: absolute; top: -10px; left: 12px; padding: 2px 10px; background: #2f8f8a; color: #fff; font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+@keyframes dedicatoria { from { opacity: 0; transform: translateY(14px) rotate(3deg); } }
+.programacion { max-width: 380px; margin: 0 auto 14px; padding: 14px; border-radius: 16px; background: #3a2a22; color: #fff3d6; }
+.programacion .eyebrow { color: #f3c26b; text-align: center; }
+.programacion ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.programacion li button { display: grid; grid-template-columns: 50px 1fr 24px; align-items: center; gap: 8px; width: 100%; min-height: 46px; padding: 6px 10px; border: 0; border-radius: 10px; background: #ffffff0d; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .2s, transform .12s; }
+.programacion li button:active { transform: scale(.98); }
+.programacion li button.activa { background: #e2553b; }
+.prog-frec { font-family: 'Share Tech Mono', monospace; color: #f3c26b; }
+.programacion li button.activa .prog-frec { color: #fff; }
+.prog-nombre { font-size: 14px; font-weight: 700; }
+.prog-nombre small { display: block; font-weight: 400; font-size: 12px; opacity: .75; }
+.prog-check { color: #7dffb2; text-align: center; }
+.fin-transmision { margin: 12px 0 0; padding: 10px; border-radius: 10px; background: #2f8f8a; text-align: center; font-size: 14px; animation: aparecer .5s ease both; }
+.pedir-cancion { max-width: 380px; margin: 0 auto; padding: 14px 16px 16px; border-radius: 16px; background: #fffaf2; color: #3a2a22; border: 2px dashed #e2553b88; }
+:root[data-theme='oscuro'] .pedir-cancion { background: #2a201d; color: #f6e7d6; }
+.pedir-cancion .eyebrow { color: #e2553b; }
+.pedido-hecho { margin: 4px 0; font-family: 'Fraunces', Georgia, serif; font-size: 18px; font-style: italic; }
+.btn-radio { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 10px; border: 0; background: #e2553b; color: #fff; font-weight: 700; box-shadow: 0 4px 0 #b83a24; transition: transform .12s, box-shadow .12s, opacity .2s; }
+.btn-radio:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #b83a24; }
+.btn-radio:disabled { opacity: .45; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .radio-escena * { animation: none !important; } }

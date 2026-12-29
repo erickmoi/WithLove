@@ -30,6 +30,8 @@ import '@fontsource/gaegu/400.css';
 import '@fontsource/gaegu/700.css';
 import '@fontsource/sniglet/800.css';
 import '@fontsource/klee-one/400.css';
+import '@fontsource/fascinate/400.css';
+import '@fontsource/share-tech-mono/400.css';
 import '@fontsource/klee-one/600.css';
 import '@fontsource/rozha-one/400.css';
 import '@fontsource/special-elite/400.css';

@@ -20,6 +20,7 @@ import { TazaLatte, ValeBebida, partirCafe } from './Cafe.jsx';
 import { PiesSpa, TinaBurbujas, ValePedicura, partirPedicura } from './Pedicura.jsx';
 import { EspejoSalon, Secador, CitaSalon, partirSalon } from './Salon.jsx';
 import RamaDeseos from './Deseos.jsx';
+import Radio from './Radio.jsx';
 import { RutaDelAnio, PausaReflexion, MiPlan2027, PromesasErick, partirPlanes } from './Planes.jsx';
 import { CuentaMedianoche, ChimeneaCalcetin, DeseoNavidad, EtiquetaRegalo, partirNochebuena } from './Nochebuena.jsx';
 import { CuponGatitos, partirGatitos, MichisFotos } from './Gatitos.jsx';
@@ -233,7 +234,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
   const galeria = fotosGaleria.length > 0 ? (
     <div className="galeria">{fotosGaleria.map((src, i) => <img key={src} src={src} alt={`Foto ${i + 1} del regalo`} loading="lazy" />)}</div>
   ) : null;
-  const hayMusica = ambiente !== 'musica' && ambiente !== 'cuando' && (r.audio || (r.enlace && embedDe(r.enlace)));
+  const hayMusica = ambiente !== 'musica' && ambiente !== 'cuando' && ambiente !== 'radio' && (r.audio || (r.enlace && embedDe(r.enlace)));
   // "Solo un botoncito": suena sola al abrir y queda un play/pausa discreto arriba
   const musicaOculta = hayMusica && r.musicaIcono === 'oculto';
   const musica = hayMusica && !musicaOculta ? (
@@ -320,7 +321,12 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
               {canjear && <ValeBebida canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} tipos={tipos} cafes={cafes} />}
             </>
           );
-        })() : ambiente === 'deseos' ? (
+        })() : ambiente === 'radio' ? (
+          <>
+            {r.mensaje && <div className="nota-radio"><span className="nota-radio-tag">🎙️ Habla el locutor</span><TextoEscrito texto={r.mensaje} className="mensaje" firma="Erick, tu locutor favorito" /></div>}
+            <Radio estaciones={r.personas || []} n={n} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />
+          </>
+        ) : ambiente === 'deseos' ? (
           <>
             <TirasDeseo />
             {r.mensaje && <div className="nota-deseos"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /></div>}
