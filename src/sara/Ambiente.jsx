@@ -16,6 +16,7 @@ export const AMBIENTES = [
   { id: 'cine', nombre: 'Noche de cine', desc: 'Telón, palomitas y boleto' },
   { id: 'gracias', nombre: 'Gracias', desc: 'Farolitos que suben al cielo' },
   { id: 'trivia', nombre: '¿Cuánto me conoces?', desc: 'Concurso de TV con puntaje' },
+  { id: 'deseos', nombre: 'Deseos 2027', desc: 'Rama con papelitos de deseos para Erick y para los dos' },
   { id: 'pedicura', nombre: 'Día de pedicura', desc: 'Spa de pies, esmaltes y vale' },
   { id: 'salon', nombre: 'Día de salón', desc: 'Espejo con focos, menú y cita' },
   { id: 'planes', nombre: 'Planeando 2027', desc: 'Reflexión, metas y promesas para el año' },
@@ -30,10 +31,10 @@ export const AMBIENTES = [
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 13: 'cuando', 14: 'gatitos', 18: 'cafe', 19: 'planes', 26: 'pedicura', 30: 'salon', 17: 'cercanos', 22: 'anio', 15: 'nochebuena', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 13: 'cuando', 14: 'gatitos', 18: 'cafe', 19: 'planes', 20: 'deseos', 26: 'pedicura', 30: 'salon', 17: 'cercanos', 22: 'anio', 15: 'nochebuena', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { pedicura: 14, salon: 14, planes: 14, cafe: 14, gatitos: 16, cuando: 14, cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, nochebuena: 30, anonuevo: 30 };
+const CANTIDAD = { deseos: 14, pedicura: 14, salon: 14, planes: 14, cafe: 14, gatitos: 16, cuando: 14, cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, nochebuena: 30, anonuevo: 30 };
 const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
@@ -70,6 +71,10 @@ function Particula({ tipo, i }) {
         {k === 4 && <g><rect x="5" y="12" width="22" height="14" rx="2" fill="#2b2226" /><path d="M5 12 L27 7 L27 11 L5 16Z" fill="#2b2226" /><path d="M9 11.1 l3 -0.7 l-1.6 3.6 l-3 .7z M16 9.5 l3-.7 -1.6 3.6 -3 .7z M23 7.9 l3-.7 -1.6 3.6 -3 .7z" fill="#f3e7dc" /><rect x="8" y="17" width="16" height="1.6" fill="#f3e7dc66" /></g>}
       </svg>
     );
+  }
+  if (tipo === 'deseos') {
+    const e = ['🎋', '✨', '💫', '🍃', '⭐', '💖'][i % 6];
+    return <span className="particula flotar emoji-particula" style={s} aria-hidden="true">{e}</span>;
   }
   if (tipo === 'pedicura') {
     const e = ['🫧', '💅', '🌸', '✨', '🫧', '💖'][i % 6];
@@ -283,6 +288,19 @@ export function Guirnalda({ tipo }) {
             <rect x="4" y="10" width="19" height="14" fill="#e8a3ad66" /><rect x="27" y="10" width="19" height="14" fill="#e9c46a55" />
           </g>
         ))}
+      </svg>
+    );
+  }
+  if (tipo === 'deseos') {
+    // cuerda con banderitas de papel
+    const col = ['#ffd6d6', '#ffe8a8', '#cdeccf', '#cfe2ff', '#e6d4ff', '#ffd9b8'];
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 50" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <path d="M-4 8 Q180 34 364 8" stroke="#6b8f4e" strokeWidth="2" fill="none" />
+        {Array.from({ length: 14 }, (_, i) => {
+          const x = 8 + i * 26; const y = 8 + Math.sin((x / 360) * Math.PI) * 13;
+          return <g key={i} className="nota-pentagrama frasco-mece" style={{ animationDelay: `${i * 0.05}s, ${i * 0.25}s` }} transform={`translate(${x} ${y})`}><rect x="-5" y="0" width="10" height="22" rx="1.5" fill={col[i % 6]} /></g>;
+        })}
       </svg>
     );
   }

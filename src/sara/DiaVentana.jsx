@@ -19,6 +19,7 @@ import AbreloCuando from './Cuando.jsx';
 import { TazaLatte, ValeBebida, partirCafe } from './Cafe.jsx';
 import { PiesSpa, TinaBurbujas, ValePedicura, partirPedicura } from './Pedicura.jsx';
 import { EspejoSalon, Secador, CitaSalon, partirSalon } from './Salon.jsx';
+import RamaDeseos from './Deseos.jsx';
 import { RutaDelAnio, PausaReflexion, MiPlan2027, PromesasErick, partirPlanes } from './Planes.jsx';
 import { CuentaMedianoche, ChimeneaCalcetin, DeseoNavidad, EtiquetaRegalo, partirNochebuena } from './Nochebuena.jsx';
 import { CuponGatitos, partirGatitos, MichisFotos } from './Gatitos.jsx';
@@ -200,6 +201,16 @@ function Reto({ reto: inicial, enviar, onAbierto }) {
   );
 }
 
+// Escena de entrada: un 2027 entre tiras de papel que se mecen
+function TirasDeseo() {
+  return (
+    <div className="deseos-escena" aria-hidden="true">
+      {['#ffd6d6', '#ffe8a8', '#cdeccf', '#cfe2ff', '#e6d4ff', '#ffd9b8', '#ffd6d6'].map((c, i) => <span key={i} className="tira-deco" style={{ '--c': c, '--i': i }} />)}
+      <span className="anio-deseos">2027</span>
+    </div>
+  );
+}
+
 // Día de pedicura: el esmalte elegido se comparte entre los pies y el vale
 function Pedicura({ r, canjear, vistaPrevia }) {
   const { estilos, nota } = partirPedicura(r.mensaje);
@@ -309,7 +320,13 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
               {canjear && <ValeBebida canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} tipos={tipos} cafes={cafes} />}
             </>
           );
-        })() : ambiente === 'pedicura' ? (
+        })() : ambiente === 'deseos' ? (
+          <>
+            <TirasDeseo />
+            {r.mensaje && <div className="nota-deseos"><TextoEscrito texto={r.mensaje} className="mensaje" firma="Con amor, Erick" /></div>}
+            {canjear && <RamaDeseos canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />}
+          </>
+        ) : ambiente === 'pedicura' ? (
           <Pedicura r={r} canjear={canjear} vistaPrevia={vistaPrevia} />
         ) : ambiente === 'salon' ? (() => {
           const { servicios, nota } = partirSalon(r.mensaje);

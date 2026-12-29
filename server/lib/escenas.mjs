@@ -1,6 +1,12 @@
 // Días con escena hecha por Claude. Si Erick todavía no escribió el contenido,
 // se usa este texto de base para que la animación nunca se vea vacía.
 export const ESCENAS_CLAUDE = {
+  20: {
+    titulo: 'Deseos para 2027', tipo: 'Momento', ambiente: 'deseos',
+    mensaje: `Mi amor, hoy te toca pedir a ti.
+Quiero saber qué deseas para el año que viene: qué quieres que mejore yo, y qué quieres que hagamos o mejoremos juntos.
+Escríbelo sin miedo, con toda la confianza. Cada papelito que ates a la rama lo voy a leer con cariño y lo voy a tomar en serio.`,
+  },
   26: {
     titulo: 'Spa de pies', tipo: 'Vale', ambiente: 'pedicura',
     mensaje: `Mi amor, hoy tus piecitos se merecen un descanso.

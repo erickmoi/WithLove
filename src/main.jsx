@@ -29,6 +29,8 @@ import '@fontsource/great-vibes/400.css';
 import '@fontsource/gaegu/400.css';
 import '@fontsource/gaegu/700.css';
 import '@fontsource/sniglet/800.css';
+import '@fontsource/klee-one/400.css';
+import '@fontsource/klee-one/600.css';
 import '@fontsource/rozha-one/400.css';
 import '@fontsource/special-elite/400.css';
 import '@fontsource/nothing-you-could-do/400.css';
