@@ -2411,3 +2411,24 @@ button.papel:active { transform: scale(.95); }
 @keyframes lacre-late { 50% { transform: scale(1.1); } }
 @keyframes sobre-flota { 50% { translate: 0 -5px; rotate: -1.5deg; } }
 @media (prefers-reduced-motion: reduce) { .sobre-reabrir, .lacre-reabrir { animation: none; } }
+
+/* Premios: carril horizontal de sobres */
+.vitrina-mini { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; padding: 8px 12px; border-radius: 12px; background: #ffffff0d; border-bottom: 4px solid #6b4a25; }
+.vm-texto { flex: none; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #e2b23f; }
+.vm-fila { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; }
+.vitrina-mini .hueco { width: 22px; height: 38px; }
+.vitrina-mini .hueco i { width: 18px; height: 18px; font-size: 10px; }
+.vitrina-mini .estatuilla.chica { width: 20px; }
+.carril-premios { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 4px 12px; margin: 0 -6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.carril-premios::-webkit-scrollbar { display: none; }
+.carril-premios .sobre-premio { flex: 0 0 46%; max-width: 190px; scroll-snap-align: center; animation: none; }
+@media (min-width: 520px) { .carril-premios .sobre-premio { flex-basis: 30%; } }
+.carril-premios .sobre-premio.abierto { flex-basis: 38%; min-height: 110px; }
+.carril-premios .sobre-premio:not(.abierto):not(.redoble) { animation: sobre-llama 2.4s ease-in-out infinite; }
+.carril-premios .sobre-premio.abierto ~ .sobre-premio:not(.abierto) ~ .sobre-premio:not(.abierto) { animation: none; opacity: .92; }
+@keyframes sobre-llama { 50% { transform: translateY(-4px); box-shadow: 0 12px 22px #0008, 0 0 18px #e2b23f55, inset 0 0 0 2px #fff1b866; } }
+.carril-pista { margin: -2px 0 10px; text-align: center; font-size: 12px; color: #d8c4a8; letter-spacing: .04em; }
+.premio-redoble { margin: 6px 0 16px; padding: 22px 16px; border-radius: 18px; background: radial-gradient(circle at 50% 40%, #3a1a1a, #1a1010); text-align: center; box-shadow: inset 0 0 0 1px #e2b23f66; animation: aparecer .25s ease both; }
+.tambor { margin: 6px 0; font-size: 54px; animation: tambor .12s ease-in-out infinite alternate; }
+@keyframes tambor { to { transform: translateY(-4px) rotate(-6deg); } }
+.premio-revelado { margin-top: 6px; }

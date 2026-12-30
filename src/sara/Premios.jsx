@@ -61,13 +61,27 @@ export default function PremiosSara({ premios = [], fotos = [], n = 21, canje, o
   const [error, setError] = useState('');
   const t = useRef([]);
   const reanudar = useRef(null);
+  const carril = useRef(null);
+  const escenario = useRef(null);
+  // ganados a la izquierda (en el orden en que se abrieron), los cerrados a la derecha
+  const orden = [...ganados.filter((i) => i < premios.length), ...premios.map((_, i) => i).filter((i) => !ganados.includes(i))];
+  const verEscenario = () => requestAnimationFrame(() => {
+    const el = escenario.current; if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 70 || r.top > window.innerHeight * 0.55) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  const centrar = (i) => requestAnimationFrame(() => {
+    const c = carril.current; const el = c?.querySelector(`[data-premio="${i}"]`);
+    if (c && el) c.scrollTo({ left: el.offsetLeft - c.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' });
+  });
   useEffect(() => () => { t.current.forEach(clearTimeout); if (reanudar.current) { clearTimeout(reanudar.current); reanudarFondo(); } }, []);
   const todos = premios.length > 0 && ganados.length >= premios.length;
 
   function abrir(i) {
     if (abriendo >= 0) return;
-    if (ganados.includes(i)) { setVisto(i); return; }
+    if (ganados.includes(i)) { setVisto(i); sonidoPapel(); centrar(i); verEscenario(); return; }
     setAbriendo(i); setVisto(-1); navigator.vibrate?.([10, 30, 10, 30, 10]);
+    centrar(i); verEscenario();
     // la música de fondo se pausa para que se oiga el redoble y los aplausos, y luego vuelve
     clearTimeout(reanudar.current); pausarFondo();
     reanudar.current = setTimeout(reanudarFondo, 5200);
@@ -77,7 +91,14 @@ export default function PremiosSara({ premios = [], fotos = [], n = 21, canje, o
       sonidoPapel(); setTimeout(() => sonidoAplausos(1), 150); setTimeout(sonidoCampanas, 400);
       navigator.vibrate?.([30, 60, 30]);
       setAbriendo(-1); setVisto(i); setConfeti(true);
-      setGanados((g) => { const nn = g.includes(i) ? g : [...g, i]; guardar(clave, nn); return nn; });
+      setGanados((g) => {
+        const nn = g.includes(i) ? g : [...g, i]; guardar(clave, nn);
+        // el carril se acomoda: el abierto queda a la izquierda y se asoma el siguiente cerrado
+        const sig = premios.map((_, k) => k).find((k) => !nn.includes(k));
+        setTimeout(() => centrar(sig ?? i), 350);
+        return nn;
+      });
+      verEscenario();
       t.current.push(setTimeout(() => setConfeti(false), 3800));
     }, 1500));
   }
@@ -99,36 +120,49 @@ export default function PremiosSara({ premios = [], fotos = [], n = 21, canje, o
       </div>
       <p className="gala-intro">Esta noche, la academia (o sea, yo) entrega sus premios. Toca cada sobre dorado… y que suene el redoble. 🥁</p>
 
-      <div className="sobres-premio">
-        {premios.map((p, i) => (
-          <button key={p.id} className={`sobre-premio ${abriendo === i ? 'redoble' : ''} ${ganados.includes(i) ? 'abierto' : ''} ${visto === i ? 'activo' : ''}`} style={{ '--i': i }} onClick={() => abrir(i)} aria-label={ganados.includes(i) ? `${p.categoria}: ganadora Sara` : `Abrir el sobre: ${p.categoria}`}>
-            <span className="sp-emoji" aria-hidden="true">{p.emoji}</span>
-            <span className="sp-cat">{p.categoria}</span>
-            <span className="sp-estado">{ganados.includes(i) ? '🏆 Ganadora: Sara' : abriendo === i ? 'Y la ganadora es…' : 'Abrir sobre'}</span>
-          </button>
-        ))}
+      <div className="vitrina-mini" aria-label={`Tu vitrina: ${ganados.length} de ${premios.length} premios`}>
+        <span className="vm-texto">Tu vitrina · {ganados.length}/{premios.length}</span>
+        <span className="vm-fila">
+          {premios.map((p, i) => <span key={p.id} className={`hueco ${ganados.includes(i) ? 'lleno' : ''}`}>{ganados.includes(i) ? <Estatuilla chica /> : <i aria-hidden="true">?</i>}</span>)}
+        </span>
       </div>
 
-      {P && (
-        <div className="premio-revelado" key={visto} aria-live="polite">
-          <p className="pr-cat">{P.emoji} {P.categoria}</p>
-          <p className="pr-y">Y la ganadora es…</p>
-          <p className="pr-nombre">¡Sara!</p>
-          <div className="pr-centro">
-            <Estatuilla />
-            {fotos[visto] && <img className="pr-foto" src={fotos[visto]} alt="" />}
+      <div className="carril-premios" ref={carril}>
+        {orden.map((i) => {
+          const p = premios[i];
+          return (
+            <button key={p.id} data-premio={i} className={`sobre-premio ${abriendo === i ? 'redoble' : ''} ${ganados.includes(i) ? 'abierto' : ''} ${visto === i ? 'activo' : ''}`} onClick={() => abrir(i)} aria-label={ganados.includes(i) ? `${p.categoria}: ganadora Sara. Ver otra vez` : `Abrir el sobre: ${p.categoria}`}>
+              <span className="sp-emoji" aria-hidden="true">{ganados.includes(i) ? '🏆' : p.emoji}</span>
+              <span className="sp-cat">{p.categoria}</span>
+              <span className="sp-estado">{ganados.includes(i) ? 'Ganadora: Sara' : abriendo === i ? 'Y la ganadora es…' : 'Abrir sobre'}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="carril-pista">{todos ? 'Desliza para ver tus premios otra vez' : ganados.length ? 'Desliza → para el siguiente sobre' : 'Toca el primer sobre · desliza para ver los demás →'}</p>
+
+      <div ref={escenario}>
+        {P && (
+          <div className="premio-revelado" key={visto} aria-live="polite">
+            <p className="pr-cat">{P.emoji} {P.categoria}</p>
+            <p className="pr-y">Y la ganadora es…</p>
+            <p className="pr-nombre">¡Sara!</p>
+            <div className="pr-centro">
+              <Estatuilla />
+              {fotos[visto] && <img className="pr-foto" src={fotos[visto]} alt="" />}
+            </div>
+            {P.porque && <p className="pr-porque">“{P.porque}”</p>}
           </div>
-          {P.porque && <p className="pr-porque">“{P.porque}”</p>}
-        </div>
-      )}
-
-      <div className="vitrina">
-        <p className="eyebrow">Tu vitrina · {ganados.length} de {premios.length}</p>
-        <div className="repisa-premios">
-          {premios.map((p, i) => <span key={p.id} className={`hueco ${ganados.includes(i) ? 'lleno' : ''}`} title={p.categoria}>{ganados.includes(i) ? <Estatuilla chica /> : <i aria-hidden="true">?</i>}</span>)}
-        </div>
-        {todos && <p className="arraso">🏆 Sara arrasó con {premios.length} de {premios.length} premios. La academia está oficialmente enamorada. 💛</p>}
+        )}
+        {abriendo >= 0 && (
+          <div className="premio-redoble" aria-live="polite">
+            <p className="pr-cat">{premios[abriendo].emoji} {premios[abriendo].categoria}</p>
+            <p className="tambor" aria-hidden="true">🥁</p>
+            <p className="pr-y">Y la ganadora es…</p>
+          </div>
+        )}
       </div>
+      {todos && <p className="arraso">🏆 Sara arrasó con {premios.length} de {premios.length} premios. La academia está oficialmente enamorada. 💛</p>}
 
       {todos && onCanjear && (
         <form className="discurso" onSubmit={decirDiscurso}>

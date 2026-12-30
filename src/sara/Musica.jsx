@@ -65,26 +65,27 @@ export function Tocadiscos({ src, etiqueta = 'Para ti' }) {
 }
 
 // Reproductor incrustado de Spotify, YouTube o Apple Music a partir del enlace.
-// Pausar / reanudar la música de fondo (audio subido, Spotify o YouTube) para que se oigan los efectos
-let fondoPausado = false;
+// Bajar / subir la música de fondo (audio subido o YouTube; Spotify se pausa porque no deja bajar el volumen)
+let fondoBajado = false;
 let fadeT = null;
+const VOL_BAJO = 0.12;
 export function pausarFondo() {
   window.dispatchEvent(new Event('fondo-pausa'));
   const a = audioCompartido();
   if (!a.paused && !a.dataset.silencio && !a.dataset.estacion) {
-    fondoPausado = true;
+    fondoBajado = true;
     clearInterval(fadeT);
-    fadeT = setInterval(() => { a.volume = Math.max(0, a.volume - 0.12); if (a.volume <= 0.01) { clearInterval(fadeT); a.pause(); } }, 40);
+    fadeT = setInterval(() => { a.volume = Math.max(VOL_BAJO, a.volume - 0.08); if (a.volume <= VOL_BAJO + 0.001) clearInterval(fadeT); }, 40);
   }
 }
 export function reanudarFondo() {
   window.dispatchEvent(new Event('fondo-sigue'));
-  if (!fondoPausado) return;
-  fondoPausado = false;
+  if (!fondoBajado) return;
+  fondoBajado = false;
   const a = audioCompartido();
   clearInterval(fadeT);
-  a.volume = 0;
-  a.play().then(() => { fadeT = setInterval(() => { a.volume = Math.min(1, a.volume + 0.08); if (a.volume >= 0.99) clearInterval(fadeT); }, 60); }).catch(() => { a.volume = 1; });
+  if (a.paused) a.play().catch(() => {});
+  fadeT = setInterval(() => { a.volume = Math.min(1, a.volume + 0.06); if (a.volume >= 0.999) clearInterval(fadeT); }, 60);
 }
 
 export function embedDe(url = '', auto = false) {
@@ -193,8 +194,8 @@ function SpotifyAuto({ url, alto }) {
 export function Incrustado({ url, auto = false }) {
   const yt = useRef();
   useEffect(() => {
-    const cmd = (func) => () => { try { yt.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: '' }), '*'); } catch { /* nada */ } };
-    const pausa = cmd('pauseVideo'); const sigue = cmd('playVideo');
+    const cmd = (func, args = '') => () => { try { yt.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*'); } catch { /* nada */ } };
+    const pausa = cmd('setVolume', [12]); const sigue = cmd('setVolume', [100]);
     window.addEventListener('fondo-pausa', pausa); window.addEventListener('fondo-sigue', sigue);
     return () => { window.removeEventListener('fondo-pausa', pausa); window.removeEventListener('fondo-sigue', sigue); };
   }, []);
