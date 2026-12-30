@@ -1,3 +1,4 @@
+import { memoria } from './memoria.js';
 import { useEffect, useMemo, useState } from 'react';
 import { TextoEscrito } from '../adornos.jsx';
 import { partirRazones } from './Razones.jsx';
@@ -33,10 +34,10 @@ export default function Farolitos({ texto, n }) {
   const clave = `adviento-gracias-${n}`;
   const total = razones.length;
   const [encendidos, setEncendidos] = useState(() => {
-    try { return Math.min(total, Number(localStorage.getItem(clave)) || 0); } catch { return 0; }
+    try { return Math.min(total, Number(memoria.getItem(clave)) || 0); } catch { return 0; }
   });
   const [ultimo, setUltimo] = useState(encendidos - 1);
-  useEffect(() => { try { localStorage.setItem(clave, String(encendidos)); } catch { /* nada */ } }, [encendidos]);
+  useEffect(() => { try { memoria.setItem(clave, String(encendidos)); } catch { /* nada */ } }, [encendidos]);
 
   if (total < 2) return <div className="nota-gracias"><TextoEscrito texto={texto} className="mensaje" firma="Con amor, Erick" /></div>;
 

@@ -1,3 +1,4 @@
+import { memoria } from './memoria.js';
 import { useEffect, useRef, useState } from 'react';
 import { sonidoCampanas, sonidoPop, sonidoAplausos, sonidoTic } from './sonido.js';
 import { FuegosArtificiales } from './Nochebuena.jsx';
@@ -29,8 +30,8 @@ export function partirUvas(texto = '') {
   return { quiero: Array.from({ length: 12 }, (_, i) => lista[i] || QUIERO_DEFECTO[i]), nota: nota.join('\n').trim() };
 }
 
-const guardado = (k) => { try { return Number(localStorage.getItem(k)) || 0; } catch { return 0; } };
-const guardar = (k, v) => { try { localStorage.setItem(k, String(v)); } catch { /* nada */ } };
+const guardado = (k) => { try { return Number(memoria.getItem(k)) || 0; } catch { return 0; } };
+const guardar = (k, v) => { try { memoria.setItem(k, String(v)); } catch { /* nada */ } };
 // posiciones de las 12 uvas en el racimo
 const RACIMO = [[60, 20], [84, 20], [108, 22], [48, 42], [72, 42], [96, 42], [120, 44], [60, 64], [84, 64], [108, 66], [72, 86], [96, 86]];
 

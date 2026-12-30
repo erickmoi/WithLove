@@ -2401,3 +2401,13 @@ button.papel:active { transform: scale(.95); }
 .brindis-pista { margin: 0; font-size: 13px; color: #d8c4f0; }
 .link-fuegos { padding: 0; border: 0; background: none; color: #fff1b8; font: inherit; text-decoration: underline; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .gala *, .alfombra *, .uvas-escena * { animation: none !important; } }
+
+/* Volver a abrir un día ya abierto */
+.sobre-cerrado { text-align: center; animation: aparecer .35s ease both; }
+.sobre-reabrir { display: block; width: min(70%, 260px); margin: 8px auto 4px; padding: 0; border: 0; background: none; cursor: pointer; animation: sobre-flota 3s ease-in-out infinite; transition: transform .15s; }
+.sobre-reabrir:active { transform: scale(.95); }
+.sobre-reabrir svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 18px #3a2a2233); }
+.lacre-reabrir { transform-box: fill-box; transform-origin: center; animation: lacre-late 1.6s ease-in-out infinite; }
+@keyframes lacre-late { 50% { transform: scale(1.1); } }
+@keyframes sobre-flota { 50% { translate: 0 -5px; rotate: -1.5deg; } }
+@media (prefers-reduced-motion: reduce) { .sobre-reabrir, .lacre-reabrir { animation: none; } }

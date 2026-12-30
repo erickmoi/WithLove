@@ -65,11 +65,33 @@ export function Tocadiscos({ src, etiqueta = 'Para ti' }) {
 }
 
 // Reproductor incrustado de Spotify, YouTube o Apple Music a partir del enlace.
+// Pausar / reanudar la música de fondo (audio subido, Spotify o YouTube) para que se oigan los efectos
+let fondoPausado = false;
+let fadeT = null;
+export function pausarFondo() {
+  window.dispatchEvent(new Event('fondo-pausa'));
+  const a = audioCompartido();
+  if (!a.paused && !a.dataset.silencio && !a.dataset.estacion) {
+    fondoPausado = true;
+    clearInterval(fadeT);
+    fadeT = setInterval(() => { a.volume = Math.max(0, a.volume - 0.12); if (a.volume <= 0.01) { clearInterval(fadeT); a.pause(); } }, 40);
+  }
+}
+export function reanudarFondo() {
+  window.dispatchEvent(new Event('fondo-sigue'));
+  if (!fondoPausado) return;
+  fondoPausado = false;
+  const a = audioCompartido();
+  clearInterval(fadeT);
+  a.volume = 0;
+  a.play().then(() => { fadeT = setInterval(() => { a.volume = Math.min(1, a.volume + 0.08); if (a.volume >= 0.99) clearInterval(fadeT); }, 60); }).catch(() => { a.volume = 1; });
+}
+
 export function embedDe(url = '', auto = false) {
   let m = url.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode)\/([A-Za-z0-9]+)/);
   if (m) return { src: `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator`, alto: m[1] === 'track' || m[1] === 'episode' ? 152 : 352, tipo: 'spotify' };
   m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([A-Za-z0-9_-]{6,})/);
-  if (m) return { src: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1&loop=1&playlist=${m[1]}${auto ? '&autoplay=1' : ''}`, proporcion: '16 / 9', tipo: 'youtube' };
+  if (m) return { src: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1&loop=1&enablejsapi=1&playlist=${m[1]}${auto ? '&autoplay=1' : ''}`, proporcion: '16 / 9', tipo: 'youtube' };
   m = url.match(/music\.apple\.com\/(.+)/);
   if (m) return { src: `https://embed.music.apple.com/${m[1]}`, alto: /[?&]i=/.test(url) ? 175 : 450, tipo: 'apple' };
   return null;
@@ -83,6 +105,7 @@ export function MiniReproductor({ src }) {
   useEffect(() => {
     const a = audioCompartido();
     delete a.dataset.silencio;
+    a.volume = 1;
     a.loop = true; // las canciones se repiten mientras el sobre esté abierto
     a.src = src;
     a.currentTime = 0;
@@ -137,6 +160,11 @@ function SpotifyAuto({ url, alto }) {
     if (!m) return;
     let ctrl;
     let vivo = true;
+    let sonandoSp = false;
+    let pausadoPorFondo = false;
+    const pausa = () => { if (ctrl && sonandoSp) { pausadoPorFondo = true; try { ctrl.pause(); } catch { /* nada */ } } };
+    const sigue = () => { if (ctrl && pausadoPorFondo) { pausadoPorFondo = false; try { ctrl.resume(); } catch { /* nada */ } } };
+    window.addEventListener('fondo-pausa', pausa); window.addEventListener('fondo-sigue', sigue);
     cargarApiSpotify().then((api) => {
       if (!vivo || !ref.current) return;
       api.createController(ref.current, { uri: `spotify:${m[1]}:${m[2]}`, width: '100%', height: alto }, (c) => {
@@ -149,6 +177,7 @@ function SpotifyAuto({ url, alto }) {
           if (termino && vivo) { try { c.seek(0); c.resume(); } catch { /* nada */ } }
           ultima = { pos: position, dur: duration };
         });
+        c.addListener('playback_update', (e) => { sonandoSp = !(e.data || {}).isPaused; });
         c.addListener('ready', () => {
           if (!sonidoActivo()) return;
           window.dispatchEvent(new Event('musica-regalo'));
@@ -156,18 +185,26 @@ function SpotifyAuto({ url, alto }) {
         });
       });
     });
-    return () => { vivo = false; try { ctrl?.pause?.(); ctrl?.destroy?.(); } catch { /* nada */ } };
+    return () => { vivo = false; window.removeEventListener('fondo-pausa', pausa); window.removeEventListener('fondo-sigue', sigue); try { ctrl?.pause?.(); ctrl?.destroy?.(); } catch { /* nada */ } };
   }, [url]);
   return <div className="incrustado-spotify" style={{ minHeight: alto }}><div ref={ref} /></div>;
 }
 
 export function Incrustado({ url, auto = false }) {
+  const yt = useRef();
+  useEffect(() => {
+    const cmd = (func) => () => { try { yt.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: '' }), '*'); } catch { /* nada */ } };
+    const pausa = cmd('pauseVideo'); const sigue = cmd('playVideo');
+    window.addEventListener('fondo-pausa', pausa); window.addEventListener('fondo-sigue', sigue);
+    return () => { window.removeEventListener('fondo-pausa', pausa); window.removeEventListener('fondo-sigue', sigue); };
+  }, []);
   const e = embedDe(url, auto);
   if (!e) return null;
   if (auto && e.tipo === 'spotify') return <SpotifyAuto url={url} alto={e.alto} />;
   if (auto && e.tipo === 'youtube') window.dispatchEvent(new Event('musica-regalo'));
   return (
     <iframe
+      ref={e.tipo === 'youtube' ? yt : undefined}
       className="incrustado"
       src={e.src}
       title="Reproductor de la canción"
@@ -247,6 +284,7 @@ export function MusicaDiscreta({ src, enlace }) {
     if (!src) return undefined;
     const a = audioCompartido();
     delete a.dataset.silencio;
+    a.volume = 1;
     a.loop = true;
     a.src = src;
     a.currentTime = 0;

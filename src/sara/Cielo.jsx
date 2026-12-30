@@ -1,3 +1,4 @@
+import { memoria } from './memoria.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Telescope, X, Sparkles } from 'lucide-react';
 import { AlVerse } from '../adornos.jsx';
@@ -142,7 +143,7 @@ export function EstrellasFugaces({ n }) {
   const clave = `adviento-deseos-${n}`;
   const [fugaz, setFugaz] = useState(null);
   const [deseo, setDeseo] = useState('');
-  const [cuenta, setCuenta] = useState(() => { try { return Number(localStorage.getItem(clave)) || 0; } catch { return 0; } });
+  const [cuenta, setCuenta] = useState(() => { try { return Number(memoria.getItem(clave)) || 0; } catch { return 0; } });
   useEffect(() => {
     let t;
     const lanzar = () => {
@@ -156,7 +157,7 @@ export function EstrellasFugaces({ n }) {
     sonidoTic();
     const nuevo = cuenta + 1;
     setCuenta(nuevo);
-    try { localStorage.setItem(clave, String(nuevo)); } catch { /* nada */ }
+    try { memoria.setItem(clave, String(nuevo)); } catch { /* nada */ }
     setDeseo(DESEOS[(nuevo - 1) % DESEOS.length]);
     setFugaz(null);
     navigator.vibrate?.(15);

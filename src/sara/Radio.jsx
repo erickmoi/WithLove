@@ -1,3 +1,4 @@
+import { memoria } from './memoria.js';
 import { useEffect, useRef, useState } from 'react';
 import { Power, SkipBack, SkipForward, Check, Send } from 'lucide-react';
 import { audioCompartido, desbloquearSonido, sonidoTic, sonidoAcierto, sonidoCampanas } from './sonido.js';
@@ -6,8 +7,8 @@ import { audioCompartido, desbloquearSonido, sonidoTic, sonidoAcierto, sonidoCam
 
 const MIN = 88; const MAX = 108;
 const redondeo = (f) => Math.round(f * 10) / 10;
-const guardado = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
-const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* nada */ } };
+const guardado = (k) => { try { return JSON.parse(memoria.getItem(k) || '[]'); } catch { return []; } };
+const guardar = (k, v) => { try { memoria.setItem(k, JSON.stringify(v)); } catch { /* nada */ } };
 
 // Frecuencia de cada estación: la que Erick escribió (p. ej. "96.5") o repartidas en el dial
 function frecuencias(estaciones) {
@@ -71,7 +72,7 @@ export default function Radio({ estaciones = [], n = 21, canje, onCanjear, vista
       estatica.nivel(dist > 0.15 ? 0.04 : 0);
       if (a.dataset.estacion !== String(sint)) {
         a.pause(); delete a.dataset.silencio;
-        a.src = E.media; a.dataset.estacion = String(sint); a.loop = false; a.currentTime = 0;
+        a.src = E.media; a.volume = 1; a.dataset.estacion = String(sint); a.loop = false; a.currentTime = 0;
         a.play().then(() => setSonando(true)).catch(() => setSonando(false));
       }
     } else {

@@ -1,11 +1,12 @@
+import { memoria } from './memoria.js';
 import { useEffect, useRef, useState } from 'react';
 import { Check, PenLine, Sparkles } from 'lucide-react';
 import { sonidoTic, sonidoAcierto, sonidoPop, sonidoPapel, sonidoCampanas } from './sonido.js';
 
 // ===== Día 19 · 28 dic · Planeando nuestro 2027 =====
 
-const guardado = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* nada */ } };
+const guardado = (k) => { try { return memoria.getItem(k); } catch { return null; } };
+const guardar = (k, v) => { try { memoria.setItem(k, v); } catch { /* nada */ } };
 
 // Las líneas "Te acompaño: …" son las promesas de Erick; el resto es la carta
 export const PROMESAS_DEFECTO = [

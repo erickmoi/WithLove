@@ -1,3 +1,4 @@
+import { memoria } from './memoria.js';
 import { useEffect, useMemo, useState } from 'react';
 import { TextoEscrito } from '../adornos.jsx';
 import { sonidoPop } from './sonido.js';
@@ -59,13 +60,13 @@ export default function Razones({ texto, n }) {
   const { intro, razones } = useMemo(() => partirRazones(texto), [texto]);
   const clave = `adviento-razones-${n}`;
   const [abiertas, setAbiertas] = useState(() => {
-    try { return Math.min(razones.length, Number(localStorage.getItem(clave)) || 0); } catch { return 0; }
+    try { return Math.min(razones.length, Number(memoria.getItem(clave)) || 0); } catch { return 0; }
   });
   const [sacando, setSacando] = useState(false);
   const total = razones.length;
   const quedan = total - abiertas;
 
-  useEffect(() => { try { localStorage.setItem(clave, String(abiertas)); } catch { /* nada */ } }, [abiertas]);
+  useEffect(() => { try { memoria.setItem(clave, String(abiertas)); } catch { /* nada */ } }, [abiertas]);
 
   if (total < 2) return <TextoEscrito texto={texto} className="mensaje" firma="Con amor, Erick" />;
 

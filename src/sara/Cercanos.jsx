@@ -1,3 +1,4 @@
+import { memoria } from './memoria.js';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Play, Pause, Check, X, Heart, Lock, Video, Mic, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -166,7 +167,7 @@ export default function Voces({ personas = [], mensaje: textoCompleto, n = 17, v
     if (onCanjear && !vistaPrevia) onCanjear({ pedido: `Reacciones: ${Object.entries(nuevas).map(([k, v]) => `${k} ${v}`).join(' · ')}`, cambiar: true }).catch(() => {});
   }
   const clave = `adviento-voces-${n}`;
-  const [oidos, setOidos] = useState(() => { if (vistaPrevia) return []; try { return JSON.parse(localStorage.getItem(clave) || '[]'); } catch { return []; } });
+  const [oidos, setOidos] = useState(() => { if (vistaPrevia) return []; try { return JSON.parse(memoria.getItem(clave) || '[]'); } catch { return []; } });
   const [abierta, setAbierta] = useState(-1);
   const [abriendo, setAbriendo] = useState(-1);
   const [verFinal, setVerFinal] = useState(false);
@@ -174,7 +175,7 @@ export default function Voces({ personas = [], mensaje: textoCompleto, n = 17, v
   const total = personas.length;
   const todos = total > 0 && personas.every((_, i) => oidos.includes(i));
 
-  useEffect(() => { if (!vistaPrevia) try { localStorage.setItem(clave, JSON.stringify(oidos)); } catch { /* nada */ } }, [oidos]);
+  useEffect(() => { if (!vistaPrevia) try { memoria.setItem(clave, JSON.stringify(oidos)); } catch { /* nada */ } }, [oidos]);
 
   function abrir(i) {
     sonidoPop?.();

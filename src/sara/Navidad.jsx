@@ -1,3 +1,4 @@
+import { memoria } from './memoria.js';
 import { useState } from 'react';
 import { Gift, Sparkles } from 'lucide-react';
 import { sonidoCampanas, sonidoPapel, sonidoAcierto, sonidoTic } from './sonido.js';
@@ -13,13 +14,13 @@ const COLOR_LUZ = ['#ffcf4d', '#ff5d6c', '#6fd3ff', '#9dff8a', '#ffa64d'];
 // Árbol que Sara enciende tocando la estrella
 export function ArbolNavidad({ n = 16 }) {
   const clave = `adviento-arbol-${n}`;
-  const [encendido, setEncendido] = useState(() => { try { return localStorage.getItem(clave) === '1'; } catch { return false; } });
+  const [encendido, setEncendido] = useState(() => { try { return memoria.getItem(clave) === '1'; } catch { return false; } });
   function encender() {
     if (encendido) { sonidoCampanas(); return; }
     sonidoCampanas();
     navigator.vibrate?.([20, 40, 20]);
     setEncendido(true);
-    try { localStorage.setItem(clave, '1'); } catch { /* nada */ }
+    try { memoria.setItem(clave, '1'); } catch { /* nada */ }
   }
   return (
     <div className={`arbol-escena ${encendido ? 'encendido' : ''}`}>
@@ -49,8 +50,8 @@ export function ArbolNavidad({ n = 16 }) {
 // El regalo que se desenvuelve: moño → papel (3 jalones) → tapa → sorpresa
 export function RegaloEnvuelto({ fisico, n = 16 }) {
   const clave = `adviento-regalo-${n}`;
-  const [paso, setPaso] = useState(() => { try { return Number(localStorage.getItem(clave)) || 0; } catch { return 0; } });
-  const avanzar = (p) => { setPaso(p); try { localStorage.setItem(clave, String(p)); } catch { /* nada */ } };
+  const [paso, setPaso] = useState(() => { try { return Number(memoria.getItem(clave)) || 0; } catch { return 0; } });
+  const avanzar = (p) => { setPaso(p); try { memoria.setItem(clave, String(p)); } catch { /* nada */ } };
   const abierto = paso >= 5;
   function tocar() {
     if (abierto) return;

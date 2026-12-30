@@ -1,3 +1,4 @@
+import { memoria } from './memoria.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw, ChevronRight, Gift, Trophy } from 'lucide-react';
 import { sonidoAcierto, sonidoFallo, sonidoAplausos, sonidoTic } from './sonido.js';
@@ -118,7 +119,7 @@ export default function Trivia({ texto, n, puntaje, onPuntaje, vistaPrevia, alFi
   const clave = `adviento-trivia-${n}`;
   const [resp, setResp] = useState(() => {
     if (vistaPrevia) return [];
-    try { const g = JSON.parse(localStorage.getItem(clave) || '[]'); return Array.isArray(g) ? g.slice(0, total) : []; } catch { return []; }
+    try { const g = JSON.parse(memoria.getItem(clave) || '[]'); return Array.isArray(g) ? g.slice(0, total) : []; } catch { return []; }
   });
   const [fase, setFase] = useState(() => (resp.length >= total && total ? 'final' : resp.length ? 'pregunta' : 'portada'));
   const [i, setI] = useState(() => Math.min(resp.length, Math.max(0, total - 1)));
@@ -126,7 +127,7 @@ export default function Trivia({ texto, n, puntaje, onPuntaje, vistaPrevia, alFi
   const [mejor, setMejor] = useState(puntaje?.mejor ?? null);
   const raiz = useRef();
 
-  useEffect(() => { if (!vistaPrevia) try { localStorage.setItem(clave, JSON.stringify(resp)); } catch { /* nada */ } }, [resp]);
+  useEffect(() => { if (!vistaPrevia) try { memoria.setItem(clave, JSON.stringify(resp)); } catch { /* nada */ } }, [resp]);
 
   const aciertos = resp.reduce((s, r, k) => s + (preguntas[k] && r === preguntas[k].correcta ? 1 : 0), 0);
   const puntos = aciertos * 10;

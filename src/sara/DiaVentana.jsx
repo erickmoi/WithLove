@@ -42,7 +42,7 @@ export default function DiaVentana({ n, cargar, enviar, elegir, canjear, puntuar
 
   useEffect(() => {
     cargar()
-      .then((d) => { setDatos(d); setFase(d.regalo ? 'regalo' : 'reto'); })
+      .then((d) => { setDatos(d); setFase(d.regalo ? 'cerrado' : 'reto'); })
       .catch((e) => { setError(e.message); setFase('error'); });
   }, [n]);
 
@@ -66,6 +66,12 @@ export default function DiaVentana({ n, cargar, enviar, elegir, canjear, puntuar
 
   const especial = datos?.regalo?.especial || datos?.especial;
   const fecha = datos?.regalo?.fecha || datos?.fecha;
+  // Día ya abierto antes: se vuelve a romper el sello para que todo se anime de nuevo
+  function reabrir() {
+    desbloquearSonido(); sonidoSello(); navigator.vibrate?.([15, 30, 15]);
+    setFase('abriendo');
+    setTimeout(() => setFase('regalo'), 1700);
+  }
   const amb = fase === 'regalo' ? ambienteDe(n, datos?.regalo?.ambiente) : null;
   const ambClase = amb && amb !== 'clasico' ? `amb amb-${amb}` : '';
 
@@ -106,7 +112,22 @@ export default function DiaVentana({ n, cargar, enviar, elegir, canjear, puntuar
         {fase === 'cargando' && <div style={{ padding: '30px 0' }}><div className="esqueleto" style={{ height: 28, width: '60%', borderRadius: 8 }} /><div className="esqueleto" style={{ height: 90, marginTop: 14, borderRadius: 12 }} /></div>}
         {fase === 'error' && <p className="aviso aviso-mal">{error}</p>}
         {fase === 'reto' && <Reto reto={datos.reto} enviar={enviar} onAbierto={abierto} />}
-        {fase === 'abriendo' && <SelloRompiendose ambiente={ambienteDe(n, datos?.ambiente)} />}
+        {fase === 'cerrado' && (
+          <div className="sobre-cerrado">
+            <h2>Tu sobre del día {n}</h2>
+            <button className="sobre-reabrir" onClick={reabrir} aria-label="Romper el sello otra vez">
+              <svg viewBox="0 0 200 140" aria-hidden="true">
+                <rect x="6" y="20" width="188" height="114" rx="10" fill="#f6ead8" stroke="#d9c3a5" strokeWidth="2" />
+                <path d="M6 30 L100 92 L194 30" fill="#efdcc2" stroke="#d9c3a5" strokeWidth="2" />
+                <path d="M6 134 L80 80 M194 134 L120 80" stroke="#d9c3a5" strokeWidth="2" />
+                <g className="lacre-reabrir"><circle cx="100" cy="88" r="20" fill="#8e2a3b" /><circle cx="100" cy="88" r="14" fill="none" stroke="#b5465a" strokeWidth="2" /><path d="M100 96c-5-3.6-8.6-6.4-8.6-10 0-2.4 1.9-4.2 4.2-4.2 1.9 0 3.3 1 4.4 2.6 1.1-1.6 2.5-2.6 4.4-2.6 2.3 0 4.2 1.8 4.2 4.2 0 3.6-3.6 6.4-8.6 10z" fill="#f6ead8" /></g>
+              </svg>
+            </button>
+            <p className="pregunta muted">Ya lo abriste antes. ¿Lo abrimos otra vez?</p>
+            <button className="btn btn-vino ancho" onClick={reabrir}>Romper el sello otra vez</button>
+          </div>
+        )}
+        {fase === 'abriendo' && <SelloRompiendose ambiente={ambienteDe(n, datos?.ambiente || datos?.regalo?.ambiente)} />}
         {fase === 'regalo' && <Regalo r={datos.regalo} ambiente={amb} elegir={elegir} canjear={canjear} puntuar={puntuar} abrirCarta={abrirCarta} vistaPrevia={vistaPrevia} n={n} />}
       </section>
     </div>

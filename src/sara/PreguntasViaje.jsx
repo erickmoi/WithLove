@@ -1,3 +1,4 @@
+import { memoria } from './memoria.js';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { sonidoTic, sonidoPop, sonidoAcierto, sonidoCampanas, sonidoAplausos } from './sonido.js';
@@ -21,8 +22,8 @@ const PREGUNTAS = [
   ['¿Qué mes te queda mejor?', ['❄️', 'Enero'], ['💘', 'Febrero'], ['🌼', 'Marzo']],
 ];
 
-const guardado = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* nada */ } };
+const guardado = (k) => { try { return memoria.getItem(k); } catch { return null; } };
+const guardar = (k, v) => { try { memoria.setItem(k, v); } catch { /* nada */ } };
 
 function Confeti() {
   const [p] = useState(() => Array.from({ length: 60 }, (_, i) => ({ x: Math.random() * 100, d: Math.random() * 0.8, r: Math.random() * 360, c: ['#c8323c', '#2f6b4f', '#e9c46a', '#ffffff', '#6fd3ff'][i % 5], s: 6 + Math.random() * 7 })));

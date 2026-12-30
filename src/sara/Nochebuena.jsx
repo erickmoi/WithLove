@@ -1,3 +1,4 @@
+import { memoria } from './memoria.js';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Gift, Sparkles, Send } from 'lucide-react';
@@ -5,8 +6,8 @@ import { sonidoCampanas, sonidoTic, sonidoAcierto, sonidoPop, sonidoAplausos, so
 
 // ===== Día 15 · 24 dic · Nochebuena: cuenta a medianoche, chimenea con calcetín y regalo físico =====
 
-const guardado = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* nada */ } };
+const guardado = (k) => { try { return memoria.getItem(k); } catch { return null; } };
+const guardar = (k, v) => { try { memoria.setItem(k, v); } catch { /* nada */ } };
 
 // Las líneas "Sorpresa: …" del mensaje van dentro del calcetín; el resto es la carta
 export function partirNochebuena(texto = '') {

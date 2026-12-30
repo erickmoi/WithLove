@@ -1,3 +1,4 @@
+import { memoria } from './memoria.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapPin, Camera, Heart, RotateCcw, X, Sparkles, Cake, Gem, Star } from 'lucide-react';
 import { sonidoRebobinar, sonidoTic, sonidoAcierto } from './sonido.js';
@@ -204,7 +205,7 @@ function BarraMeses({ meses, activo, onIr }) {
 
 export default function LineaTiempo({ texto, imagenes = [], vistaPrevia, firma = 'Con amor, Erick', n = 22, favorito: favInicial, onFavorito }) {
   const claveAmor = `adviento-linea-amor-${n}`;
-  const [amor, setAmor] = useState(() => { try { return JSON.parse(localStorage.getItem(claveAmor) || '{}'); } catch { return {}; } });
+  const [amor, setAmor] = useState(() => { try { return JSON.parse(memoria.getItem(claveAmor) || '{}'); } catch { return {}; } });
   const [disparo, setDisparo] = useState({});
   const [favorito, setFavorito] = useState(favInicial || '');
   const [mesActivo, setMesActivo] = useState(-1);
@@ -237,7 +238,7 @@ export default function LineaTiempo({ texto, imagenes = [], vistaPrevia, firma =
   function reaccionar(clave) {
     sonidoTic();
     navigator.vibrate?.(12);
-    setAmor((a) => { const nuevo = { ...a, [clave]: (a[clave] || 0) + 1 }; try { localStorage.setItem(claveAmor, JSON.stringify(nuevo)); } catch { /* nada */ } return nuevo; });
+    setAmor((a) => { const nuevo = { ...a, [clave]: (a[clave] || 0) + 1 }; try { memoria.setItem(claveAmor, JSON.stringify(nuevo)); } catch { /* nada */ } return nuevo; });
     setDisparo((d) => ({ ...d, [clave]: Date.now() }));
   }
   async function elegirFavorito(e) {

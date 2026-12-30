@@ -1,7 +1,9 @@
+import { memoria } from './memoria.js';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Send } from 'lucide-react';
 import { sonidoTic, sonidoAplausos, sonidoCampanas, sonidoAcierto, sonidoPapel } from './sonido.js';
+import { pausarFondo, reanudarFondo } from './Musica.jsx';
 
 // ===== Día 21 · 30 dic · Premios Sara 2026: gala con sobres dorados, estatuillas y discurso =====
 
@@ -28,8 +30,8 @@ export function partirPremios(texto = '') {
   return { premios: lista, nota: nota.join('\n').trim() };
 }
 
-const guardado = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
-const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* nada */ } };
+const guardado = (k) => { try { return JSON.parse(memoria.getItem(k) || '[]'); } catch { return []; } };
+const guardar = (k, v) => { try { memoria.setItem(k, JSON.stringify(v)); } catch { /* nada */ } };
 
 function Estatuilla({ chica = false }) {
   return (
@@ -58,13 +60,17 @@ export default function PremiosSara({ premios = [], fotos = [], n = 21, canje, o
   const [dicho, setDicho] = useState(!!canje?.pedido);
   const [error, setError] = useState('');
   const t = useRef([]);
-  useEffect(() => () => t.current.forEach(clearTimeout), []);
+  const reanudar = useRef(null);
+  useEffect(() => () => { t.current.forEach(clearTimeout); if (reanudar.current) { clearTimeout(reanudar.current); reanudarFondo(); } }, []);
   const todos = premios.length > 0 && ganados.length >= premios.length;
 
   function abrir(i) {
     if (abriendo >= 0) return;
     if (ganados.includes(i)) { setVisto(i); return; }
     setAbriendo(i); setVisto(-1); navigator.vibrate?.([10, 30, 10, 30, 10]);
+    // la música de fondo se pausa para que se oiga el redoble y los aplausos, y luego vuelve
+    clearTimeout(reanudar.current); pausarFondo();
+    reanudar.current = setTimeout(reanudarFondo, 5200);
     // redoble de tambores
     for (let k = 0; k < 14; k++) t.current.push(setTimeout(sonidoTic, k * 95));
     t.current.push(setTimeout(() => {
@@ -79,7 +85,7 @@ export default function PremiosSara({ premios = [], fotos = [], n = 21, canje, o
     e.preventDefault();
     if (!discurso.trim()) return;
     setError('');
-    try { await onCanjear({ pedido: `Discurso: ${discurso.trim()}`, cambiar: true }); setDicho(true); sonidoAplausos(1); sonidoAcierto(); } catch (er) { setError(er.message); }
+    try { await onCanjear({ pedido: `Discurso: ${discurso.trim()}`, cambiar: true }); setDicho(true); clearTimeout(reanudar.current); pausarFondo(); reanudar.current = setTimeout(reanudarFondo, 4000); sonidoAplausos(1); sonidoAcierto(); } catch (er) { setError(er.message); }
   }
   const P = visto >= 0 ? premios[visto] : null;
 
