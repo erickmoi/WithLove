@@ -255,6 +255,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
 
         <section className="tarjeta form-grid">
           <h3>Portada del regalo</h3>
+          <label className={`interruptor pausa-dia ${(d.pausado ?? d.n === 22) ? 'activo' : ''}`}><input type="checkbox" checked={d.pausado ?? d.n === 22} onChange={(e) => set('pausado', e.target.checked)} /> ⏸️ Día en pausa: Sara lo ve “preparando” aunque ya sea su hora (quítalo cuando esté listo y guarda)</label>
           <label className="campo">Título<input className="input" value={d.titulo} onChange={(e) => set('titulo', e.target.value)} /></label>
           <label className="campo">Etiqueta<input className="input" value={d.tipo} onChange={(e) => set('tipo', e.target.value)} placeholder="Carta, Canción, Experiencia…" list="etiquetas" /></label>
           <datalist id="etiquetas">{['Carta', 'Canción', 'Fotografía', 'Experiencia', 'Mensaje', 'Físico', 'Digital', 'Video', 'Vale'].map((x) => <option key={x} value={x} />)}</datalist>

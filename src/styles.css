@@ -2432,3 +2432,5 @@ button.papel:active { transform: scale(.95); }
 .tambor { margin: 6px 0; font-size: 54px; animation: tambor .12s ease-in-out infinite alternate; }
 @keyframes tambor { to { transform: translateY(-4px) rotate(-6deg); } }
 .premio-revelado { margin-top: 6px; }
+.pausa-dia { padding: 10px 12px; border-radius: 12px; border: 1.5px dashed var(--borde, #ccc); }
+.pausa-dia.activo { border-color: #c27c0e; background: #c27c0e14; font-weight: 700; }

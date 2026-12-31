@@ -145,7 +145,7 @@ async function calendario(sesion) {
   const t = ahora();
   const lista = dias.map((d) => {
     let estado = estadoDia(cfg, d.n, est[d.n], t);
-    if (estado === 'disponible' && d.n >= 9 && estaVacio(d)) estado = 'preparando'; // aún no hay nada que abrir
+    if (estado === 'disponible' && ((d.n >= 9 && estaVacio(d)) || enPausa(d))) estado = 'preparando'; // aún no hay nada que abrir
     return {
       n: d.n,
       fecha: fechaDia(cfg, d.n),
@@ -175,7 +175,7 @@ async function verDia(sesion, n) {
   const estado = estadoDia(cfg, n, e);
   if (estado === 'bloqueado') return error('Este sobre todavía está sellado', 403, { desbloqueo: momentoDesbloqueo(cfg, n) });
   if (estado === 'abierto') return json({ estado, regalo: regaloPublico(cfg, dia, e) });
-  if (sesion.rol === 'sara' && n >= 9 && estaVacio(dia)) return error('Este sobre todavía se está preparando 💌', 423);
+  if (sesion.rol === 'sara' && ((n >= 9 && estaVacio(dia)) || enPausa(dia))) return error('Este sobre todavía se está preparando 💌', 423);
   if (sesion.rol === 'sara' && !e.vistoAt) {
     est[n] = { ...e, vistoAt: ahora() };
     await guardar('estado', est);
@@ -192,7 +192,7 @@ async function abrirDia(req, sesion, n) {
   const estado = estadoDia(cfg, n, e);
   if (estado === 'bloqueado') return error('Este sobre todavía está sellado', 403);
   if (estado === 'abierto') return json({ ok: true, regalo: regaloPublico(cfg, dia, e) });
-  if (n >= 9 && estaVacio(dia)) return error('Este sobre todavía se está preparando 💌', 423);
+  if ((n >= 9 && estaVacio(dia)) || enPausa(dia)) return error('Este sobre todavía se está preparando 💌', 423);
 
   const ok = revisarRespuesta(dia, respuesta);
   const texto = typeof respuesta === 'string' ? respuesta.slice(0, 2000) : String(respuesta ?? '');
@@ -264,6 +264,9 @@ async function elegirDia(req, sesion, n) {
 }
 
 // ---------- Panel de Erick ----------
+// Un día en pausa se ve "preparando" para Sara aunque ya sea su hora (el 22 empieza en pausa hasta que Erick lo libere)
+const enPausa = (d) => (d?.pausado === undefined ? d?.n === 22 : !!d.pausado);
+
 function limpiarDia(n, d) {
   const txt = (v, max = 4000) => String(v ?? '').slice(0, max);
   const r = d.reto || {};
@@ -271,6 +274,7 @@ function limpiarDia(n, d) {
   return {
     n,
     titulo: txt(d.titulo, 120),
+    pausado: d.pausado === undefined ? n === 22 : !!d.pausado,
     tipo: txt(d.tipo, 40),
     reto: {
       tipo: ['ninguno', 'pregunta', 'opciones', 'codigo', 'escribeme'].includes(r.tipo) ? r.tipo : 'ninguno',
