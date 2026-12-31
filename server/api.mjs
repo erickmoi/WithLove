@@ -264,8 +264,8 @@ async function elegirDia(req, sesion, n) {
 }
 
 // ---------- Panel de Erick ----------
-// Un día en pausa se ve "preparando" para Sara aunque ya sea su hora (el 22 empieza en pausa hasta que Erick lo libere)
-const enPausa = (d) => (d?.pausado === undefined ? d?.n === 22 : !!d.pausado);
+// Un día en pausa se ve "preparando" para Sara aunque ya sea su hora (solo si Erick lo pausó desde el panel)
+const enPausa = (d) => !!(d?.pausaManual && d?.pausado);
 
 function limpiarDia(n, d) {
   const txt = (v, max = 4000) => String(v ?? '').slice(0, max);
@@ -274,7 +274,8 @@ function limpiarDia(n, d) {
   return {
     n,
     titulo: txt(d.titulo, 120),
-    pausado: d.pausado === undefined ? n === 22 : !!d.pausado,
+    pausado: !!d.pausado,
+    pausaManual: !!d.pausaManual,
     tipo: txt(d.tipo, 40),
     reto: {
       tipo: ['ninguno', 'pregunta', 'opciones', 'codigo', 'escribeme'].includes(r.tipo) ? r.tipo : 'ninguno',
