@@ -287,7 +287,7 @@ function limpiarDia(n, d) {
     regalo: {
       mensaje: txt(g.mensaje, 20000),
       revelacion: txt(g.revelacion, 1000),
-      imagenes: (g.imagenes || []).filter((k) => typeof k === 'string').slice(0, 12),
+      imagenes: (g.imagenes || []).filter((k) => typeof k === 'string').slice(0, 60),
       audio: g.audio || null,
       video: g.video || null,
       enlace: /^https?:\/\//.test(g.enlace || '') ? txt(g.enlace, 500) : '',
