@@ -15,7 +15,7 @@ function leer(texto, total) {
   return {
     intro: p.intro,
     cierre: p.cierre,
-    eventos: p.eventos.map((e) => ({ ...e, desc: e.desc.join('\n') })),
+    eventos: p.eventos.map((e) => ({ ...e, desc: e.desc.map((x) => x.replace(/\u200b/g, '')).join('\n') })),
   };
 }
 
@@ -28,6 +28,14 @@ export default function EditorLinea({ texto, imagenes = [], urls = {}, subiendo,
 
   const guardar = (cambios) => onCambiar(armarLinea({ ...datos, ...cambios }));
   const cambiarEvento = (i, campo, valor) => guardar({ eventos: datos.eventos.map((e, k) => (k === i ? { ...e, [campo]: valor } : e)) });
+  // Borradores: mientras escribes se muestra exactamente lo tecleado (espacios y renglones incluidos);
+  // al salir del campo se queda lo guardado
+  const [borrador, setBorrador] = useState({});
+  const campo = (clave, valor, alCambiar) => ({
+    value: borrador[clave] ?? valor,
+    onChange: (ev) => { const v = ev.target.value; setBorrador((b) => ({ ...b, [clave]: v })); alCambiar(v); },
+    onBlur: () => setBorrador((b) => { const n = { ...b }; delete n[clave]; return n; }),
+  });
 
   const mesesCon = new Set(datos.eventos.map((e) => e.mes));
   const mesesFaltan = MESES.map((_, i) => i).filter((i) => !mesesCon.has(i));
@@ -51,7 +59,7 @@ export default function EditorLinea({ texto, imagenes = [], urls = {}, subiendo,
     <div className="editor-linea">
       <div className="campo">
         Bienvenida <small>Lo primero que lee, arriba del 2026.</small>
-        <textarea className="input" rows={2} value={datos.intro.join('\n')} onChange={(e) => guardar({ intro: e.target.value.split('\n') })} placeholder="Hoy se acaba el año y quise rebobinarlo contigo." />
+        <textarea className="input" rows={3} {...campo('intro', datos.intro.join('\n'), (v) => guardar({ intro: v.split('\n') }))} placeholder="Hoy se acaba el año y quise rebobinarlo contigo." />
       </div>
 
       <div className="linea-resumen">
@@ -104,14 +112,14 @@ export default function EditorLinea({ texto, imagenes = [], urls = {}, subiendo,
                     return true;
                   }} />
                   <label className="campo">Título
-                    <input className="input" value={e.titulo} onChange={(ev) => cambiarEvento(i, 'titulo', ev.target.value)} placeholder="Nuestro primer viaje" />
+                    <input className="input" {...campo(`t${i}`, e.titulo, (v) => cambiarEvento(i, 'titulo', v))} placeholder="Nuestro primer viaje" />
                   </label>
                 </div>
                 <label className="campo">Descripción
-                  <textarea className="input" rows={2} value={e.desc} onChange={(ev) => cambiarEvento(i, 'desc', ev.target.value)} placeholder="Qué pasó, qué sentiste…" />
+                  <textarea className="input" rows={4} {...campo(`d${i}`, e.desc, (v) => cambiarEvento(i, 'desc', v))} placeholder="Qué pasó, qué sentiste…" />
                 </label>
                 <label className="campo tr-lugar"><span><MapPin size={13} aria-hidden="true" /> Lugar <small>(opcional)</small></span>
-                  <input className="input" value={e.lugar} onChange={(ev) => cambiarEvento(i, 'lugar', ev.target.value)} placeholder="Suchitoto" />
+                  <input className="input" {...campo(`l${i}`, e.lugar, (v) => cambiarEvento(i, 'lugar', v))} placeholder="Suchitoto" />
                 </label>
                 <div className="tr-acciones">
                   {borrar === i ? (
@@ -142,7 +150,7 @@ export default function EditorLinea({ texto, imagenes = [], urls = {}, subiendo,
 
       <div className="campo">
         Cierre <small>El mensaje final, antes de la cuenta regresiva a 2027.</small>
-        <textarea className="input" rows={3} value={datos.cierre} onChange={(e) => guardar({ cierre: e.target.value })} placeholder="Gracias por este año. Lo mejor todavía no lo hemos vivido." />
+        <textarea className="input" rows={3} {...campo('cierre', datos.cierre, (v) => guardar({ cierre: v }))} placeholder="Gracias por este año. Lo mejor todavía no lo hemos vivido." />
       </div>
 
       <button type="button" className="btn btn-suave btn-chico" onClick={() => setVerTexto(!verTexto)}><FileText size={14} aria-hidden="true" /> {verTexto ? 'Ocultar el texto' : 'Ver o editar como texto'}</button>

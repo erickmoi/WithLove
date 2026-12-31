@@ -57,7 +57,12 @@ export function armarLinea({ intro = [], eventos = [], cierre = '' }) {
   partes.push((intro.length ? intro.join('\n') : 'Hoy se acaba el año y quise rebobinarlo contigo.') + '\n---');
   eventos.forEach((e) => {
     const l = [`${(e.fecha || '').trim() || 'Enero'}${e.titulo?.trim() ? ` · ${e.titulo.trim()}` : ''}`];
-    (Array.isArray(e.desc) ? e.desc : String(e.desc || '').split('\n')).map((x) => x.trim()).filter(Boolean).forEach((x) => l.push(x));
+    // Descripción libre: se respetan los renglones vacíos y las líneas que parecen fecha o "Lugar:"
+    // se marcan con un carácter invisible para que no se lean como otro recuerdo
+    const desc = (Array.isArray(e.desc) ? e.desc : String(e.desc || '').split('\n')).map((x) => x.replace(/^\u200b/, '').trim());
+    while (desc.length && !desc[desc.length - 1]) desc.pop();
+    while (desc.length && !desc[0]) desc.shift();
+    desc.forEach((x) => l.push(!x ? '\u200b' : (FECHA_RE.test(x) || /^(?:lugar|d[oó]nde|fotos?|cierre|final|para terminar)\s*:/i.test(x) || SEPARADOR.test(x)) ? `\u200b${x}` : x));
     if (e.lugar?.trim()) l.push(`Lugar: ${e.lugar.trim()}`);
     l.push(e.foto > 0 ? `Foto: ${e.foto}` : 'Foto: no');
     partes.push(l.join('\n'));
@@ -311,7 +316,7 @@ export default function LineaTiempo({ texto, imagenes = [], vistaPrevia, firma =
                   <span className="hito-icono" aria-hidden="true"><Vacio size={22} /></span>
                 )}
                 {e.titulo && <h3 className="hito-titulo">{e.titulo}</h3>}
-                {e.desc.length > 0 && <div className="hito-desc">{e.desc.map((d, k) => <p key={k}>{d}</p>)}</div>}
+                {e.desc.length > 0 && <div className="hito-desc">{e.desc.map((d, k) => (d.replace(/\u200b/g, '') ? <p key={k}>{d.replace(/\u200b/g, '')}</p> : <br key={k} />))}</div>}
                 {e.lugar && <p className="hito-lugar"><MapPin size={14} aria-hidden="true" /> {e.lugar}</p>}
                 <div className="hito-acciones">
                   <button className={`btn-amor ${amor[clave] ? 'con' : ''}`} onClick={() => reaccionar(clave)} aria-label={`Mandar amor a este recuerdo${amor[clave] ? `, llevas ${amor[clave]}` : ''}`}>
