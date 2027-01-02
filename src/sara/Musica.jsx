@@ -143,7 +143,7 @@ export function MiniReproductor({ src }) {
 
 // Spotify con su API de iframe: intenta reproducir solo al cargar (si el navegador lo permite).
 let apiSpotify = null;
-function cargarApiSpotify() {
+export function cargarApiSpotify() {
   if (apiSpotify) return apiSpotify;
   apiSpotify = new Promise((ok) => {
     window.onSpotifyIframeApiReady = (api) => ok(api);

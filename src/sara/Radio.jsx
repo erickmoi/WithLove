@@ -2,6 +2,36 @@ import { memoria } from './memoria.js';
 import { useEffect, useRef, useState } from 'react';
 import { Power, SkipBack, SkipForward, Check, Send } from 'lucide-react';
 import { audioCompartido, desbloquearSonido, sonidoTic, sonidoAcierto, sonidoCampanas } from './sonido.js';
+import { cargarApiSpotify } from './Musica.jsx';
+
+// Estación con un pedacito de canción de Spotify: empieza en "inicio" y se detiene después de "duracion" segundos
+function PedazoSpotify({ url, inicio = 0, duracion = 45, onSonando, onFin }) {
+  const ref = useRef();
+  useEffect(() => {
+    const m = String(url).match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|episode)\/([A-Za-z0-9]+)/);
+    if (!m) return undefined;
+    let ctrl; let vivo = true; let saltado = inicio <= 0; let terminado = false;
+    cargarApiSpotify().then((api) => {
+      if (!vivo || !ref.current) return;
+      api.createController(ref.current, { uri: `spotify:${m[1]}:${m[2]}`, width: '100%', height: 80 }, (c) => {
+        ctrl = c;
+        c.addListener('ready', () => { try { c.play(); } catch { /* puede pedir un toque */ } });
+        c.addListener('playback_update', (e) => {
+          const { position = 0, isPaused, duration = 0 } = e.data || {};
+          const s = position / 1000;
+          if (!isPaused) onSonando?.(true);
+          // las vistas previas de 30 s no dejan saltar: solo se salta si la canción completa está disponible
+          if (!saltado && !isPaused && duration > 35000 && s < inicio - 1) { saltado = true; try { c.seek(inicio); } catch { /* nada */ } return; }
+          if (!isPaused) saltado = true;
+          const fin = duration > 35000 ? inicio + duracion : Math.min(duracion, duration / 1000 - 0.5);
+          if (!terminado && !isPaused && s >= fin) { terminado = true; try { c.pause(); } catch { /* nada */ } onSonando?.(false); onFin?.(); }
+        });
+      });
+    });
+    return () => { vivo = false; try { ctrl?.pause?.(); ctrl?.destroy?.(); } catch { /* nada */ } };
+  }, [url, inicio, duracion]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <div className="pedazo-spotify"><span className="pedazo-tag">🎵 Un pedacito de canción</span><div ref={ref} /></div>;
+}
 
 // ===== Día 21 · 30 dic · Radio "Nuestra estación": cada estación es un audio de Erick =====
 
@@ -68,7 +98,10 @@ export default function Radio({ estaciones = [], n = 21, canje, onCanjear, vista
   useEffect(() => {
     if (!encendida) { estatica.nivel(0); return undefined; }
     const a = audioCompartido();
-    if (E?.media) {
+    if (E?.spotify && !E?.media) {
+      estatica.nivel(dist > 0.15 ? 0.04 : 0);
+      if (a.dataset.estacion) { a.pause(); delete a.dataset.estacion; setProgreso(0); }
+    } else if (E?.media) {
       estatica.nivel(dist > 0.15 ? 0.04 : 0);
       if (a.dataset.estacion !== String(sint)) {
         a.pause(); delete a.dataset.silencio;
@@ -175,6 +208,10 @@ export default function Radio({ estaciones = [], n = 21, canje, onCanjear, vista
 
       <p className="radio-pista">{!encendida ? 'Enciéndela con el botón ⏻ y gira la perilla 📻' : E ? (sonando ? '🎧 Sonando…' : 'Toca la estación otra vez si no suena') : 'Desliza el dial o toca ⏭ para encontrar una estación'}</p>
 
+      {E && encendida && E.spotify && !E.media && (
+        <PedazoSpotify key={sint} url={E.spotify} inicio={E.inicio || 0} duracion={E.duracion || 45} onSonando={setSonando}
+          onFin={() => { setOidas((o) => { const nn = o.includes(sint) ? o : [...o, sint]; guardar(clave, nn); return nn; }); sonidoCampanas(); }} />
+      )}
       {E && encendida && E.mensaje && <div className="dedicatoria" key={sint}><span>Dedicatoria</span>{E.mensaje}</div>}
 
       <div className="programacion">
