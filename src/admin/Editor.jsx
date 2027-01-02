@@ -21,11 +21,19 @@ import { ESTILOS_DEFECTO } from '../sara/Pedicura.jsx';
 import { SERVICIOS_DEFECTO } from '../sara/Salon.jsx';
 import { PREMIOS_DEFECTO } from '../sara/Premios.jsx';
 import { QUIERO_DEFECTO } from '../sara/Uvas.jsx';
+import { MOMENTOS_DEFECTO } from '../sara/Frasco.jsx';
+import { CASILLAS_DEFECTO, MAYOR_DEFECTO } from '../sara/Rasca.jsx';
+import { REBANADAS_DEFECTO, PREMIO_REYES_DEFECTO } from '../sara/Reyes.jsx';
+import { SORPRESA_DEFECTO } from '../sara/Final.jsx';
 
 // Listas que se editan aparte y se guardan como líneas "Prefijo: …" dentro del mensaje
 const LISTAS_PREFIJO = {
   cafe: [{ prefijo: 'Lugar', titulo: 'Lugares para pedir', ayuda: 'Emoji, nombre y, si quieres, una notita después de | (☕ The Coffee Cup | El clásico salvadoreño).', porDefecto: LUGARES_DEFECTO, placeholder: '🧁 Pastelería Lucía | Para algo dulce', max: 10 }, { prefijo: 'Bebida', titulo: 'Tipos de bebida', ayuda: 'Pon un emoji al inicio si quieres (☕ Caliente).', porDefecto: BEBIDAS_DEFECTO, placeholder: '🍵 Té chai', max: 10 }],
   nochebuena: { prefijo: 'Sorpresa', titulo: 'Sorpresas del calcetín', ayuda: 'Sale una por cada sacudida.', placeholder: 'Un baile lento contigo', max: 10 },
+  frasco: { prefijo: 'Momento', titulo: 'Papelitos del frasco (lo que te encantó de 2026)', ayuda: 'Sale uno por cada sacudida.', porDefecto: MOMENTOS_DEFECTO, placeholder: 'Nuestro viaje a la playa', max: 20 },
+  rasca: [{ prefijo: 'Casilla', titulo: 'Casillas para rascar', ayuda: 'Emoji y premio. Hasta 9 (mejor 6).', porDefecto: CASILLAS_DEFECTO, placeholder: '🍦 Un helado cuando quieras', max: 9 }, { prefijo: 'Premio mayor', titulo: 'Premio mayor (al rascar todas)', ayuda: 'Emoji, premio y, después de |, un detalle opcional.', porDefecto: [MAYOR_DEFECTO], placeholder: '🏆 Una cena especial | El día que tú elijas', max: 1 }],
+  reyes: [{ prefijo: 'Rebanada', titulo: 'Sorpresas de las rebanadas', ayuda: 'Una por rebanada; además hay una rebanada extra con el niño.', porDefecto: REBANADAS_DEFECTO, placeholder: '🍪 Un vale por galletas', max: 9 }, { prefijo: 'Premio', titulo: 'Premio del niño', ayuda: 'Lo que gana al encontrar al niño (emoji, premio | detalle).', porDefecto: [PREMIO_REYES_DEFECTO], placeholder: '🎁 Una salida sorpresa | Tú eliges el día', max: 1 }],
+  final: { prefijo: 'Sorpresa', titulo: 'Texto del último sobre dorado', ayuda: 'Sale al abrir el sobre final. Si activas Regalo físico, se usa tu pista y su foto.', porDefecto: [SORPRESA_DEFECTO], placeholder: 'Tu último regalo te espera…', max: 3 },
   premios: { prefijo: 'Premio', titulo: 'Categorías de los premios', ayuda: 'Emoji, categoría y, después de |, por qué gana (😁 Mejor sonrisa | Porque…). La foto 1 va con el premio 1, la 2 con el 2…', porDefecto: PREMIOS_DEFECTO, placeholder: '🍕 Mejor compañera de antojos | Siempre sabe qué pedir', max: 12 },
   anonuevo: { prefijo: 'Quiero', titulo: '12 cosas que quiero contigo', ayuda: 'Una por uva; se usan las primeras 12.', porDefecto: QUIERO_DEFECTO, placeholder: 'Ver juntos el amanecer', max: 12 },
   pedicura: { prefijo: 'Estilo', titulo: 'Estilos de pedicura', ayuda: 'Sara elige uno.', porDefecto: ESTILOS_DEFECTO, placeholder: '🌈 Cada uña de un color', max: 10 },
@@ -80,6 +88,10 @@ const AYUDA_MENSAJE = {
   razones: { texto: 'Una razón por línea. Lo que quieras fuera del frasco (saludo o descripción) va antes: numera las razones (1., 2.…) o pon una línea con --- después de la descripción.', ejemplo: 'Mi amor:\nHice este frasco para ti…\n---\n1. Tu risa…\n2. …' },
   gracias: { texto: 'Un “gracias” por línea (hasta 20): cada uno va en un farolito que ella suelta al cielo. El saludo va antes: numera los motivos (1., 2.…) o pon una línea con --- después del saludo.', ejemplo: 'Mi amor:\nHoy solo quiero darte las gracias…\n---\n1. Gracias por cuidarme cuando me enfermo\n2. Gracias por…' },
   estrellas: { texto: 'Sube el mapa estelar como PRIMERA imagen: sale dentro de un telescopio que Sara abre. Las demás imágenes van en galería. El mensaje sale como carta escrita debajo de la fecha hecha de estrellas.', ejemplo: 'Hoy es la noche más larga del año…' },
+  frasco: { texto: 'Tu nota del día. Los papelitos del frasco se editan arriba. Sara sacude el frasco, escribe lo que más le encantó de 2026 y luego llena la cápsula del tiempo para 2028 (mensaje y palabra): te llega a Actividad.', ejemplo: 'Mi amor, 2026 estuvo lleno de momentos…' },
+  rasca: { texto: 'Tu nota del día. Las casillas y el premio mayor se editan arriba. Sara rasca cada casilla con el dedo; al rascar todas se destapa el premio mayor y lo reclama: te llega a Actividad.', ejemplo: 'Hoy tienes suerte…' },
+  reyes: { texto: 'Tu nota de Día de Reyes. Las sorpresas de cada rebanada y el premio del niño se editan arriba. Sara corta la rosca; cuando le sale el niño reclama el premio: te llega a Actividad.', ejemplo: '¡Feliz Día de Reyes, mi reina!…' },
+  final: { texto: 'Tu carta final (la más importante). Arriba va la película de todos los sobres y al final el sobre dorado con el texto que pongas en la lista de arriba (o tu pista de Regalo físico) y fuegos artificiales.', ejemplo: 'Mi amor, llegamos al último sobre…' },
   premios: { texto: 'Tu mensaje de bienvenida a la gala. Las categorías se editan en la lista de arriba y las fotos (sección Fotos) van en orden con cada premio. Al ganar todos, Sara da su discurso: te llega a Actividad.', ejemplo: 'Bienvenida a la gala más importante del año…' },
   anonuevo: { texto: 'Tu mensaje de año nuevo. Las 12 cosas que quieres con ella se editan en la lista de arriba: se revelan una por cada uva/campanada. Al terminar hay fuegos y brindis.', ejemplo: '¡Feliz año nuevo, mi amor!…' },
   radio: { texto: 'Tu mensaje de locutor (sale arriba de la radio). Abajo subes las estaciones: cada una con su audio, nombre, frecuencia opcional (ej. 96.5) y dedicatoria. Sara puede llamar a la cabina para pedirte una canción: te llega a Actividad.', ejemplo: 'Buenas noches, estás escuchando Radio Sara…' },
@@ -225,7 +237,7 @@ export default function Editor({ dia, dias = [], plantilla, config, urls: urlsIn
           <strong className="editor-titulo">{d.titulo || 'Sin título'}</strong>
         </div>
         <button className="btn-icono" disabled={d.n === 1} onClick={() => salirA(() => onIr(d.n - 1))} aria-label="Sobre anterior"><ChevronLeft size={20} aria-hidden="true" /></button>
-        <button className="btn-icono" disabled={d.n === 31} onClick={() => salirA(() => onIr(d.n + 1))} aria-label="Sobre siguiente"><ChevronRight size={20} aria-hidden="true" /></button>
+        <button className="btn-icono" disabled={d.n >= 30} onClick={() => salirA(() => onIr(d.n + 1))} aria-label="Sobre siguiente"><ChevronRight size={20} aria-hidden="true" /></button>
       </header>
 
       <div className="editor-cuerpo">

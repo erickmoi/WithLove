@@ -1,6 +1,29 @@
 // Días con escena hecha por Claude. Si Erick todavía no escribió el contenido,
 // se usa este texto de base para que la animación nunca se vea vacía.
 export const ESCENAS_CLAUDE = {
+  25: {
+    titulo: 'Lo que me encantó de 2026', tipo: 'Momento', ambiente: 'frasco',
+    mensaje: `Mi amor, 2026 estuvo lleno de momentos que guardo como tesoros.
+Los metí en un frasco para que los saques uno por uno.
+Y cuando termines, guardemos algo juntos para la Sara de 2028.`,
+  },
+  27: {
+    titulo: 'Rasca y gana', tipo: 'Vale', ambiente: 'rasca',
+    mensaje: `Hoy tienes suerte: te tocó el boleto ganador de la Lotería del Amor.
+Rasca con cuidado… todas las casillas tienen premio.`,
+  },
+  28: {
+    titulo: 'Día de Reyes', tipo: 'Vale', ambiente: 'reyes',
+    mensaje: `¡Feliz Día de Reyes, mi reina!
+Los Reyes Magos me dejaron esta rosca para ti.
+Córtala con calma: en una de las rebanadas se esconde el niño… y a quien le sale, le toca premio.`,
+  },
+  30: {
+    titulo: 'El gran final', tipo: 'Gran final', ambiente: 'final',
+    mensaje: `Mi amor, llegamos al último sobre.
+Treinta días pensando en ti cada mañana, preparando sorpresas y guardando sonrisas.
+Gracias por abrir cada uno con tanta ilusión. Este calendario se termina, pero lo nuestro apenas empieza.`,
+  },
   24: {
     titulo: 'Radio Sara', tipo: 'Momento', ambiente: 'radio',
     mensaje: `Buenas noches, estás escuchando Radio Sara, la única estación que transmite solo para ti.
@@ -31,7 +54,7 @@ Escríbelo sin miedo, con toda la confianza. Cada papelito que ates a la rama lo
 Esos pies que caminan conmigo a todos lados hoy van a ser consentidos.
 Escoge tu color favorito, el estilo que más te guste, y yo me encargo del resto.`,
   },
-  30: {
+  29: {
     titulo: 'Día de salón', tipo: 'Vale', ambiente: 'salon',
     mensaje: `Hoy eres la clienta VIP.
 Escoge lo que quieras del menú: corte, peinado, uñas… lo que te haga sentir más bonita (aunque para mí ya lo eres siempre).

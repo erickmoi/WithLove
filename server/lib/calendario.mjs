@@ -1,7 +1,7 @@
 // Reglas del calendario: fechas, desbloqueo, contenido inicial y validación de retos.
 import { variable } from './store.mjs';
 
-export const TOTAL_DIAS = 31;
+export const TOTAL_DIAS = 30;
 const DESFASE_EL_SALVADOR_H = 6; // UTC-6 todo el año, sin horario de verano
 
 export const CONFIG_INICIAL = {

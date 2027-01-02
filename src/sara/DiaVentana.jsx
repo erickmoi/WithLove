@@ -24,6 +24,10 @@ import Radio from './Radio.jsx';
 import { ESTACIONES_RADIO } from './radioEstaciones.js';
 import PremiosSara, { partirPremios } from './Premios.jsx';
 import DoceUvas, { partirUvas } from './Uvas.jsx';
+import FrascoCapsula, { partirFrasco } from './Frasco.jsx';
+import RascaGana, { partirRasca } from './Rasca.jsx';
+import RoscaReyes, { partirReyes } from './Reyes.jsx';
+import { PeliculaSobres, SobreDorado, partirFinal } from './Final.jsx';
 import { RutaDelAnio, PausaReflexion, MiPlan2027, PromesasErick, partirPlanes } from './Planes.jsx';
 import { CuentaMedianoche, ChimeneaCalcetin, DeseoNavidad, EtiquetaRegalo, partirNochebuena } from './Nochebuena.jsx';
 import { CuponGatitos, partirGatitos, MichisFotos } from './Gatitos.jsx';
@@ -345,6 +349,39 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
               {canjear && <ValeBebida canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} tipos={tipos} cafes={cafes} />}
             </>
           );
+        })() : ambiente === 'frasco' ? (() => {
+          const { momentos, nota } = partirFrasco(r.mensaje);
+          return (
+            <>
+              {nota && <div className="nota-frasco"><TextoEscrito texto={nota} className="mensaje" firma="Con amor, Erick" /></div>}
+              <FrascoCapsula momentos={momentos} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />
+            </>
+          );
+        })() : ambiente === 'rasca' ? (() => {
+          const { casillas, mayor, nota } = partirRasca(r.mensaje);
+          return (
+            <>
+              {nota && <div className="nota-rasca"><TextoEscrito texto={nota} className="mensaje" firma="Erick, tu lotería favorita" /></div>}
+              <RascaGana casillas={casillas} mayor={mayor} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />
+            </>
+          );
+        })() : ambiente === 'reyes' ? (() => {
+          const { rebanadas, premio, nota } = partirReyes(r.mensaje);
+          return (
+            <>
+              {nota && <div className="nota-reyes"><TextoEscrito texto={nota} className="mensaje" firma="Melchor, Gaspar, Baltasar… y Erick" /></div>}
+              <RoscaReyes rebanadas={rebanadas} premio={premio} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />
+            </>
+          );
+        })() : ambiente === 'final' ? (() => {
+          const { sorpresa, nota } = partirFinal(r.mensaje);
+          return (
+            <>
+              <PeliculaSobres n={30} />
+              {nota && <div className="carta-final"><span className="cf-sello" aria-hidden="true">♥</span><TextoEscrito texto={nota} className="mensaje" firma="Tuyo, hoy y siempre, Erick" /></div>}
+              <SobreDorado sorpresa={sorpresa} fisico={r.fisico} />
+            </>
+          );
         })() : ambiente === 'premios' ? (() => {
           const { premios, nota } = partirPremios(r.mensaje);
           return (
@@ -433,7 +470,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
       {r.revelacion && <div className="revelacion"><Sparkles size={18} aria-hidden="true" /><span>{r.revelacion}</span></div>}
       {ambiente === 'navidad' && (r.fisico ? <RegaloEnvuelto fisico={r.fisico} n={n} /> : canjear && <PreguntasViaje canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} n={n} />)}
       {ambiente === 'nochebuena' && <EtiquetaRegalo fisico={r.fisico} n={n} />}
-      {r.fisico && ambiente !== 'navidad' && ambiente !== 'nochebuena' && (
+      {r.fisico && ambiente !== 'navidad' && ambiente !== 'nochebuena' && ambiente !== 'final' && (
         <div className="fisico">
           <div className="fisico-fila">
             <Gift size={22} aria-hidden="true" />

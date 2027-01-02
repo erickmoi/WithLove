@@ -16,6 +16,10 @@ export const AMBIENTES = [
   { id: 'cine', nombre: 'Noche de cine', desc: 'Telón, palomitas y boleto' },
   { id: 'gracias', nombre: 'Gracias', desc: 'Farolitos que suben al cielo' },
   { id: 'trivia', nombre: '¿Cuánto me conoces?', desc: 'Concurso de TV con puntaje' },
+  { id: 'frasco', nombre: 'Frasco y cápsula', desc: 'Lo que me encantó de 2026 + cápsula del tiempo' },
+  { id: 'rasca', nombre: 'Rasca y gana', desc: 'Boleto con casillas para rascar y premio mayor' },
+  { id: 'reyes', nombre: 'Día de Reyes', desc: 'Rosca que se corta con el niño escondido' },
+  { id: 'final', nombre: 'Gran final', desc: 'Película de los sobres, carta final y sobre dorado' },
   { id: 'premios', nombre: 'Premios Sara', desc: 'Gala con sobres dorados y estatuillas' },
   { id: 'radio', nombre: 'Radio Sara', desc: 'Radio retro: cada estación es un audio tuyo' },
   { id: 'deseos', nombre: 'Deseos 2027', desc: 'Rama con papelitos de deseos para Erick y para los dos' },
@@ -33,10 +37,10 @@ export const AMBIENTES = [
   { id: 'anonuevo', nombre: 'Año nuevo', desc: 'Confeti dorado' },
 ];
 
-const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 13: 'cuando', 14: 'gatitos', 18: 'cafe', 19: 'planes', 20: 'deseos', 21: 'premios', 24: 'radio', 26: 'pedicura', 30: 'salon', 17: 'cercanos', 22: 'anio', 15: 'nochebuena', 16: 'navidad', 23: 'anonuevo' };
+const POR_DEFECTO = { 1: 'flores', 2: 'carta', 3: 'musica', 4: 'tratamiento', 5: 'tiempo', 6: 'razones', 7: 'masaje', 8: 'playlist', 9: 'cine', 10: 'gracias', 11: 'trivia', 12: 'estrellas', 13: 'cuando', 14: 'gatitos', 18: 'cafe', 19: 'planes', 20: 'deseos', 21: 'premios', 24: 'radio', 25: 'frasco', 26: 'pedicura', 27: 'rasca', 28: 'reyes', 29: 'salon', 30: 'final', 17: 'cercanos', 22: 'anio', 15: 'nochebuena', 16: 'navidad', 23: 'anonuevo' };
 export const ambienteDe = (n, elegido) => elegido || POR_DEFECTO[n] || 'clasico';
 
-const CANTIDAD = { premios: 16, radio: 14, deseos: 14, pedicura: 14, salon: 14, planes: 14, cafe: 14, gatitos: 16, cuando: 14, cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, nochebuena: 30, anonuevo: 30 };
+const CANTIDAD = { frasco: 14, rasca: 16, reyes: 16, final: 22, premios: 16, radio: 14, deseos: 14, pedicura: 14, salon: 14, planes: 14, cafe: 14, gatitos: 16, cuando: 14, cercanos: 16, anio: 18, trivia: 18, cine: 16, gracias: 22, playlist: 16, masaje: 16, razones: 14, tiempo: 14, tratamiento: 16, musica: 14, carta: 12, flores: 16, corazones: 12, estrellas: 26, navidad: 28, nochebuena: 30, anonuevo: 30 };
 const PALABRAS = ['te amo', 'siempre', 'nosotros', 'mi cielo', 'contigo', 'tuyo', 'para ti', 'amor'];
 const COLORES_CONFETI = ['#d6ac78', '#b7797c', '#f3e7dc', '#7a1f2b', '#e9c46a'];
 
@@ -73,6 +77,22 @@ function Particula({ tipo, i }) {
         {k === 4 && <g><rect x="5" y="12" width="22" height="14" rx="2" fill="#2b2226" /><path d="M5 12 L27 7 L27 11 L5 16Z" fill="#2b2226" /><path d="M9 11.1 l3 -0.7 l-1.6 3.6 l-3 .7z M16 9.5 l3-.7 -1.6 3.6 -3 .7z M23 7.9 l3-.7 -1.6 3.6 -3 .7z" fill="#f3e7dc" /><rect x="8" y="17" width="16" height="1.6" fill="#f3e7dc66" /></g>}
       </svg>
     );
+  }
+  if (tipo === 'frasco') {
+    const e = ['📝', '💛', '⭐', '🫙', '✨', '💌'][i % 6];
+    return <span className="particula flotar emoji-particula" style={s} aria-hidden="true">{e}</span>;
+  }
+  if (tipo === 'rasca') {
+    const e = ['🪙', '⭐', '🍀', '✨', '💰', '🎟️'][i % 6];
+    return <span className="particula flotar emoji-particula" style={s} aria-hidden="true">{e}</span>;
+  }
+  if (tipo === 'reyes') {
+    const e = ['👑', '⭐', '🐫', '✨', '🎁', '👶'][i % 6];
+    return <span className="particula flotar emoji-particula" style={s} aria-hidden="true">{e}</span>;
+  }
+  if (tipo === 'final') {
+    const e = ['✨', '💛', '⭐', '🎆', '💌', '🌟'][i % 6];
+    return <span className="particula flotar emoji-particula" style={s} aria-hidden="true">{e}</span>;
   }
   if (tipo === 'premios') {
     const e = ['🏆', '✨', '⭐', '🎬', '💫', '🌟'][i % 6];
@@ -298,6 +318,51 @@ export function Guirnalda({ tipo }) {
             <rect x="4" y="10" width="19" height="14" fill="#e8a3ad66" /><rect x="27" y="10" width="19" height="14" fill="#e9c46a55" />
           </g>
         ))}
+      </svg>
+    );
+  }
+  if (tipo === 'frasco') {
+    // cordel con papelitos de colores colgando de pinzas
+    const col = ['#ffd6d6', '#ffe8a8', '#cdeccf', '#cfe2ff', '#e6d4ff', '#ffd9b8'];
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 52" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <path d="M-4 8 Q180 28 364 8" stroke="#a8733f" strokeWidth="1.6" fill="none" />
+        {Array.from({ length: 11 }, (_, i) => { const x = 14 + i * 33; const y = 8 + Math.sin((x / 360) * Math.PI) * 10; return <g key={i} className="nota-pentagrama frasco-mece" style={{ animationDelay: `${i * 0.05}s, ${i * 0.2}s` }} transform={`translate(${x} ${y})`}><rect x="-2" y="-3" width="4" height="8" fill="#c98f5a" /><rect x="-9" y="5" width="18" height="15" rx="1.5" fill={col[i % 6]} transform={`rotate(${(i % 2 ? 6 : -6)})`} /></g>; })}
+      </svg>
+    );
+  }
+  if (tipo === 'rasca') {
+    // boletos de lotería en fila con bordes dentados
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 44" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        {Array.from({ length: 8 }, (_, i) => (
+          <g key={i} className="nota-pentagrama" style={{ animationDelay: `${i * 0.06}s` }} transform={`translate(${8 + i * 45} 6) rotate(${i % 2 ? 4 : -4} 20 14)`}>
+            <rect width="40" height="28" rx="3" fill={['#ff4f8b', '#ffd23f', '#3ec1d3', '#7a5cff'][i % 4]} />
+            <rect x="6" y="8" width="28" height="12" rx="2" fill="#d9d9e2" />
+            <text x="20" y="17.5" textAnchor="middle" fontSize="8" fill="#7a7a92" fontWeight="700">★★★</text>
+          </g>
+        ))}
+      </svg>
+    );
+  }
+  if (tipo === 'reyes') {
+    // cielo con la estrella guía y los tres camellos en el horizonte
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 60" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <defs><linearGradient id="cieloReyes" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2b1f5c" /><stop offset="1" stopColor="#2b1f5c" stopOpacity="0" /></linearGradient></defs>
+        <rect width="360" height="60" fill="url(#cieloReyes)" />
+        <path className="titila" d="M300 6l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffe9a8" />
+        <path d="M300 17 L180 60" stroke="#ffe9a855" strokeWidth="2" />
+        {[40, 80, 120].map((x, i) => <text key={x} x={x} y="52" fontSize="18" className="nota-pentagrama" style={{ animationDelay: `${i * 0.2}s` }}>🐫</text>)}
+        {[[30, 10], [90, 20], [160, 8], [220, 18], [340, 30]].map(([x, y], i) => <circle key={i} className="titila" cx={x} cy={y} r="1.3" fill="#fff" style={{ animationDelay: `${i * 0.3}s` }} />)}
+      </svg>
+    );
+  }
+  if (tipo === 'final') {
+    // cortina de luces doradas que caen
+    return (
+      <svg className="guirnalda" viewBox="0 0 360 70" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        {Array.from({ length: 18 }, (_, i) => { const x = 10 + i * 20; const h = 20 + ((i * 13) % 40); return <g key={i}><line x1={x} y1="0" x2={x} y2={h} stroke="#c9a24a88" strokeWidth="1" /><circle className="foquito" cx={x} cy={h} r="3.2" fill="#ffe9a8" style={{ '--c': '#ffe9a8', animationDelay: `${(i % 4) * 0.3}s` }} /></g>; })}
       </svg>
     );
   }

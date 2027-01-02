@@ -168,7 +168,7 @@ function Calendario({ tema, setTema, onSalir }) {
       <div className="grilla">
         {cal
           ? cal.dias.map((d, i) => <div key={d.n} style={{ animation: `aparecer .4s ${i * 18}ms ease both` }}><Sobre dia={d} onClick={() => tocar(d)} /></div>)
-          : Array.from({ length: 31 }, (_, i) => <div key={i} className="sobre esqueleto" />)}
+          : Array.from({ length: 30 }, (_, i) => <div key={i} className="sobre esqueleto" />)}
       </div>
 
       {faltan !== null && faltan > 0 && (
