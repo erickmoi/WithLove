@@ -6,4 +6,5 @@ export const ESTACIONES_RADIO = [
   { nombre: 'Radio Buenos Días', relacion: '92.3 · Para cuando despiertes', mensaje: 'Para que empieces el día sonriendo.', media: `${BASE}/02.m4a`, tipo: 'audio' },
   { nombre: 'Estación Recuerdos', relacion: '94.7 · Nuestra historia', mensaje: 'Rebobinemos un ratito.', media: `${BASE}/03.m4a`, tipo: 'audio' },
   { nombre: 'Confesiones de medianoche', relacion: '101.5 · Para cuando no estoy cerca', mensaje: 'Lo que siento cuando no estás.', media: `${BASE}/04.m4a`, tipo: 'audio' },
+  { nombre: 'Noticiero Gatuno', relacion: '103.3 · Noticias de los michis', mensaje: 'Últimas noticias desde la casa: Draco, Niebla y Neca.', media: `${BASE}/05.m4a`, tipo: 'audio' },
 ];
