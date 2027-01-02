@@ -4,4 +4,5 @@ const BASE = '/r-412a30813875';
 export const ESTACIONES_RADIO = [
   { nombre: 'Radio Sara, al aire', relacion: '88.1 · Apertura', mensaje: 'La única estación que transmite solo para ti.', media: `${BASE}/01.m4a`, tipo: 'audio' },
   { nombre: 'Radio Buenos Días', relacion: '92.3 · Para cuando despiertes', mensaje: 'Para que empieces el día sonriendo.', media: `${BASE}/02.m4a`, tipo: 'audio' },
+  { nombre: 'Estación Recuerdos', relacion: '94.7 · Nuestra historia', mensaje: 'Rebobinemos un ratito.', media: `${BASE}/03.m4a`, tipo: 'audio' },
 ];
