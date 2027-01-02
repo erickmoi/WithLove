@@ -21,6 +21,7 @@ import { PiesSpa, TinaBurbujas, ValePedicura, partirPedicura } from './Pedicura.
 import { EspejoSalon, Secador, CitaSalon, partirSalon } from './Salon.jsx';
 import RamaDeseos from './Deseos.jsx';
 import Radio from './Radio.jsx';
+import { ESTACIONES_RADIO } from './radioEstaciones.js';
 import PremiosSara, { partirPremios } from './Premios.jsx';
 import DoceUvas, { partirUvas } from './Uvas.jsx';
 import { RutaDelAnio, PausaReflexion, MiPlan2027, PromesasErick, partirPlanes } from './Planes.jsx';
@@ -363,7 +364,7 @@ function Regalo({ r, ambiente, elegir, canjear, puntuar, abrirCarta, vistaPrevia
         })() : ambiente === 'radio' ? (
           <>
             {r.mensaje && <div className="nota-radio"><span className="nota-radio-tag">🎙️ Habla el locutor</span><TextoEscrito texto={r.mensaje} className="mensaje" firma="Erick, tu locutor favorito" /></div>}
-            <Radio estaciones={r.personas || []} n={n} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />
+            <Radio estaciones={r.personas?.length ? r.personas : ESTACIONES_RADIO} n={n} canje={r.canje} onCanjear={canjear} vistaPrevia={vistaPrevia} />
           </>
         ) : ambiente === 'deseos' ? (
           <>

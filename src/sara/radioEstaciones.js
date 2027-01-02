@@ -1,0 +1,6 @@
+// Estaciones de "Radio Sara" (2 ene) con los audios de Erick, ya limpios, guardados dentro de la app.
+// Si en el panel se agregan estaciones al día de la radio, se usan esas en lugar de estas.
+const BASE = '/r-412a30813875';
+export const ESTACIONES_RADIO = [
+  { nombre: 'Radio Sara, al aire', relacion: '88.1 · Apertura', mensaje: 'La única estación que transmite solo para ti.', media: `${BASE}/01.m4a`, tipo: 'audio' },
+];
