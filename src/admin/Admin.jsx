@@ -127,8 +127,8 @@ function ListaDias({ datos, onEditar }) {
         <a className="btn btn-borde" href="/" target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}><Eye size={17} aria-hidden="true" /> Ver como Sara</a>
       </header>
       <div className="resumen-listos">
-        <strong className="num">{listos}</strong> de 31 completos · <strong className="num">{vacios}</strong> {vacios === 1 ? 'caja vacía' : 'cajas vacías'}
-        <div className="pista-barra"><span style={{ width: `${(listos / 31) * 100}%` }} /></div>
+        <strong className="num">{listos}</strong> de {dias.length} completos · <strong className="num">{vacios}</strong> {vacios === 1 ? 'caja vacía' : 'cajas vacías'}
+        <div className="pista-barra"><span style={{ width: `${(listos / (dias.length || 30)) * 100}%` }} /></div>
       </div>
       <div className="vista-toggle" role="radiogroup" aria-label="Vista">
         <button role="radio" aria-checked={vista === 'lista'} className={vista === 'lista' ? 'activo' : ''} onClick={() => cambiarVista('lista')}><List size={16} aria-hidden="true" /> Lista</button>
@@ -318,7 +318,7 @@ function Ajustes({ datos, tema, setTema, onSalir, onGuardado, toast }) {
 
       {datos.hayRespaldo && (
         <section className="tarjeta form-grid">
-          <h3>Lo que tenían antes los días 11–31</h3>
+          <h3>Lo que tenían antes los días 11–30</h3>
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>Los vacié como pediste y guardé una copia. Si te hace falta, la recupero (solo en los días que sigan vacíos).</p>
           <button className="btn btn-borde" onClick={async () => { if (!confirm('¿Recuperar lo anterior en los días que siguen vacíos?')) return; try { await api('admin', '/admin/restaurar-vaciado', { method: 'POST' }); toast('Recuperado'); onGuardado(); } catch (e) { toast(e.message); } }}>Recuperar lo anterior</button>
         </section>

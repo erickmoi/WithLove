@@ -122,7 +122,7 @@ function Calendario({ tema, setTema, onSalir }) {
   }
 
   const abiertos = cal?.dias.filter((d) => d.estado === 'abierto').length || 0;
-  const total = cal?.total || 31;
+  const total = cal?.total || 30;
 
   return (
     <main className="app">

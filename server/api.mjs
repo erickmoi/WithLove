@@ -17,7 +17,26 @@ const json = (data, status = 200) =>
 const error = (msg, status = 400, extra = {}) => json({ error: msg, ...extra }, status);
 
 const cargarConfig = async () => ({ ...CONFIG_INICIAL, ...(await leer('config', {})) });
-const cargarDias = async () => leer('dias', null).then((d) => (d || diasIniciales()).slice(0, TOTAL_DIAS).map(conEscena));
+// Una sola vez al pasar de 31 a 30 sobres: el salón que estaba en el sobre 30 baja al 29 (7 ene)
+// y el 30 (8 ene) queda libre para el gran final. Lo que hubiera en el 31 se guarda en un respaldo.
+let migrado30 = false;
+async function migrarA30(d) {
+  if (migrado30 || !d) return d;
+  if (await leer('migracion-30', null)) { migrado30 = true; return d; }
+  const copia = [...d];
+  if (copia[30] && !estaVacio(copia[30])) await guardar('respaldo-dia-31', copia[30]);
+  const d30 = copia[29];
+  if (d30?.ambiente === 'salon' && estaVacio(copia[28])) {
+    copia[28] = { ...d30, n: 29 };
+    copia[29] = diaVacio(30);
+  }
+  const final = copia.slice(0, TOTAL_DIAS);
+  await guardar('dias', final);
+  await guardar('migracion-30', { at: Date.now(), movioSalon: final[28]?.ambiente === 'salon' && d30?.ambiente === 'salon' });
+  migrado30 = true;
+  return final;
+}
+const cargarDias = async () => leer('dias', null).then(migrarA30).then((d) => (d || diasIniciales()).slice(0, TOTAL_DIAS).map(conEscena));
 const cargarEstado = async () => leer('estado', {});
 
 function regaloPublico(cfg, dia, est = {}) {
